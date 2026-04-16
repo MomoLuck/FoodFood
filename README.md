@@ -1,0 +1,2 @@
+# YASSP
+Yet another Schulstundenplaner
