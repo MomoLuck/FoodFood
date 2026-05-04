@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FoodFood — Einkauf</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div class="app-grid">
+    <div id="sidebar"></div>
+
+    <main class="main">
+      <div class="page">
+        <header class="page-header">
+          <h1 class="serif page-title"><span data-i18n="shop.title">Einkaufsliste</span><em>.</em></h1>
+          <div class="row" style="gap:8px">
+            <button class="btn ghost" type="button" id="clear-checked" data-i18n="shop.clearDone">Erledigte löschen</button>
+            <button class="btn primary" type="button" id="regenerate" data-i18n="shop.regenerate">Aus Wochenplan</button>
+          </div>
+        </header>
+
+        <div class="shopping-grid">
+          <main class="shopping-main">
+            <section id="recipe-groups"></section>
+
+            <section class="shopping-extras">
+              <h3 data-i18n="shop.extras">Zusätzlich</h3>
+              <ul id="extras-list" class="extras-list"></ul>
+              <form id="extras-form" class="extras-form">
+                <input class="input" name="text" type="text" data-i18n-placeholder="shop.extras.placeholder" placeholder="Eigener Eintrag…">
+                <button class="btn" type="submit" data-i18n="shop.extras.add">+ Hinzufügen</button>
+              </form>
+            </section>
+          </main>
+
+          <aside class="shopping-side">
+            <div class="panel">
+              <div class="panel-head"><h3 data-i18n="shop.overview">Übersicht</h3></div>
+              <div class="panel-body">
+                <div class="stat-row"><span data-i18n="shop.total">Gesamt</span><span class="num" id="stat-total">0</span></div>
+                <div class="stat-row"><span data-i18n="shop.done">Erledigt</span><span class="num" id="stat-done">0</span></div>
+                <div class="stat-row"><span data-i18n="shop.open">Offen</span><span class="num" id="stat-open">0</span></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="js/pages/shopping.js"></script>
+</body>
+</html>

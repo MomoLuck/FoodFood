@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FoodFood — Community</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div class="app-grid">
+    <div id="sidebar"></div>
+
+    <main class="main">
+      <div class="page">
+        <header class="page-header">
+          <h1 class="serif page-title"><span data-i18n="com.title">Community</span><em>.</em></h1>
+        </header>
+
+        <section class="community-hero panel">
+          <div class="hero-image image-tone-warm pattern-waves"></div>
+          <div class="hero-body">
+            <div>
+              <div class="hero-eyebrow" data-i18n="com.authorWeek">Autor der Woche</div>
+              <h2 class="hero-title" id="author-week-name">Anna B.</h2>
+              <p class="muted" data-i18n="com.authorBlurb">Drei neue Rezepte aus der italienischen Küche. Klassisch und ehrlich.</p>
+            </div>
+            <div class="hero-cta"><a class="btn primary" href="#" data-i18n="com.viewProfile">Profil ansehen</a></div>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="serif section-title" data-i18n="com.shared">Geteilte Rezepte</h2>
+          <div id="community-feed" class="grid cols-3 recipe-grid"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="js/pages/community.js"></script>
+</body>
+</html>

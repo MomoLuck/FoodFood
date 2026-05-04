@@ -1,14 +1,20 @@
 import { renderSidebar } from '../common/sidebar.js';
 import { addDays, startOfWeek } from '../common/format.js';
+import { user } from '../common/mockdata.js';
+import { firstName } from '../common/name.js';
+import { t, getLocaleTag, applyI18n } from '../common/i18n.js';
 
 renderSidebar('home');
+
+// --- vorname aus user.name -> "Moritz Böhmwalder" => "Moritz"
+document.getElementById('user-firstname').textContent = firstName(user.name);
 
 // --- greeting nach tageszeit
 function setGreeting() {
   const h = new Date().getHours();
-  const greet = h < 11 ? 'Guten Morgen'
-              : h < 18 ? 'Guten Tag'
-              :          'Guten Abend';
+  const greet = h < 11 ? t('dash.morning')
+              : h < 18 ? t('dash.afternoon')
+              :          t('dash.evening');
   document.getElementById('greeting').textContent = greet;
 }
 
@@ -25,14 +31,14 @@ function renderWeekStrip() {
     const d = addDays(monday, i);
     const isToday = d.toDateString() === todayKey;
     const isLast  = i === 6;
-    const wd = d.toLocaleDateString('de-DE', { weekday: 'short' });
+    const wd = d.toLocaleDateString(getLocaleTag(), { weekday: 'short' });
     html.push(`
       <a class="week-day ${isToday ? 'is-today' : ''} ${isLast ? 'is-last' : ''}" href="calendar.html">
         <div>
           <div class="wd">${wd}</div>
           <div class="num">${d.getDate()}</div>
         </div>
-        <div class="content muted">frei</div>
+        <div class="content muted">${t('dash.empty')}</div>
       </a>
     `);
   }
@@ -41,3 +47,4 @@ function renderWeekStrip() {
 
 setGreeting();
 renderWeekStrip();
+applyI18n();

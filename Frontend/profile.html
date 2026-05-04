@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FoodFood — Profil</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div class="app-grid">
+    <div id="sidebar"></div>
+
+    <main class="main">
+      <div class="page">
+        <header class="profile-header">
+          <div class="avatar lg" id="profile-avatar">MB</div>
+          <div>
+            <h1 class="serif page-title"><span id="profile-name">Moritz Böhmwalder</span><em>.</em></h1>
+            <p class="muted"><span id="profile-username">moritz</span> · <span data-i18n="profile.subtitle">seit 2026 dabei</span></p>
+          </div>
+        </header>
+
+        <nav class="tabs profile-tabs">
+          <button class="tab is-active" type="button" data-pane="konto" data-i18n="profile.tab.account">Konto</button>
+          <button class="tab" type="button" data-pane="praef" data-i18n="profile.tab.prefs">Präferenzen</button>
+          <button class="tab" type="button" data-pane="ki" data-i18n="profile.tab.ai">KI</button>
+          <button class="tab" type="button" data-pane="daten" data-i18n="profile.tab.data">Daten</button>
+          <button class="tab" type="button" data-pane="info" data-i18n="profile.tab.info">Info</button>
+        </nav>
+
+        <section class="pane" data-pane="konto">
+          <h3 data-i18n="profile.acc.title">Kontodaten</h3>
+          <div class="grid cols-2">
+            <label class="field"><span class="label" data-i18n="profile.acc.username">Username</span><input class="input" id="acc-username" value="moritz"></label>
+            <label class="field"><span class="label" data-i18n="profile.acc.displayName">Anzeigename</span><input class="input" id="acc-name" value="Moritz Böhmwalder"></label>
+            <label class="field span-2"><span class="label" data-i18n="profile.acc.newPass">Neues Passwort</span><input class="input" type="password" placeholder="••••••••"></label>
+          </div>
+          <div class="row" style="margin-top:18px;gap:12px">
+            <button class="btn primary" data-i18n="common.save">Speichern</button>
+            <button class="btn danger" type="button" id="logout-btn" data-i18n="profile.acc.logout">Abmelden</button>
+          </div>
+        </section>
+
+        <section class="pane" data-pane="praef" hidden>
+          <h3 data-i18n="profile.prefs.title">Präferenzen</h3>
+          <label class="field"><span class="label" data-i18n="profile.prefs.servings">Standard-Portionen</span><input class="input" type="number" value="4" min="1"></label>
+          <label class="field">
+            <span class="label" data-i18n="profile.prefs.units">Einheitensystem</span>
+            <select class="input"><option data-i18n="profile.prefs.metric">metrisch</option><option data-i18n="profile.prefs.imperial">imperial</option></select>
+          </label>
+          <label class="checkbox-row" style="margin-top:14px">
+            <span class="checkbox is-checked" data-checkbox></span>
+            <span data-i18n="profile.prefs.veg">Vegetarische Rezepte hervorheben</span>
+          </label>
+
+          <div class="field" style="margin-top:22px">
+            <span class="label" data-i18n="profile.prefs.lang">Sprache</span>
+            <div class="lang-switcher" id="lang-switcher"></div>
+          </div>
+        </section>
+
+        <section class="pane" data-pane="ki" hidden>
+          <h3 data-i18n="profile.ai.title">KI-Integration</h3>
+          <p class="muted" data-i18n="profile.ai.note">API-Key wird nur lokal gespeichert. Ohne Key sind KI-Features deaktiviert.</p>
+          <label class="field"><span class="label" data-i18n="profile.ai.provider">Provider</span>
+            <select class="input"><option>OpenAI</option><option>Gemini</option></select>
+          </label>
+          <label class="field"><span class="label" data-i18n="profile.ai.key">API-Key</span><input class="input" type="password" placeholder="sk-…"></label>
+          <button class="btn primary" data-i18n="common.save">Speichern</button>
+        </section>
+
+        <section class="pane" data-pane="daten" hidden>
+          <h3 data-i18n="profile.data.title">Daten</h3>
+          <div class="row" style="gap:12px;flex-wrap:wrap">
+            <button class="btn" data-i18n="profile.data.export">Rezepte exportieren (JSON)</button>
+            <button class="btn" data-i18n="profile.data.import">Daten importieren</button>
+            <button class="btn" style="border-color:var(--danger);color:var(--danger)" data-i18n="profile.data.delete">Konto löschen</button>
+          </div>
+        </section>
+
+        <section class="pane" data-pane="info" hidden>
+          <h3 data-i18n="profile.info.title">Über</h3>
+          <dl class="info-list">
+            <div><dt data-i18n="profile.info.version">Version</dt><dd>0.1 mockup</dd></div>
+            <div><dt data-i18n="profile.info.school">Schule</dt><dd>HTL Krems</dd></div>
+            <div><dt data-i18n="profile.info.team">Projektgruppe</dt><dd>FoodFood</dd></div>
+          </dl>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="js/pages/profile.js"></script>
+</body>
+</html>
