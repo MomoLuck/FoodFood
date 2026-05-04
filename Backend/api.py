@@ -7,6 +7,7 @@
 #     - username für login statt userID
 #     - addRecipe gibt die ID vom neuen Rezept zurück
 #     - Gibt jetzt ein script für testuser (Backend/seed.py)
+#     - Hab Bilder upload gemacht (unterer Part muss du nicht wirklich anschauen wenn du willst)
 
 
 from flask import Flask, request, jsonify
