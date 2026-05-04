@@ -1,52 +1,71 @@
-from unittest import skip
-
 from flask import Flask, request, jsonify
-from helpers import signin, add_recipe, get_owner_recipes
-import requests
+from helpers import signin, add_recipe, get_owner_recipes, sessions
 
 app = Flask(__name__)
 
-@app.route('/addrecipe', methods=['POST'])
-def add_recipe():
-    data = request.get_json()
+# --- Session-Token-Auth (neu, ersetzt PW-bei-jedem-Request)
+# Vorher: signin() rannte als Guard vor jedem Endpoint, bcrypt-Check für jeden Call
+# Jetzt: /login einmalig → Bearer-Token, andere Routen lesen Authorization-Header
+# bearer_user() returnt das User-Dict oder None, wenn Token fehlt/abgelaufen
+# /logout entfernt den Token serverseitig, /addrecipe und /getrecipes brauchen kein PW mehr
 
-    task = signin.signin(data['owner_id'], data['password'])
-    if task == 0:
-        task = add_recipe.addRecipe(data['owner_id'], data['title'], data['description'], data['is_public'],
-                            data['servings'], data['ingredients'], data['steps'], data['tags'])
-        if task == 0:
-            return jsonify({'message': 'Recipe successfully added!'}), 200
-        else:
-            return jsonify({'message': f"Failure in AddRecipe: {task}"}), 400
+def bearer_user():
+    auth_header = request.headers.get('Authorization', '')
+    if not auth_header.startswith('Bearer '):
+        return None
+    return sessions.get_user(auth_header[7:])
+
+@app.route('/login', methods=['POST'])
+def login():
+    data = request.get_json()
+    auth = signin.signin(data['username'], data['password'])
+    if auth['status'] == 0:
+        token = sessions.create_session(auth['user']['_id'])
+        return jsonify({'message': 'Login successful', 'token': token, 'user': auth['user']}), 200
+    elif auth['status'] == 101:
+        return jsonify({'message': 'Wrong Password!'}), 400
     else:
-        if task == 101:
-            return jsonify({'message': 'Wrong Password!'}), 400
-        else:
-            return jsonify({'message': f"Failure in Login: {task}"}), 400
+        return jsonify({'message': 'User not found'}), 400
+
+@app.route('/logout', methods=['POST'])
+def logout():
+    auth_header = request.headers.get('Authorization', '')
+    if auth_header.startswith('Bearer '):
+        sessions.delete_session(auth_header[7:])
+    return jsonify({'message': 'Logged out'}), 200
+
+@app.route('/addrecipe', methods=['POST'])
+def addrecipe():
+    user = bearer_user()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+
+    data = request.get_json()
+    result = add_recipe.addRecipe(user['_id'], data['title'], data['description'], data['is_public'],
+                                  data['servings'], data['ingredients'], data['steps'], data['tags'],
+                                  data.get('image_url'), data.get('nutrients'))
+    if result['status'] == 0:
+        return jsonify({'message': 'Recipe successfully added!', 'id': result['id']}), 200
+    else:
+        return jsonify({'message': f"Failure in AddRecipe: {result['status']}"}), 400
 
 @app.route('/getrecipes', methods=['POST'])
-def get_recipes():
-    data = request.get_json()
+def getrecipes():
+    user = bearer_user()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
 
-    task = signin.signin(data['owner_id'], data['password'])
-    if task == 0:
-        if data.get('id') is None:
-            task = get_owner_recipes.getOwnerRecipes(data['owner_id'])
-            if task['status'] == 0:
-                return jsonify({'message': 'Recipes successfully retrieved!', 'payload': task['payload']}), 200
-            else:
-                if task == 101:
-                    return jsonify({'message': 'Failure in get owner recipes!'}), 400
-                elif task == 102:
-                    return jsonify({'message': 'No Recipes where found!'}), 400
+    data = request.get_json(silent=True) or {}
+    if data.get('id') is None:
+        result = get_owner_recipes.getOwnerRecipes(user['_id'])
+        if result['status'] == 0:
+            return jsonify({'message': 'Recipes successfully retrieved!', 'payload': result['payload']}), 200
+        elif result['status'] == 102:
+            return jsonify({'message': 'No Recipes where found!'}), 400
         else:
-            # Add get recipes by id here
-            pass
+            return jsonify({'message': 'Failure in get owner recipes!'}), 400
     else:
-        if task == 101:
-            return jsonify({'message': 'Wrong Password!'}), 400
-        else:
-            return jsonify({'message': f"Failure in Login: {task}"}), 400
+        return jsonify({'message': 'Not implemented'}), 501
 
 
 if __name__ == '__main__':

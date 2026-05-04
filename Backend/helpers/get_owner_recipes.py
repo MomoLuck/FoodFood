@@ -1,22 +1,31 @@
 from pymongo import MongoClient
 from bson import ObjectId
-from bson.json_util import dumps, JSONOptions
 
-#dbHost = os.getenv('DB_HOST')
+# --- Recipes des Owners abrufen (überarbeitet)
+# Cursor-Bug gefixt: vorher war if recipes immer True (Cursor ist truthy ohne fetch)
+# Sortiert nach created_at absteigend (neueste zuerst)
+# Payload jetzt Liste von Dicts statt JSON-String, IDs zu Strings, Dates zu ISO-Format
+# Frontend braucht dadurch keinen extra-Parser für Mongo-Extended-JSON mehr
 
-#db = pymongo.MongoClient(f"mongodb://{dbHost}/")
-client = MongoClient("mongodb://172.16.1.12:27017/FoodFood")
+client = MongoClient("mongodb://localhost:27017/FoodFood")
 db = client['FoodFood']
 recipeDB = db['recipes']
 
 def getOwnerRecipes(owner_id):
     try:
-        recipes = recipeDB.find({'owner_id': ObjectId(owner_id)})
-    except:
+        recipes = list(recipeDB.find({'owner_id': ObjectId(owner_id)}).sort('created_at', -1))
+    except Exception as e:
+        print(e)
         return {'status': 101}
 
     if recipes:
-        json_string = dumps(list(recipes), indent=4, ensure_ascii=False)
-        return {'status': 0, 'payload': json_string}
+        for r in recipes:
+            r['_id'] = str(r['_id'])
+            r['owner_id'] = str(r['owner_id'])
+            if 'created_at' in r:
+                r['created_at'] = r['created_at'].isoformat()
+            if 'updated_at' in r:
+                r['updated_at'] = r['updated_at'].isoformat()
+        return {'status': 0, 'payload': recipes}
     else:
         return {'status': 102}

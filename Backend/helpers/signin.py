@@ -1,25 +1,28 @@
 from pymongo import MongoClient
-from bson.objectid import ObjectId
 import bcrypt
 
-#dbHost = os.getenv('DB_HOST')
+# --- Login-Funktion (geändert)
+# Vorher: Parameter war owner_id (ObjectId) → Frontend kann das beim allerersten Login nicht wissen
+# Jetzt: nimmt username, sucht User in DB, gibt bei Erfolg User-Dict zurück (ohne password_hash)
+# Status-Codes bleiben: 0 ok, 101 falsches PW, 102 User nicht da
+# Wird ab jetzt nur noch von /login aufgerufen, nicht mehr als Guard pro Request
 
-#db = pymongo.MongoClient(f"mongodb://{dbHost}/")
-client = MongoClient("mongodb://172.16.1.12:27017/FoodFood")
+client = MongoClient("mongodb://localhost:27017/FoodFood")
 db = client['FoodFood']
 userDB = db['users']
 
-def signin(owner_id, password):
-    user = None
-    try:
-        user = userDB.find_one({'_id': ObjectId(owner_id)})
-    except Exception as e:
-        print(f"{e}")
+def signin(username, password):
+    user = userDB.find_one({'username': username})
 
     if user:
         if bcrypt.checkpw(password.encode(), user['password_hash'].encode()):
-            return 0
+            return {'status': 0,
+                    'user': {'_id': str(user['_id']),
+                             'username': user['username'],
+                             'name': user['name'],
+                             'language': user['language'],
+                             'favourites': [str(f) for f in user.get('favourites', [])]}}
         else:
-            return 101
+            return {'status': 101}
     else:
-        return 102
+        return {'status': 102}
