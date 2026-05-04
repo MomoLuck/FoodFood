@@ -6,20 +6,20 @@ import bcrypt
 # Legt einen Test-User + ein Test-Rezept an
 # Wirft alte Test-Daten mit gleichem Username vorher raus
 # Nutze: python3 seed.py
-# Login danach: username=moritz, password=Passwort1!
+# Login danach: username=test, password=test
 
 client = MongoClient("mongodb://localhost:27017/FoodFood")
 db = client['FoodFood']
 
-USERNAME = 'moritz'
-PASSWORD = 'Passwort1!'
+USERNAME = 'test'
+PASSWORD = 'test'
 
 db.users.delete_many({'username': USERNAME})
 
 now = datetime.utcnow()
 
 uid = db.users.insert_one({
-    'name': 'Moritz Böhmwalder',
+    'name': 'Test Test',
     'username': USERNAME,
     'password_hash': bcrypt.hashpw(PASSWORD.encode(), bcrypt.gensalt()).decode(),
     'favourites': [],
