@@ -1,4 +1,5 @@
 from pymongo import MongoClient
+from helpers.db import MONGO_URI
 import bcrypt
 
 # --- Login-Funktion (geändert)
@@ -7,7 +8,7 @@ import bcrypt
 # Status-Codes bleiben: 0 ok, 101 falsches PW, 102 User nicht da
 # Wird ab jetzt nur noch von /login aufgerufen, nicht mehr als Guard pro Request
 
-client = MongoClient("mongodb://localhost:27017/FoodFood")
+client = MongoClient(MONGO_URI)
 db = client['FoodFood']
 userDB = db['users']
 

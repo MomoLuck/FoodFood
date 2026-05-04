@@ -1,5 +1,6 @@
 from pymongo import MongoClient
 from datetime import datetime
+from helpers.db import MONGO_URI
 import bcrypt
 
 # --- Seed-Script (Test-Daten)
@@ -8,7 +9,7 @@ import bcrypt
 # Nutze: python3 seed.py
 # Login danach: username=test, password=test
 
-client = MongoClient("mongodb://localhost:27017/FoodFood")
+client = MongoClient(MONGO_URI)
 db = client['FoodFood']
 
 USERNAME = 'test'

@@ -81,5 +81,57 @@ def getrecipes():
         return jsonify({'message': 'Not implemented'}), 501
 
 
+# ----------
+# --- Image Upload (separat vom Rest)
+# Endpoint /upload-image nimmt multipart/form-data Feld "file"
+# Pillow normalisiert auf WebP, max 1200px Kante, EXIF wird stripped (Datenschutz)
+# Speichert nach /FoodFood/Frontend/uploads/<uuid>.webp, returnt {image_url}
+# Ordner wird automatisch erstellt falls nicht vorhanden (wichtig für frische Clones)
+
+import os
+import uuid
+from PIL import Image, ImageOps
+
+UPLOAD_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'Frontend', 'uploads'))
+ALLOWED_MIME = {'image/jpeg', 'image/png', 'image/webp'}
+MAX_BYTES = 5 * 1024 * 1024
+MAX_EDGE = 1200
+
+@app.route('/upload-image', methods=['POST'])
+def upload_image():
+    user = bearer_user()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+
+    if 'file' not in request.files:
+        return jsonify({'message': 'No file field'}), 400
+
+    file = request.files['file']
+    if file.mimetype not in ALLOWED_MIME:
+        return jsonify({'message': f'Unsupported MIME: {file.mimetype}'}), 400
+
+    file.stream.seek(0, os.SEEK_END)
+    size = file.stream.tell()
+    file.stream.seek(0)
+    if size > MAX_BYTES:
+        return jsonify({'message': f'File too large ({size} bytes, max {MAX_BYTES})'}), 400
+
+    try:
+        img = Image.open(file.stream)
+        img = ImageOps.exif_transpose(img)
+        img.thumbnail((MAX_EDGE, MAX_EDGE))
+        if img.mode in ('P', 'RGBA'):
+            img = img.convert('RGB')
+    except Exception as e:
+        return jsonify({'message': f'Invalid image: {e}'}), 400
+
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
+    filename = f'{uuid.uuid4().hex}.webp'
+    img.save(os.path.join(UPLOAD_DIR, filename), 'WEBP', quality=82, method=6)
+
+    return jsonify({'image_url': f'/uploads/{filename}'}), 200
+
+
 if __name__ == '__main__':
     app.run(debug=True)
+

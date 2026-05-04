@@ -1,6 +1,7 @@
 from pymongo import MongoClient
 from bson import ObjectId
 from datetime import datetime, timedelta
+from helpers.db import MONGO_URI
 import secrets
 
 # --- Session-Token Verwaltung (neu)
@@ -9,7 +10,7 @@ import secrets
 # delete_session() killt einen Token (Logout)
 # Tokens laufen nach 7 Tagen ab, expire wird bei jedem Lookup geprüft
 
-client = MongoClient("mongodb://localhost:27017/FoodFood")
+client = MongoClient(MONGO_URI)
 db = client['FoodFood']
 sessionDB = db['sessions']
 userDB = db['users']

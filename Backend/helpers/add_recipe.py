@@ -1,6 +1,7 @@
 from pymongo import MongoClient
 from bson import ObjectId
 from datetime import datetime, timezone
+from helpers.db import MONGO_URI
 
 # --- Recipe Insert (erweitert)
 # Neue optionale Felder: image_url, nutrients
@@ -8,7 +9,7 @@ from datetime import datetime, timezone
 # Return enthält jetzt die neue _id als String, damit das Frontend zur Detail-Seite routen kann
 # Status: 0 ok, 101 Insert-Fehler (z.B. Schema-Violation)
 
-client = MongoClient("mongodb://localhost:27017/FoodFood")
+client = MongoClient(MONGO_URI)
 db = client['FoodFood']
 recipeDB = db['recipes']
 

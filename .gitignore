@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+
+Frontend/uploads/
+
+Source-material/
+
+.venv/
+venv/
+
+.DS_Store
