@@ -1,3 +1,14 @@
+# --- Kleine Info
+# Diese langen Kommentare sind nur temporär für die änderungen an jedem geret da kannst du dann prompt weglöschen
+# Was sich geändert hat :
+#     - Created_at und Updated_at sind wieder da (schemas wurden geupdated; bitte in Backend/schemas schauen)
+#     - Gibt jetzt ein neues Schema (für Sessions)
+#     - imageURL is auch wieder da (mach ich eh keine sorge)
+#     - username für login statt userID
+#     - addRecipe gibt die ID vom neuen Rezept zurück
+#     - Gibt jetzt ein script für testuser (Backend/seed.py)
+
+
 from flask import Flask, request, jsonify
 from helpers import signin, add_recipe, get_owner_recipes, sessions
 
@@ -9,6 +20,7 @@ app = Flask(__name__)
 # bearer_user() returnt das User-Dict oder None, wenn Token fehlt/abgelaufen
 # /logout entfernt den Token serverseitig, /addrecipe und /getrecipes brauchen kein PW mehr
 
+# --- Achtung Sessiontokens
 def bearer_user():
     auth_header = request.headers.get('Authorization', '')
     if not auth_header.startswith('Bearer '):
@@ -34,6 +46,7 @@ def logout():
         sessions.delete_session(auth_header[7:])
     return jsonify({'message': 'Logged out'}), 200
 
+# --- Ab jetzt keine Sessiontokens mehr (nicht wirklich nur einmal die ersten 5 Zeilen)
 @app.route('/addrecipe', methods=['POST'])
 def addrecipe():
     user = bearer_user()
