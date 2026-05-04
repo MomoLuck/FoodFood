@@ -1,0 +1,277 @@
+// --- sprach-key + locale-tag fuer toLocaleDateString
+const STORAGE_KEY  = 'ff.lang';
+const DEFAULT_LANG = 'de';
+export const LANGS = ['de', 'en', 'fr', 'it', 'es'];
+export const LANG_LABEL = { de: 'Deutsch', en: 'English', fr: 'Français', it: 'Italiano', es: 'Español' };
+const LOCALE_TAG = { de: 'de-DE', en: 'en-US', fr: 'fr-FR', it: 'it-IT', es: 'es-ES' };
+
+// --- woerterbuch je sprache. nur statische ui-labels, keine rezept-daten.
+const dict = {
+  de: {
+    'nav.home':'Home','nav.recipes':'Rezepte','nav.favorites':'Favoriten','nav.calendar':'Essensplan','nav.shopping':'Einkauf','nav.community':'Community','nav.profile':'Profil',
+    'common.save':'Speichern','common.cancel':'Abbrechen','common.back':'Zurück','common.edit':'Bearbeiten','common.minutes':'Min','common.portions':'Portionen','common.author':'Autor','common.level':'Level','common.time':'Zeit',
+    'login.title':'FoodFood — Anmelden','login.tab.login':'Anmelden','login.tab.register':'Registrieren',
+    'login.field.name':'Name','login.field.username':'Username','login.field.password':'Passwort',
+    'login.stayLoggedIn':'Angemeldet bleiben','login.forgot':'Passwort vergessen?',
+    'login.submit.login':'Anmelden','login.submit.register':'Konto erstellen',
+    'login.headline.kochbuch':'Koch<em>buch.</em>','login.headline.einkauf':'Einkaufs<em>zettel.</em>','login.headline.wochen':'Wochen<em>plan.</em>',
+    'dash.morning':'Guten Morgen','dash.afternoon':'Guten Tag','dash.evening':'Guten Abend',
+    'dash.newRecipe':'Neues Rezept','dash.todayDinner':'Heute · Abendessen','dash.cookNow':'Jetzt kochen',
+    'dash.thisWeek':'Diese Woche','dash.plan':'Plan','dash.recent':'Zuletzt gekocht','dash.empty':'frei',
+    'recipes.title':'Rezepte','recipes.search':'Titel oder Zutat suchen…',
+    'recipes.filterTime.all':'Zeit · alle','recipes.filterTime.30':'≤ 30 Min','recipes.filterTime.60':'≤ 60 Min','recipes.filterTime.120':'≤ 2 Std',
+    'recipes.filterLevel.all':'Level · alle','recipes.filterTag.all':'Tag · alle',
+    'recipes.count':'Rezepte','recipes.empty':'Keine Rezepte gefunden.',
+    'recipe.fav':'Favorit','recipe.favSet':'Favorit setzen','recipe.notFound':'Rezept nicht gefunden.',
+    'recipe.ingredients':'Zutaten','recipe.steps':'Zubereitung',
+    'editor.newTitle':'Neues Rezept','editor.editTitle':'Rezept bearbeiten',
+    'editor.field.title':'Titel','editor.field.titlePh':'z.B. Lasagne al Forno','editor.field.blurb':'Beschreibung',
+    'editor.field.timeMin':'Zeit (Min)','editor.field.tags':'Tags (komma-getrennt)','editor.field.tagsPh':'italienisch, ofen',
+    'editor.field.image':'Bild','editor.image.drop':'Bild hierher ziehen oder klicken',
+    'editor.ing.title':'Zutaten','editor.ing.add':'+ Zutat','editor.step.title':'Schritte','editor.step.add':'+ Schritt',
+    'editor.ing.qty':'Menge','editor.ing.unit':'Einheit','editor.ing.name':'Zutat',
+    'editor.step.placeholder':'Was passiert in diesem Schritt?',
+    'editor.ai.title':'KI-Import','editor.ai.desc':'Rezept aus URL importieren — Bild, Zutaten und Schritte werden ausgelesen.',
+    'editor.ai.import':'Importieren','editor.ai.note':'Benötigt einen API-Key in den Einstellungen.',
+    'cal.title':'Wochenplan','cal.kw':'KW','cal.createShop':'Einkauf erstellen',
+    'cal.pool':'Rezept-Pool','cal.poolHint':'Per Drag&Drop auf einen Tag ziehen.','cal.empty':'frei',
+    'shop.title':'Einkaufsliste','shop.clearDone':'Erledigte löschen','shop.regenerate':'Aus Wochenplan',
+    'shop.extras':'Zusätzlich','shop.extras.placeholder':'Eigener Eintrag…','shop.extras.add':'+ Hinzufügen',
+    'shop.overview':'Übersicht','shop.total':'Gesamt','shop.done':'Erledigt','shop.open':'Offen',
+    'shop.bulk':'Alle erledigt','shop.empty':'Keine geplanten Rezepte. Wochenplan füllen!',
+    'fav.title':'Favoriten','fav.count':'gemerkt','fav.empty':'Noch keine Favoriten — Herzchen drücken auf einer Rezept-Seite.',
+    'com.title':'Community','com.authorWeek':'Autor der Woche',
+    'com.authorBlurb':'Drei neue Rezepte aus der italienischen Küche. Klassisch und ehrlich.',
+    'com.viewProfile':'Profil ansehen','com.shared':'Geteilte Rezepte','com.by':'von',
+    'profile.subtitle':'seit 2026 dabei',
+    'profile.tab.account':'Konto','profile.tab.prefs':'Präferenzen','profile.tab.ai':'KI','profile.tab.data':'Daten','profile.tab.info':'Info',
+    'profile.acc.title':'Kontodaten','profile.acc.username':'Username','profile.acc.displayName':'Anzeigename','profile.acc.newPass':'Neues Passwort','profile.acc.logout':'Abmelden',
+    'profile.prefs.title':'Präferenzen','profile.prefs.servings':'Standard-Portionen','profile.prefs.units':'Einheitensystem',
+    'profile.prefs.metric':'metrisch','profile.prefs.imperial':'imperial','profile.prefs.veg':'Vegetarische Rezepte hervorheben','profile.prefs.lang':'Sprache',
+    'profile.ai.title':'KI-Integration','profile.ai.note':'API-Key wird nur lokal gespeichert. Ohne Key sind KI-Features deaktiviert.',
+    'profile.ai.provider':'Provider','profile.ai.key':'API-Key',
+    'profile.data.title':'Daten','profile.data.export':'Rezepte exportieren (JSON)','profile.data.import':'Daten importieren','profile.data.delete':'Konto löschen',
+    'profile.info.title':'Über','profile.info.version':'Version','profile.info.school':'Schule','profile.info.team':'Projektgruppe'
+  },
+  en: {
+    'nav.home':'Home','nav.recipes':'Recipes','nav.favorites':'Favorites','nav.calendar':'Meal Plan','nav.shopping':'Shopping','nav.community':'Community','nav.profile':'Profile',
+    'common.save':'Save','common.cancel':'Cancel','common.back':'Back','common.edit':'Edit','common.minutes':'min','common.portions':'servings','common.author':'Author','common.level':'Level','common.time':'Time',
+    'login.title':'FoodFood — Sign in','login.tab.login':'Sign in','login.tab.register':'Sign up',
+    'login.field.name':'Name','login.field.username':'Username','login.field.password':'Password',
+    'login.stayLoggedIn':'Keep me signed in','login.forgot':'Forgot password?',
+    'login.submit.login':'Sign in','login.submit.register':'Create account',
+    'login.headline.kochbuch':'Cook<em>book.</em>','login.headline.einkauf':'Shopping<em>list.</em>','login.headline.wochen':'Weekly<em>plan.</em>',
+    'dash.morning':'Good morning','dash.afternoon':'Good afternoon','dash.evening':'Good evening',
+    'dash.newRecipe':'New recipe','dash.todayDinner':'Today · Dinner','dash.cookNow':'Cook now',
+    'dash.thisWeek':'This week','dash.plan':'Plan','dash.recent':'Recently cooked','dash.empty':'free',
+    'recipes.title':'Recipes','recipes.search':'Search title or ingredient…',
+    'recipes.filterTime.all':'Time · all','recipes.filterTime.30':'≤ 30 min','recipes.filterTime.60':'≤ 60 min','recipes.filterTime.120':'≤ 2 hr',
+    'recipes.filterLevel.all':'Level · all','recipes.filterTag.all':'Tag · all',
+    'recipes.count':'recipes','recipes.empty':'No recipes found.',
+    'recipe.fav':'Favorite','recipe.favSet':'Add to favorites','recipe.notFound':'Recipe not found.',
+    'recipe.ingredients':'Ingredients','recipe.steps':'Steps',
+    'editor.newTitle':'New recipe','editor.editTitle':'Edit recipe',
+    'editor.field.title':'Title','editor.field.titlePh':'e.g. Lasagne al Forno','editor.field.blurb':'Description',
+    'editor.field.timeMin':'Time (min)','editor.field.tags':'Tags (comma-separated)','editor.field.tagsPh':'italian, oven',
+    'editor.field.image':'Image','editor.image.drop':'Drop an image here or click',
+    'editor.ing.title':'Ingredients','editor.ing.add':'+ Ingredient','editor.step.title':'Steps','editor.step.add':'+ Step',
+    'editor.ing.qty':'Amount','editor.ing.unit':'Unit','editor.ing.name':'Ingredient',
+    'editor.step.placeholder':'What happens in this step?',
+    'editor.ai.title':'AI import','editor.ai.desc':'Import a recipe from a URL — image, ingredients and steps are extracted.',
+    'editor.ai.import':'Import','editor.ai.note':'Requires an API key in settings.',
+    'cal.title':'Weekly plan','cal.kw':'Wk','cal.createShop':'Create shopping list',
+    'cal.pool':'Recipe pool','cal.poolHint':'Drag onto a day.','cal.empty':'free',
+    'shop.title':'Shopping list','shop.clearDone':'Clear checked','shop.regenerate':'From weekly plan',
+    'shop.extras':'Extras','shop.extras.placeholder':'Custom item…','shop.extras.add':'+ Add',
+    'shop.overview':'Overview','shop.total':'Total','shop.done':'Done','shop.open':'Open',
+    'shop.bulk':'Check all','shop.empty':'No planned recipes. Fill the weekly plan!',
+    'fav.title':'Favorites','fav.count':'saved','fav.empty':'No favorites yet — tap the heart on a recipe page.',
+    'com.title':'Community','com.authorWeek':'Author of the week',
+    'com.authorBlurb':'Three new recipes from Italian cuisine. Classic and honest.',
+    'com.viewProfile':'View profile','com.shared':'Shared recipes','com.by':'by',
+    'profile.subtitle':'member since 2026',
+    'profile.tab.account':'Account','profile.tab.prefs':'Preferences','profile.tab.ai':'AI','profile.tab.data':'Data','profile.tab.info':'Info',
+    'profile.acc.title':'Account details','profile.acc.username':'Username','profile.acc.displayName':'Display name','profile.acc.newPass':'New password','profile.acc.logout':'Sign out',
+    'profile.prefs.title':'Preferences','profile.prefs.servings':'Default servings','profile.prefs.units':'Unit system',
+    'profile.prefs.metric':'metric','profile.prefs.imperial':'imperial','profile.prefs.veg':'Highlight vegetarian recipes','profile.prefs.lang':'Language',
+    'profile.ai.title':'AI integration','profile.ai.note':'API key is stored locally only. Without a key, AI features are disabled.',
+    'profile.ai.provider':'Provider','profile.ai.key':'API key',
+    'profile.data.title':'Data','profile.data.export':'Export recipes (JSON)','profile.data.import':'Import data','profile.data.delete':'Delete account',
+    'profile.info.title':'About','profile.info.version':'Version','profile.info.school':'School','profile.info.team':'Project team'
+  },
+  fr: {
+    'nav.home':'Accueil','nav.recipes':'Recettes','nav.favorites':'Favoris','nav.calendar':'Planning','nav.shopping':'Courses','nav.community':'Communauté','nav.profile':'Profil',
+    'common.save':'Enregistrer','common.cancel':'Annuler','common.back':'Retour','common.edit':'Modifier','common.minutes':'min','common.portions':'portions','common.author':'Auteur','common.level':'Niveau','common.time':'Durée',
+    'login.title':'FoodFood — Connexion','login.tab.login':'Connexion','login.tab.register':'Inscription',
+    'login.field.name':'Nom','login.field.username':'Nom d\'utilisateur','login.field.password':'Mot de passe',
+    'login.stayLoggedIn':'Rester connecté','login.forgot':'Mot de passe oublié ?',
+    'login.submit.login':'Se connecter','login.submit.register':'Créer un compte',
+    'login.headline.kochbuch':'Livre de <em>cuisine.</em>','login.headline.einkauf':'Liste de <em>courses.</em>','login.headline.wochen':'Plan de la <em>semaine.</em>',
+    'dash.morning':'Bonjour','dash.afternoon':'Bonjour','dash.evening':'Bonsoir',
+    'dash.newRecipe':'Nouvelle recette','dash.todayDinner':'Aujourd\'hui · Dîner','dash.cookNow':'Cuisiner maintenant',
+    'dash.thisWeek':'Cette semaine','dash.plan':'Plan','dash.recent':'Récemment cuisinés','dash.empty':'libre',
+    'recipes.title':'Recettes','recipes.search':'Chercher un titre ou un ingrédient…',
+    'recipes.filterTime.all':'Durée · toutes','recipes.filterTime.30':'≤ 30 min','recipes.filterTime.60':'≤ 60 min','recipes.filterTime.120':'≤ 2 h',
+    'recipes.filterLevel.all':'Niveau · tous','recipes.filterTag.all':'Tag · tous',
+    'recipes.count':'recettes','recipes.empty':'Aucune recette trouvée.',
+    'recipe.fav':'Favori','recipe.favSet':'Ajouter aux favoris','recipe.notFound':'Recette introuvable.',
+    'recipe.ingredients':'Ingrédients','recipe.steps':'Préparation',
+    'editor.newTitle':'Nouvelle recette','editor.editTitle':'Modifier la recette',
+    'editor.field.title':'Titre','editor.field.titlePh':'p.ex. Lasagne al Forno','editor.field.blurb':'Description',
+    'editor.field.timeMin':'Durée (min)','editor.field.tags':'Tags (séparés par virgule)','editor.field.tagsPh':'italien, four',
+    'editor.field.image':'Image','editor.image.drop':'Glisser une image ici ou cliquer',
+    'editor.ing.title':'Ingrédients','editor.ing.add':'+ Ingrédient','editor.step.title':'Étapes','editor.step.add':'+ Étape',
+    'editor.ing.qty':'Quantité','editor.ing.unit':'Unité','editor.ing.name':'Ingrédient',
+    'editor.step.placeholder':'Que se passe-t-il à cette étape ?',
+    'editor.ai.title':'Import IA','editor.ai.desc':'Importer une recette depuis une URL — image, ingrédients et étapes sont extraits.',
+    'editor.ai.import':'Importer','editor.ai.note':'Nécessite une clé API dans les paramètres.',
+    'cal.title':'Plan de la semaine','cal.kw':'S','cal.createShop':'Créer la liste de courses',
+    'cal.pool':'Pool de recettes','cal.poolHint':'Glisser-déposer sur un jour.','cal.empty':'libre',
+    'shop.title':'Liste de courses','shop.clearDone':'Supprimer les cochés','shop.regenerate':'Depuis le planning',
+    'shop.extras':'En plus','shop.extras.placeholder':'Élément personnalisé…','shop.extras.add':'+ Ajouter',
+    'shop.overview':'Aperçu','shop.total':'Total','shop.done':'Fait','shop.open':'Restant',
+    'shop.bulk':'Tout cocher','shop.empty':'Aucune recette planifiée. Remplis le planning !',
+    'fav.title':'Favoris','fav.count':'enregistrés','fav.empty':'Aucun favori — appuie sur le cœur sur une page de recette.',
+    'com.title':'Communauté','com.authorWeek':'Auteur de la semaine',
+    'com.authorBlurb':'Trois nouvelles recettes de la cuisine italienne. Classique et honnête.',
+    'com.viewProfile':'Voir le profil','com.shared':'Recettes partagées','com.by':'par',
+    'profile.subtitle':'membre depuis 2026',
+    'profile.tab.account':'Compte','profile.tab.prefs':'Préférences','profile.tab.ai':'IA','profile.tab.data':'Données','profile.tab.info':'Infos',
+    'profile.acc.title':'Détails du compte','profile.acc.username':'Nom d\'utilisateur','profile.acc.displayName':'Nom affiché','profile.acc.newPass':'Nouveau mot de passe','profile.acc.logout':'Se déconnecter',
+    'profile.prefs.title':'Préférences','profile.prefs.servings':'Portions par défaut','profile.prefs.units':'Système d\'unités',
+    'profile.prefs.metric':'métrique','profile.prefs.imperial':'impérial','profile.prefs.veg':'Mettre en avant les recettes végétariennes','profile.prefs.lang':'Langue',
+    'profile.ai.title':'Intégration IA','profile.ai.note':'La clé API est stockée localement uniquement. Sans clé, les fonctions IA sont désactivées.',
+    'profile.ai.provider':'Fournisseur','profile.ai.key':'Clé API',
+    'profile.data.title':'Données','profile.data.export':'Exporter les recettes (JSON)','profile.data.import':'Importer les données','profile.data.delete':'Supprimer le compte',
+    'profile.info.title':'À propos','profile.info.version':'Version','profile.info.school':'École','profile.info.team':'Équipe projet'
+  },
+  it: {
+    'nav.home':'Home','nav.recipes':'Ricette','nav.favorites':'Preferiti','nav.calendar':'Piano','nav.shopping':'Spesa','nav.community':'Community','nav.profile':'Profilo',
+    'common.save':'Salva','common.cancel':'Annulla','common.back':'Indietro','common.edit':'Modifica','common.minutes':'min','common.portions':'porzioni','common.author':'Autore','common.level':'Livello','common.time':'Tempo',
+    'login.title':'FoodFood — Accedi','login.tab.login':'Accedi','login.tab.register':'Registrati',
+    'login.field.name':'Nome','login.field.username':'Username','login.field.password':'Password',
+    'login.stayLoggedIn':'Resta connesso','login.forgot':'Password dimenticata?',
+    'login.submit.login':'Accedi','login.submit.register':'Crea account',
+    'login.headline.kochbuch':'Libro di <em>cucina.</em>','login.headline.einkauf':'Lista della <em>spesa.</em>','login.headline.wochen':'Piano della <em>settimana.</em>',
+    'dash.morning':'Buongiorno','dash.afternoon':'Buon pomeriggio','dash.evening':'Buonasera',
+    'dash.newRecipe':'Nuova ricetta','dash.todayDinner':'Oggi · Cena','dash.cookNow':'Cucina ora',
+    'dash.thisWeek':'Questa settimana','dash.plan':'Piano','dash.recent':'Cucinate di recente','dash.empty':'libero',
+    'recipes.title':'Ricette','recipes.search':'Cerca titolo o ingrediente…',
+    'recipes.filterTime.all':'Tempo · tutti','recipes.filterTime.30':'≤ 30 min','recipes.filterTime.60':'≤ 60 min','recipes.filterTime.120':'≤ 2 h',
+    'recipes.filterLevel.all':'Livello · tutti','recipes.filterTag.all':'Tag · tutti',
+    'recipes.count':'ricette','recipes.empty':'Nessuna ricetta trovata.',
+    'recipe.fav':'Preferito','recipe.favSet':'Aggiungi ai preferiti','recipe.notFound':'Ricetta non trovata.',
+    'recipe.ingredients':'Ingredienti','recipe.steps':'Preparazione',
+    'editor.newTitle':'Nuova ricetta','editor.editTitle':'Modifica ricetta',
+    'editor.field.title':'Titolo','editor.field.titlePh':'es. Lasagne al Forno','editor.field.blurb':'Descrizione',
+    'editor.field.timeMin':'Tempo (min)','editor.field.tags':'Tag (separati da virgola)','editor.field.tagsPh':'italiano, forno',
+    'editor.field.image':'Immagine','editor.image.drop':'Trascina un\'immagine qui o clicca',
+    'editor.ing.title':'Ingredienti','editor.ing.add':'+ Ingrediente','editor.step.title':'Passaggi','editor.step.add':'+ Passaggio',
+    'editor.ing.qty':'Quantità','editor.ing.unit':'Unità','editor.ing.name':'Ingrediente',
+    'editor.step.placeholder':'Cosa succede in questo passaggio?',
+    'editor.ai.title':'Import IA','editor.ai.desc':'Importa una ricetta da un URL — immagine, ingredienti e passaggi vengono estratti.',
+    'editor.ai.import':'Importa','editor.ai.note':'Richiede una chiave API nelle impostazioni.',
+    'cal.title':'Piano settimanale','cal.kw':'Sett.','cal.createShop':'Crea lista della spesa',
+    'cal.pool':'Pool ricette','cal.poolHint':'Trascina su un giorno.','cal.empty':'libero',
+    'shop.title':'Lista della spesa','shop.clearDone':'Rimuovi i fatti','shop.regenerate':'Dal piano settimanale',
+    'shop.extras':'Extra','shop.extras.placeholder':'Voce personalizzata…','shop.extras.add':'+ Aggiungi',
+    'shop.overview':'Riepilogo','shop.total':'Totale','shop.done':'Fatto','shop.open':'Aperti',
+    'shop.bulk':'Segna tutti','shop.empty':'Nessuna ricetta pianificata. Compila il piano!',
+    'fav.title':'Preferiti','fav.count':'salvati','fav.empty':'Ancora nessun preferito — premi il cuore su una pagina ricetta.',
+    'com.title':'Community','com.authorWeek':'Autore della settimana',
+    'com.authorBlurb':'Tre nuove ricette dalla cucina italiana. Classiche e oneste.',
+    'com.viewProfile':'Vedi profilo','com.shared':'Ricette condivise','com.by':'di',
+    'profile.subtitle':'iscritto dal 2026',
+    'profile.tab.account':'Account','profile.tab.prefs':'Preferenze','profile.tab.ai':'IA','profile.tab.data':'Dati','profile.tab.info':'Info',
+    'profile.acc.title':'Dettagli account','profile.acc.username':'Username','profile.acc.displayName':'Nome visualizzato','profile.acc.newPass':'Nuova password','profile.acc.logout':'Esci',
+    'profile.prefs.title':'Preferenze','profile.prefs.servings':'Porzioni predefinite','profile.prefs.units':'Sistema di unità',
+    'profile.prefs.metric':'metrico','profile.prefs.imperial':'imperiale','profile.prefs.veg':'Evidenzia ricette vegetariane','profile.prefs.lang':'Lingua',
+    'profile.ai.title':'Integrazione IA','profile.ai.note':'La chiave API è memorizzata solo localmente. Senza chiave, le funzioni IA sono disattivate.',
+    'profile.ai.provider':'Provider','profile.ai.key':'Chiave API',
+    'profile.data.title':'Dati','profile.data.export':'Esporta ricette (JSON)','profile.data.import':'Importa dati','profile.data.delete':'Elimina account',
+    'profile.info.title':'Informazioni','profile.info.version':'Versione','profile.info.school':'Scuola','profile.info.team':'Gruppo di progetto'
+  },
+  es: {
+    'nav.home':'Inicio','nav.recipes':'Recetas','nav.favorites':'Favoritos','nav.calendar':'Plan','nav.shopping':'Compra','nav.community':'Comunidad','nav.profile':'Perfil',
+    'common.save':'Guardar','common.cancel':'Cancelar','common.back':'Atrás','common.edit':'Editar','common.minutes':'min','common.portions':'porciones','common.author':'Autor','common.level':'Nivel','common.time':'Tiempo',
+    'login.title':'FoodFood — Iniciar sesión','login.tab.login':'Iniciar sesión','login.tab.register':'Registrarse',
+    'login.field.name':'Nombre','login.field.username':'Usuario','login.field.password':'Contraseña',
+    'login.stayLoggedIn':'Mantener sesión iniciada','login.forgot':'¿Olvidaste la contraseña?',
+    'login.submit.login':'Iniciar sesión','login.submit.register':'Crear cuenta',
+    'login.headline.kochbuch':'Libro de <em>cocina.</em>','login.headline.einkauf':'Lista de la <em>compra.</em>','login.headline.wochen':'Plan <em>semanal.</em>',
+    'dash.morning':'Buenos días','dash.afternoon':'Buenas tardes','dash.evening':'Buenas noches',
+    'dash.newRecipe':'Nueva receta','dash.todayDinner':'Hoy · Cena','dash.cookNow':'Cocinar ahora',
+    'dash.thisWeek':'Esta semana','dash.plan':'Plan','dash.recent':'Cocinadas recientemente','dash.empty':'libre',
+    'recipes.title':'Recetas','recipes.search':'Buscar título o ingrediente…',
+    'recipes.filterTime.all':'Tiempo · todos','recipes.filterTime.30':'≤ 30 min','recipes.filterTime.60':'≤ 60 min','recipes.filterTime.120':'≤ 2 h',
+    'recipes.filterLevel.all':'Nivel · todos','recipes.filterTag.all':'Tag · todos',
+    'recipes.count':'recetas','recipes.empty':'No se encontraron recetas.',
+    'recipe.fav':'Favorito','recipe.favSet':'Añadir a favoritos','recipe.notFound':'Receta no encontrada.',
+    'recipe.ingredients':'Ingredientes','recipe.steps':'Preparación',
+    'editor.newTitle':'Nueva receta','editor.editTitle':'Editar receta',
+    'editor.field.title':'Título','editor.field.titlePh':'p.ej. Lasagne al Forno','editor.field.blurb':'Descripción',
+    'editor.field.timeMin':'Tiempo (min)','editor.field.tags':'Tags (separados por coma)','editor.field.tagsPh':'italiano, horno',
+    'editor.field.image':'Imagen','editor.image.drop':'Arrastra una imagen aquí o haz clic',
+    'editor.ing.title':'Ingredientes','editor.ing.add':'+ Ingrediente','editor.step.title':'Pasos','editor.step.add':'+ Paso',
+    'editor.ing.qty':'Cantidad','editor.ing.unit':'Unidad','editor.ing.name':'Ingrediente',
+    'editor.step.placeholder':'¿Qué pasa en este paso?',
+    'editor.ai.title':'Importar IA','editor.ai.desc':'Importar receta desde URL — imagen, ingredientes y pasos se extraen.',
+    'editor.ai.import':'Importar','editor.ai.note':'Requiere una clave API en los ajustes.',
+    'cal.title':'Plan semanal','cal.kw':'Sem.','cal.createShop':'Crear lista de la compra',
+    'cal.pool':'Pool de recetas','cal.poolHint':'Arrastra a un día.','cal.empty':'libre',
+    'shop.title':'Lista de la compra','shop.clearDone':'Borrar marcadas','shop.regenerate':'Desde el plan',
+    'shop.extras':'Extras','shop.extras.placeholder':'Elemento personalizado…','shop.extras.add':'+ Añadir',
+    'shop.overview':'Resumen','shop.total':'Total','shop.done':'Hecho','shop.open':'Pendientes',
+    'shop.bulk':'Marcar todo','shop.empty':'No hay recetas planificadas. ¡Llena el plan!',
+    'fav.title':'Favoritos','fav.count':'guardados','fav.empty':'Aún no hay favoritos — pulsa el corazón en una receta.',
+    'com.title':'Comunidad','com.authorWeek':'Autor de la semana',
+    'com.authorBlurb':'Tres nuevas recetas de la cocina italiana. Clásicas y honestas.',
+    'com.viewProfile':'Ver perfil','com.shared':'Recetas compartidas','com.by':'por',
+    'profile.subtitle':'miembro desde 2026',
+    'profile.tab.account':'Cuenta','profile.tab.prefs':'Preferencias','profile.tab.ai':'IA','profile.tab.data':'Datos','profile.tab.info':'Info',
+    'profile.acc.title':'Detalles de la cuenta','profile.acc.username':'Usuario','profile.acc.displayName':'Nombre visible','profile.acc.newPass':'Nueva contraseña','profile.acc.logout':'Cerrar sesión',
+    'profile.prefs.title':'Preferencias','profile.prefs.servings':'Porciones por defecto','profile.prefs.units':'Sistema de unidades',
+    'profile.prefs.metric':'métrico','profile.prefs.imperial':'imperial','profile.prefs.veg':'Resaltar recetas vegetarianas','profile.prefs.lang':'Idioma',
+    'profile.ai.title':'Integración IA','profile.ai.note':'La clave API se guarda solo localmente. Sin clave, las funciones IA están desactivadas.',
+    'profile.ai.provider':'Proveedor','profile.ai.key':'Clave API',
+    'profile.data.title':'Datos','profile.data.export':'Exportar recetas (JSON)','profile.data.import':'Importar datos','profile.data.delete':'Eliminar cuenta',
+    'profile.info.title':'Acerca de','profile.info.version':'Versión','profile.info.school':'Escuela','profile.info.team':'Equipo de proyecto'
+  }
+};
+
+// --- aktuelle sprache lesen / setzen
+export function getLang() {
+  const v = localStorage.getItem(STORAGE_KEY);
+  return LANGS.includes(v) ? v : DEFAULT_LANG;
+}
+export function setLang(lang) {
+  if (!LANGS.includes(lang)) return;
+  localStorage.setItem(STORAGE_KEY, lang);
+  location.reload();
+}
+export function getLocaleTag() {
+  return LOCALE_TAG[getLang()] || 'de-DE';
+}
+
+// --- key uebersetzen, fallback auf de bzw. key
+export function t(key) {
+  const lang = getLang();
+  return (dict[lang] && dict[lang][key]) || dict.de[key] || key;
+}
+
+// --- alle elemente mit data-i18n / data-i18n-html / data-i18n-placeholder rendern
+export function applyI18n(root = document) {
+  document.documentElement.lang = getLang();
+  root.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  root.querySelectorAll('[data-i18n-html]').forEach(el => {
+    el.innerHTML = t(el.dataset.i18nHtml);
+  });
+  root.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  });
+  root.querySelectorAll('[data-i18n-title]').forEach(el => {
+    el.title = t(el.dataset.i18nTitle);
+  });
+}

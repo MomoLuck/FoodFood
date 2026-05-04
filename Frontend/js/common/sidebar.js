@@ -1,4 +1,6 @@
-import { logout } from './auth.js';
+import { t, applyI18n } from './i18n.js';
+import { user } from './mockdata.js';
+import { initials } from './name.js';
 
 // --- icons
 const iconHome     = `<svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9l7-6 7 6v8a1 1 0 0 1-1 1h-4v-6H8v6H4a1 1 0 0 1-1-1V9z"/></svg>`;
@@ -8,18 +10,15 @@ const iconCalendar = `<svg width="22" height="22" viewBox="0 0 20 20" fill="none
 const iconCart     = `<svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3h2l2 11h10l2-8H5"/><circle cx="7" cy="17" r="1.2"/><circle cx="15" cy="17" r="1.2"/></svg>`;
 const iconUsers    = `<svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="3"/><circle cx="14" cy="8" r="2.4"/><path d="M2 17c0-2.8 2.2-5 5-5s5 2.2 5 5M13 17c0-2.2 1.3-4 3.5-4S20 14.8 20 17"/></svg>`;
 
-// --- nav-eintrag-konfig
+// --- nav-eintrag-konfig (label -> i18n-key)
 const items = [
-  { id: 'home',      name: 'Home',       href: 'dashboard.html', ico: iconHome },
-  { id: 'recipes',   name: 'Rezepte',    href: 'recipes.html',   ico: iconBook },
-  { id: 'favorites', name: 'Favoriten',  href: 'favorites.html', ico: iconHeart },
-  { id: 'calendar',  name: 'Essensplan', href: 'calendar.html',  ico: iconCalendar },
-  { id: 'shopping',  name: 'Einkauf',    href: 'shopping.html',  ico: iconCart },
-  { id: 'community', name: 'Community',  href: 'community.html', ico: iconUsers }
+  { id: 'home',      key: 'nav.home',      href: 'dashboard.html', ico: iconHome },
+  { id: 'recipes',   key: 'nav.recipes',   href: 'recipes.html',   ico: iconBook },
+  { id: 'favorites', key: 'nav.favorites', href: 'favorites.html', ico: iconHeart },
+  { id: 'calendar',  key: 'nav.calendar',  href: 'calendar.html',  ico: iconCalendar },
+  { id: 'shopping',  key: 'nav.shopping',  href: 'shopping.html',  ico: iconCart },
+  { id: 'community', key: 'nav.community', href: 'community.html', ico: iconUsers }
 ];
-
-// --- mockup-user (phase 2: aus GET /auth/me)
-const user = { name: 'Moritz Böhmwalder', initials: 'MB' };
 
 // --- sidebar in #sidebar rendern + logout binden
 export function renderSidebar(currentId) {
@@ -29,7 +28,7 @@ export function renderSidebar(currentId) {
   const navHtml = items.map(it => `
     <a class="nav-item ${it.id === currentId ? 'is-active' : ''}" href="${it.href}">
       <span class="ico">${it.ico}</span>
-      <span>${it.name}</span>
+      <span>${t(it.key)}</span>
     </a>
   `).join('');
 
@@ -41,16 +40,15 @@ export function renderSidebar(currentId) {
       <nav>${navHtml}</nav>
       <div class="foot">
         <a class="profile-link" href="profile.html">
-          <div class="avatar">${user.initials}</div>
+          <div class="avatar">${initials(user.name)}</div>
           <div class="profile-info">
             <div class="name">${user.name}</div>
-            <div class="role">Profil</div>
+            <div class="role">${t('nav.profile')}</div>
           </div>
         </a>
-        <button class="btn ghost sm" type="button" data-logout>Abmelden</button>
       </div>
     </aside>
   `;
 
-  document.querySelector('[data-logout]').addEventListener('click', logout);
+  applyI18n();
 }

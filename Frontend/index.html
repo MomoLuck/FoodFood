@@ -3,22 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FoodFood — Anmelden</title>
+  <title data-i18n="login.title">FoodFood — Anmelden</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
 </head>
 <body>
   <div class="auth-grid">
+    <model-viewer
+      class="auth-3d"
+      src="assets/models/avocado/food_avocado_01_1k.gltf"
+      alt="3D-Avocado"
+      disable-zoom
+      disable-pan
+      disable-tap
+      shadow-intensity="0"
+      environment-image="neutral"
+      exposure="1"
+      interaction-prompt="none"
+      aria-hidden="true"></model-viewer>
+
     <section class="auth-left">
-      <div class="auth-brand">FoodFood</div>
+      <div></div>
       <h1 class="auth-headline">
-        Koch<em>buch.</em><br>
-        Einkaufs<em>zettel.</em><br>
-        Wochen<em>plan.</em>
+        <span data-i18n-html="login.headline.kochbuch">Koch<em>buch.</em></span><br>
+        <span data-i18n-html="login.headline.einkauf">Einkaufs<em>zettel.</em></span><br>
+        <span data-i18n-html="login.headline.wochen">Wochen<em>plan.</em></span>
       </h1>
       <div></div>
     </section>
@@ -26,25 +41,25 @@
     <section class="auth-right">
       <div class="inner">
         <div class="tabs">
-          <button class="tab is-active" type="button" data-tab="login">Anmelden</button>
-          <button class="tab" type="button" data-tab="register">Registrieren</button>
+          <button class="tab is-active" type="button" data-tab="login" data-i18n="login.tab.login">Anmelden</button>
+          <button class="tab" type="button" data-tab="register" data-i18n="login.tab.register">Registrieren</button>
         </div>
 
         <form id="authform" novalidate>
           <label class="field" id="field-name" hidden>
-            <span class="label">Name</span>
+            <span class="label" data-i18n="login.field.name">Name</span>
             <input class="input" name="name" type="text" autocomplete="name">
             <span class="field-error"></span>
           </label>
 
           <label class="field" id="field-username">
-            <span class="label">Username</span>
+            <span class="label" data-i18n="login.field.username">Username</span>
             <input class="input" name="username" type="text" autocomplete="username">
             <span class="field-error"></span>
           </label>
 
           <label class="field" id="field-password">
-            <span class="label">Passwort</span>
+            <span class="label" data-i18n="login.field.password">Passwort</span>
             <input class="input" name="password" type="password" autocomplete="current-password">
             <span class="field-error"></span>
           </label>
@@ -52,13 +67,13 @@
           <div class="login-extra" id="login-extra">
             <label class="checkbox-row">
               <span class="checkbox is-checked" data-checkbox></span>
-              <span>Angemeldet bleiben</span>
+              <span data-i18n="login.stayLoggedIn">Angemeldet bleiben</span>
             </label>
-            <a class="link" href="#">Passwort vergessen?</a>
+            <a class="link" href="#" data-i18n="login.forgot">Passwort vergessen?</a>
           </div>
 
           <button class="btn primary block lg" type="submit">
-            <span id="submit-label">Anmelden</span>
+            <span id="submit-label" data-i18n="login.submit.login">Anmelden</span>
             <svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
           </button>
         </form>
