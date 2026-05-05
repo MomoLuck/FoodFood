@@ -8,12 +8,12 @@ db = client['FoodFood']
 recipeDB = db['recipes']
 
 FIELDS = {'title', 'description', 'is_public', 'servings',
-                  'ingredients', 'steps', 'tags', 'nutrients', 'image_url'}
+          'ingredients', 'steps', 'tags', 'nutrients', 'image_url'}
 
 def editRecipe(ownerId, recipeId, changes):
-    update = {k: v for k, v in changes.items() if k in ALLOWED_FIELDS}
+    update = {k: v for k, v in changes.items() if k in FIELDS}
     if not update:
-        return {'status': 103}
+        return 103
 
     update['updated_at'] = datetime.now(timezone.utc)
 
@@ -24,11 +24,11 @@ def editRecipe(ownerId, recipeId, changes):
         )
     except Exception as e:
         print(e)
-        return {'status': 104}
+        return 104
 
     if result.matched_count == 0:
         if recipeDB.find_one({'_id': ObjectId(recipeId)}):
-            return {'status': 101}
-        return {'status': 102}
+            return 101
+        return 102
 
-    return {'status': 0}
+    return 0
