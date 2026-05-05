@@ -2,11 +2,6 @@ from pymongo import MongoClient
 from bson import ObjectId
 from helpers.db import MONGO_URI
 
-# --- Recipes des Owners abrufen (überarbeitet)
-# Cursor-Bug gefixt: vorher war if recipes immer True (Cursor ist truthy ohne fetch)
-# Sortiert nach created_at absteigend (neueste zuerst)
-# Payload jetzt Liste von Dicts statt JSON-String, IDs zu Strings, Dates zu ISO-Format
-# Frontend braucht dadurch keinen extra-Parser für Mongo-Extended-JSON mehr
 
 client = MongoClient(MONGO_URI)
 db = client['FoodFood']
