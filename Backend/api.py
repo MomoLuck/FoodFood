@@ -105,7 +105,7 @@ def deleterecipe():
         elif task == 102:
             return jsonify({'message': 'Recipes not found!☝'}), 400
     else:
-        return jsonify({'message': 'Not all data provided!☝'}), 404
+        return jsonify({'message': 'Not all data provided!☝'}), 400
 
 @app.route('/editrecipe', methods=['POST'])
 def editrecipe():
@@ -120,6 +120,9 @@ def editrecipe():
         return jsonify({'message': 'Recipe successfully updated!'}), 200
     elif task == 101:
         return jsonify({'message': 'Not your Recipe!'}), 400
+    elif task == 102:
+        return jsonify({'message': 'Recipe not Found!☝'}), 400
+
 
     
 
