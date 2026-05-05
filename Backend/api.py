@@ -96,12 +96,14 @@ def deleterecipe():
         return jsonify({'message': 'Unauthorized'}), 401
 
     data = request.get_json()
-    if data['recipeId'] is not None:
+    if data.get('recipeId') is not None:
         task = delete_recipe.deleteRecipe(user['_id'], data['recipeId'])
         if task == 0:
             return jsonify({'message': 'Recipe successfully deleted!'}), 200
         elif task == 101:
             return jsonify({'message': 'Not your recipe!☝'}), 400
+        elif task == 102:
+            return jsonify({'message': 'Recipes not found!☝'}), 400
     else:
         return jsonify({'message': 'Not all data provided!☝'}), 404
 
