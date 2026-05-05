@@ -4,11 +4,6 @@ from datetime import datetime, timedelta
 from helpers.db import MONGO_URI
 import secrets
 
-# --- Session-Token Verwaltung (neu)
-# Hält für jeden Login einen zufälligen Token in der sessions-Collection
-# create_session() generiert + speichert, get_user() validiert + lädt User-Dict
-# delete_session() killt einen Token (Logout)
-# Tokens laufen nach 7 Tagen ab, expire wird bei jedem Lookup geprüft
 
 client = MongoClient(MONGO_URI)
 db = client['FoodFood']
