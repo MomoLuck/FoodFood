@@ -13,7 +13,9 @@ def bearer_user():
 
 @app.route('/login', methods=['POST'])
 def login():
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
+    if 'username' not in data or 'password' not in data:
+        return jsonify({'message': 'username and password required'}), 400
     task, auth_user = signin.signin(data['username'], data['password'])
     if task == 0:
         token = sessions.create_session(auth_user['_id'])
