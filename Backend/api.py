@@ -105,7 +105,7 @@ def deleterecipe():
     else:
         return jsonify({'message': 'Not all data provided!☝'}), 404
 
-@app.rpute('/editrecipe', methods=['POST'])
+@app.route('/editrecipe', methods=['POST'])
 def editrecipe():
     user = bearer_user()
     if user is None:
