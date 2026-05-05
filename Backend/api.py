@@ -63,14 +63,14 @@ def addrecipe():
     else:
         return jsonify({'message': f"Failure in AddRecipe: {result['status']}"}), 400
 
-@app.route('/getrecipes/<recipeId>', methods=['POST'])
-def getrecipes(recipeId):
+@app.route('/getrecipes/', methods=['POST'])
+def getrecipes():
     user = bearer_user()
     if user is None:
         return jsonify({'message': 'Unauthorized'}), 401
 
     data = request.get_json(silent=True) or {}
-    if recipeId is None:
+    if data.get('recipeId') is None:
         result = get_owner_recipes.getOwnerRecipes(user['_id'])
         if result['status'] == 0:
             return jsonify({'message': 'Recipes successfully retrieved!', 'payload': result['payload']}), 200
@@ -79,7 +79,7 @@ def getrecipes(recipeId):
         else:
             return jsonify({'message': 'Failure in get owner recipes!'}), 400
     else:
-        result = get_id_recipe.getRecipeById(user['_id'],recipeId)
+        result = get_id_recipe.getRecipeById(user['_id'],data.get('recipeId'))
         if result['status'] == 0:
             return jsonify({'payload': result['payload']}), 200
         elif result['status'] == 102:
