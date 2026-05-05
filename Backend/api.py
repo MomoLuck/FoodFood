@@ -31,11 +31,10 @@ def bearer_user():
 @app.route('/login', methods=['POST'])
 def login():
     data = request.get_json()
-    auth = signin.signin(data['username'], data['password'])
-    task = auth['status']
+    task, auth_user = signin.signin(data['username'], data['password'])
     if task == 0:
-        token = sessions.create_session(auth['user']['_id'])
-        return jsonify({'message': 'Login successful', 'token': token, 'user': auth['user']}), 200
+        token = sessions.create_session(auth_user['_id'])
+        return jsonify({'message': 'Login successful', 'token': token, 'user': auth_user}), 200
     elif task == 101:
         return jsonify({'message': 'Wrong Password!'}), 400
     else:
@@ -56,12 +55,11 @@ def addrecipe():
         return jsonify({'message': 'Unauthorized'}), 401
 
     data = request.get_json()
-    result = add_recipe.addRecipe(user['_id'], data['title'], data['description'], data['is_public'],
-                                  data['servings'], data['ingredients'], data['steps'], data['tags'],
-                                  data.get('image_url'), data.get('nutrients'))
-    task = result['status']
+    task, recipe_id = add_recipe.addRecipe(user['_id'], data['title'], data['description'], data['is_public'],
+                                           data['servings'], data['ingredients'], data['steps'], data['tags'],
+                                           data.get('image_url'), data.get('nutrients'))
     if task == 0:
-        return jsonify({'message': 'Recipe successfully added!', 'id': result['id']}), 200
+        return jsonify({'message': 'Recipe successfully added!', 'id': recipe_id}), 200
     else:
         return jsonify({'message': f"Failure in AddRecipe: {task}"}), 400
 
@@ -73,19 +71,17 @@ def getrecipes():
 
     data = request.get_json(silent=True) or {}
     if data.get('recipeId') is None:
-        result = get_owner_recipes.getOwnerRecipes(user['_id'])
-        task = result['status']
+        task, payload = get_owner_recipes.getOwnerRecipes(user['_id'])
         if task == 0:
-            return jsonify({'message': 'Recipes successfully retrieved!', 'payload': result['payload']}), 200
+            return jsonify({'message': 'Recipes successfully retrieved!', 'payload': payload}), 200
         elif task == 102:
             return jsonify({'message': 'No Recipes where found!'}), 400
         else:
             return jsonify({'message': 'Failure in get owner recipes!'}), 400
     else:
-        result = get_id_recipe.getRecipeById(user['_id'], data.get('recipeId'))
-        task = result['status']
+        task, payload = get_id_recipe.getRecipeById(user['_id'], data.get('recipeId'))
         if task == 0:
-            return jsonify({'payload': result['payload']}), 200
+            return jsonify({'payload': payload}), 200
         elif task == 102:
             return jsonify({'message': 'Requested Recipe is not publicly available!'}), 400
         elif task == 103:

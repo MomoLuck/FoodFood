@@ -17,16 +17,16 @@ def getOwnerRecipes(owner_id):
         recipes = list(recipeDB.find({'owner_id': ObjectId(owner_id)}).sort('created_at', -1))
     except Exception as e:
         print(e)
-        return {'status': 101}
+        return 101, None
 
-    if recipes:
-        for r in recipes:
-            r['_id'] = str(r['_id'])
-            r['owner_id'] = str(r['owner_id'])
-            if 'created_at' in r:
-                r['created_at'] = r['created_at'].isoformat()
-            if 'updated_at' in r:
-                r['updated_at'] = r['updated_at'].isoformat()
-        return {'status': 0, 'payload': recipes}
-    else:
-        return {'status': 102}
+    if not recipes:
+        return 102, None
+
+    for r in recipes:
+        r['_id'] = str(r['_id'])
+        r['owner_id'] = str(r['owner_id'])
+        if 'created_at' in r:
+            r['created_at'] = r['created_at'].isoformat()
+        if 'updated_at' in r:
+            r['updated_at'] = r['updated_at'].isoformat()
+    return 0, recipes

@@ -47,6 +47,6 @@ def addRecipe(owner_id, title, description, is_public, servings, ingredients, st
         result = recipeDB.insert_one(doc)
     except Exception as e:
         print(e)
-        return {'status': 101}
+        return 101, None
 
-    return {'status': 0, 'id': str(result.inserted_id)}
+    return 0, str(result.inserted_id)

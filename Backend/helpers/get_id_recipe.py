@@ -11,7 +11,7 @@ def getRecipeById(user_id, recipe_id):
         recipe = dict(recipeDB.find_one({'_id': ObjectId(recipe_id)})) # Error is error das is ok
     except Exception as e:
         print(e)
-        return {'status': 101}
+        return 101, None
 
     if recipe and (recipe['is_public'] or user_id == str(recipe['owner_id'])):
         recipe['_id'] = str(recipe['_id'])
@@ -20,8 +20,8 @@ def getRecipeById(user_id, recipe_id):
             recipe['created_at'] = recipe['created_at'].isoformat()
         if 'updated_at' in recipe:
             recipe['updated_at'] = recipe['updated_at'].isoformat()
-        return {'status': 0, 'payload': recipe}
+        return 0, recipe
     elif recipe and recipe['is_public'] is False:
-        return {'status': 102}
+        return 102, None
     else:
-        return {'status': 103}
+        return 103, None
