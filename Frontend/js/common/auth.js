@@ -27,11 +27,16 @@ function clearAuth() {
 
 // --- POST /login -> bei erfolg token + user lokal merken
 export async function login(username, password) {
-  const res = await fetch(`${API_BASE}/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password })
-  });
+  let res;
+  try {
+    res = await fetch(`${API_BASE}/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+  } catch (e) {
+    return { ok: false, error: 'Backend nicht erreichbar' };
+  }
   const data = await res.json().catch(() => ({}));
   if (res.ok) {
     setAuth(data.token, data.user);
@@ -42,11 +47,16 @@ export async function login(username, password) {
 
 // --- POST /register -> backend macht direkt session, gleich eingeloggt
 export async function register(name, username, password, language) {
-  const res = await fetch(`${API_BASE}/register`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, username, password, language })
-  });
+  let res;
+  try {
+    res = await fetch(`${API_BASE}/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, username, password, language })
+    });
+  } catch (e) {
+    return { ok: false, error: 'Backend nicht erreichbar' };
+  }
   const data = await res.json().catch(() => ({}));
   if (res.ok) {
     setAuth(data.token, data.user);
