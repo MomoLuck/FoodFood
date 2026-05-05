@@ -79,7 +79,7 @@ def getrecipes(recipeId):
         else:
             return jsonify({'message': 'Failure in get owner recipes!'}), 400
     else:
-        result = get_id_recipe.getRecipeById(recipeId)
+        result = get_id_recipe.getRecipeById(user['_id'],recipeId)
         if result['status'] == 0:
             return jsonify({'payload': result['payload']}), 200
         elif result['status'] == 102:
