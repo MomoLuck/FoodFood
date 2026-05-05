@@ -2,6 +2,19 @@ from pymongo import MongoClient
 from bson import ObjectId
 from datetime import datetime, timezone
 from helpers.db import MONGO_URI
+import os
+import random
+
+DEFAULT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'Frontend', 'uploads', 'default'))
+
+def random_default_image():
+    try:
+        files = [f for f in os.listdir(DEFAULT_DIR) if f.endswith('.webp')]
+    except FileNotFoundError:
+        return None
+    if not files:
+        return None
+    return f'/uploads/default/{random.choice(files)}'
 
 # --- Recipe Insert (erweitert)
 # Neue optionale Felder: image_url, nutrients
@@ -15,6 +28,8 @@ recipeDB = db['recipes']
 
 def addRecipe(owner_id, title, description, is_public, servings, ingredients, steps, tags, image_url=None, nutrients=None):
     try:
+        if image_url is None:
+            image_url = random_default_image()
         now = datetime.now(timezone.utc)
         doc = {'owner_id': ObjectId(owner_id),
                'title': title,
