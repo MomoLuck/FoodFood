@@ -1,5 +1,5 @@
 from flask import Flask, request, jsonify
-from helpers import signin, add_recipe, get_owner_recipes, sessions, get_id_recipe, delete_recipe, edit_recipe
+from helpers import signin, add_recipe, get_owner_recipes, sessions, get_id_recipe, delete_recipe, edit_recipe, register
 
 app = Flask(__name__)
 
@@ -29,6 +29,28 @@ def logout():
     if auth_header.startswith('Bearer '):
         sessions.delete_session(auth_header[7:])
     return jsonify({'message': 'Logged out'}), 200
+
+@app.route('/register', methods=['POST'])
+def signup():
+    data = request.get_json(silent=True) or {}
+    name = data.get('name')
+    username = data.get('username')
+    password = data.get('password')
+    language = data.get('language', 'de')
+
+    if not name or not username or not password:
+        return jsonify({'message': 'name, username and password required'}), 400
+
+    task, new_user = register.registerUser(name, username, password, language)
+    if task == 0:
+        token = sessions.create_session(new_user['_id'])
+        return jsonify({'message': 'Registration successful', 'token': token, 'user': new_user}), 200
+    elif task == 101:
+        return jsonify({'message': 'Username already taken'}), 400
+    elif task == 102:
+        return jsonify({'message': 'Password must be at least 8 characters with a digit and a special character'}), 400
+    else:
+        return jsonify({'message': 'Registration failed'}), 400
 
 
 # --- Recipe-CRUD
