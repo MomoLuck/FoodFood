@@ -8,12 +8,12 @@ recipeDB = db['recipes']
 
 def getRecipeById(user_id, recipe_id):
     try:
-        recipe = dict(recipeDB.find_one({'_id': ObjectId(recipe_id)}))
+        recipe = dict(recipeDB.find_one({'_id': ObjectId(recipe_id)})) # Error is error das is ok
     except Exception as e:
         print(e)
         return {'status': 101}
 
-    if recipe and (recipe['is_public'] or user_id == recipe['owner_id']):
+    if recipe and (recipe['is_public'] or user_id == str(recipe['owner_id'])):
         return {'status': 0, 'payload': recipe}
     elif recipe and recipe['is_public'] is False:
         return {'status': 102}
