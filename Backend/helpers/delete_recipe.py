@@ -9,7 +9,7 @@ recipeDB = db['recipes']
 def deleteRecipe(userId, recipeId):
     recipe = recipeDB.find_one({'_id': ObjectId(recipeId)})
 
-    if userId == str(recipe['user_id']):
+    if userId == str(recipe['owner_id']):
         recipeDB.remove({'_id': ObjectId(recipeId)})
         return 0
     else:
