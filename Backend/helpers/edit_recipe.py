@@ -1,10 +1,7 @@
-from pymongo import MongoClient
 from bson import ObjectId
-from helpers.db import MONGO_URI
 from datetime import datetime, timezone
+from helpers.db import db
 
-client = MongoClient(MONGO_URI)
-db = client['FoodFood']
 recipeDB = db['recipes']
 
 FIELDS = {'title', 'description', 'is_public', 'servings',
@@ -15,11 +12,17 @@ def editRecipe(ownerId, recipeId, changes):
     if not update:
         return 103
 
+    try:
+        recipeOid = ObjectId(recipeId)
+        ownerOid = ObjectId(ownerId)
+    except Exception:
+        return 102
+
     update['updated_at'] = datetime.now(timezone.utc)
 
     try:
         result = recipeDB.update_one(
-            {'_id': ObjectId(recipeId), 'owner_id': ObjectId(ownerId)},
+            {'_id': recipeOid, 'owner_id': ownerOid},
             {'$set': update}
         )
     except Exception as e:
@@ -27,7 +30,7 @@ def editRecipe(ownerId, recipeId, changes):
         return 104
 
     if result.matched_count == 0:
-        if recipeDB.find_one({'_id': ObjectId(recipeId)}):
+        if recipeDB.find_one({'_id': recipeOid}):
             return 101
         return 102
 

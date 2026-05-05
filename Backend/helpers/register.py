@@ -1,11 +1,8 @@
-from pymongo import MongoClient
-from helpers.db import MONGO_URI
-from datetime import datetime
+from helpers.db import db
+from datetime import datetime, timezone
 import bcrypt
 import re
 
-client = MongoClient(MONGO_URI)
-db = client['FoodFood']
 userDB = db['users']
 
 def validPassword(password):
@@ -23,12 +20,12 @@ def registerUser(name, username, password, language='de'):
     if userDB.find_one({'username': username}):
         return 101, None
     try:
-        now = datetime.utcnow()
-        password_hash = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+        now = datetime.now(timezone.utc)
+        passwordHash = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
         result = userDB.insert_one({
             'name': name,
             'username': username,
-            'password_hash': password_hash,
+            'password_hash': passwordHash,
             'favourites': [],
             'language': language,
             'created_at': now,

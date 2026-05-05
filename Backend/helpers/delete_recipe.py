@@ -1,19 +1,19 @@
-from pymongo import MongoClient
 from bson import ObjectId
-from helpers.db import MONGO_URI
+from helpers.db import db
 
-client = MongoClient(MONGO_URI)
-db = client['FoodFood']
 recipeDB = db['recipes']
 
 def deleteRecipe(userId, recipeId):
-    recipe = recipeDB.find_one({'_id': ObjectId(recipeId)})
-
-    if recipe:
-        if userId == str(recipe['owner_id']):
-            recipeDB.delete_one({'_id': ObjectId(recipeId)})
-            return 0
-        else:
-            return 101
-    else:
+    try:
+        recipeOid = ObjectId(recipeId)
+        userOid = ObjectId(userId)
+    except Exception:
         return 102
+
+    result = recipeDB.delete_one({'_id': recipeOid, 'owner_id': userOid})
+    if result.deleted_count == 1:
+        return 0
+
+    if recipeDB.find_one({'_id': recipeOid}):
+        return 101
+    return 102

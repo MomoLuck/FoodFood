@@ -1,27 +1,26 @@
-from pymongo import MongoClient
 from bson import ObjectId
-from helpers.db import MONGO_URI
+from helpers.db import db
 
-client = MongoClient(MONGO_URI)
-db = client['FoodFood']
 recipeDB = db['recipes']
 
-def getRecipeById(user_id, recipe_id):
+def getRecipeById(userId, recipeId):
     try:
-        recipe = dict(recipeDB.find_one({'_id': ObjectId(recipe_id)})) # Error is error das is ok
+        recipeOid = ObjectId(recipeId)
+    except Exception:
+        return 103, None
+    try:
+        recipe = recipeDB.find_one({'_id': recipeOid})
     except Exception as e:
         print(e)
         return 101, None
-
-    if recipe and (recipe['is_public'] or user_id == str(recipe['owner_id'])):
-        recipe['_id'] = str(recipe['_id'])
-        recipe['owner_id'] = str(recipe['owner_id'])
-        if 'created_at' in recipe:
-            recipe['created_at'] = recipe['created_at'].isoformat()
-        if 'updated_at' in recipe:
-            recipe['updated_at'] = recipe['updated_at'].isoformat()
-        return 0, recipe
-    elif recipe and recipe['is_public'] is False:
-        return 102, None
-    else:
+    if recipe is None:
         return 103, None
+    if not recipe['is_public'] and userId != str(recipe['owner_id']):
+        return 102, None
+    recipe['_id'] = str(recipe['_id'])
+    recipe['owner_id'] = str(recipe['owner_id'])
+    if 'created_at' in recipe:
+        recipe['created_at'] = recipe['created_at'].isoformat()
+    if 'updated_at' in recipe:
+        recipe['updated_at'] = recipe['updated_at'].isoformat()
+    return 0, recipe

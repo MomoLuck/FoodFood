@@ -1,33 +1,33 @@
-from pymongo import MongoClient
 from bson import ObjectId
-from datetime import datetime, timedelta
-from helpers.db import MONGO_URI
+from datetime import datetime, timedelta, timezone
+from helpers.db import db
 import secrets
 
-
-client = MongoClient(MONGO_URI)
-db = client['FoodFood']
 sessionDB = db['sessions']
 userDB = db['users']
 
 SESSION_TTL = timedelta(days=7)
 
-def create_session(user_id):
+def createSession(userId):
+    try:
+        userOid = ObjectId(userId)
+    except Exception:
+        return None
     token = secrets.token_urlsafe(32)
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     sessionDB.insert_one({'token': token,
-                          'user_id': ObjectId(user_id),
+                          'user_id': userOid,
                           'created_at': now,
                           'expires_at': now + SESSION_TTL})
     return token
 
-def get_user(token):
+def getUser(token):
     if not token:
         return None
     session = sessionDB.find_one({'token': token})
     if not session:
         return None
-    if session['expires_at'] < datetime.utcnow():
+    if session['expires_at'] < datetime.now(timezone.utc):
         sessionDB.delete_one({'_id': session['_id']})
         return None
     user = userDB.find_one({'_id': session['user_id']})
@@ -40,5 +40,5 @@ def get_user(token):
             'language': user['language'],
             'favourites': [str(f) for f in user.get('favourites', [])]}
 
-def delete_session(token):
+def deleteSession(token):
     sessionDB.delete_one({'token': token})

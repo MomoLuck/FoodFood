@@ -1,10 +1,6 @@
-from pymongo import MongoClient
-from helpers.db import MONGO_URI
+from helpers.db import db
 import bcrypt
 
-
-client = MongoClient(MONGO_URI)
-db = client['FoodFood']
 userDB = db['users']
 
 def signin(username, password):

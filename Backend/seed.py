@@ -1,19 +1,15 @@
-from pymongo import MongoClient
-from datetime import datetime
-from helpers.db import MONGO_URI
+from datetime import datetime, timezone
+from helpers.db import db
 import bcrypt
 
 # --- Seed-Script
-
-client = MongoClient(MONGO_URI)
-db = client['FoodFood']
 
 USERNAME = 'test'
 PASSWORD = 'Testest1!'
 
 db.users.delete_many({'username': USERNAME})
 
-now = datetime.utcnow()
+now = datetime.now(timezone.utc)
 
 uid = db.users.insert_one({
     'name': 'Test Test',

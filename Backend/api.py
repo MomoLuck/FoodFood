@@ -6,29 +6,29 @@ app = Flask(__name__)
 
 
 # --- Authorization
-def bearer_user():
-    auth_header = request.headers.get('Authorization', '')
-    if not auth_header.startswith('Bearer '):
+def bearerUser():
+    authHeader = request.headers.get('Authorization', '')
+    if not authHeader.startswith('Bearer '):
         return None
-    return sessions.get_user(auth_header[7:])
+    return sessions.getUser(authHeader[7:])
 
 @app.route('/login', methods=['POST'])
 def login():
     data = request.get_json(silent=True) or {}
     if 'username' not in data or 'password' not in data:
         return jsonify({'message': 'username and password required'}), 400
-    task, auth_user = signin.signin(data['username'], data['password'])
+    task, authUser = signin.signin(data['username'], data['password'])
     if task == 0:
-        token = sessions.create_session(auth_user['_id'])
-        return jsonify({'message': 'Login successful', 'token': token, 'user': auth_user}), 200
+        token = sessions.createSession(authUser['_id'])
+        return jsonify({'message': 'Login successful', 'token': token, 'user': authUser}), 200
     else:
         return jsonify({'message': 'Wrong username or password'}), 400
 
 @app.route('/logout', methods=['POST'])
 def logout():
-    auth_header = request.headers.get('Authorization', '')
-    if auth_header.startswith('Bearer '):
-        sessions.delete_session(auth_header[7:])
+    authHeader = request.headers.get('Authorization', '')
+    if authHeader.startswith('Bearer '):
+        sessions.deleteSession(authHeader[7:])
     return jsonify({'message': 'Logged out'}), 200
 
 @app.route('/register', methods=['POST'])
@@ -42,10 +42,10 @@ def register():
     if not name or not username or not password:
         return jsonify({'message': 'name, username and password required'}), 400
 
-    task, new_user = register_helper.registerUser(name, username, password, language)
+    task, newUser = register_helper.registerUser(name, username, password, language)
     if task == 0:
-        token = sessions.create_session(new_user['_id'])
-        return jsonify({'message': 'Registration successful', 'token': token, 'user': new_user}), 200
+        token = sessions.createSession(newUser['_id'])
+        return jsonify({'message': 'Registration successful', 'token': token, 'user': newUser}), 200
     elif task == 101:
         return jsonify({'message': 'Username already taken'}), 400
     elif task == 102:
@@ -56,8 +56,8 @@ def register():
 
 # --- Recipe-CRUD
 @app.route('/addrecipe', methods=['POST'])
-def addrecipe():
-    user = bearer_user()
+def addRecipe():
+    user = bearerUser()
     if user is None:
         return jsonify({'message': 'Unauthorized'}), 401
 
@@ -67,17 +67,17 @@ def addrecipe():
     if missing:
         return jsonify({'message': f'Missing fields: {missing}'}), 400
 
-    task, recipe_id = add_recipe.addRecipe(user['_id'], data['title'], data['description'], data['is_public'],
+    task, recipeId = add_recipe.addRecipe(user['_id'], data['title'], data['description'], data['is_public'],
                                            data['servings'], data['ingredients'], data['steps'], data['tags'],
                                            data.get('image_url'), data.get('nutrients'))
     if task == 0:
-        return jsonify({'message': 'Recipe added', 'id': recipe_id}), 200
+        return jsonify({'message': 'Recipe added', 'id': recipeId}), 200
     else:
         return jsonify({'message': 'Recipe could not be added'}), 400
 
 @app.route('/getrecipes', methods=['POST'])
-def getrecipes():
-    user = bearer_user()
+def getRecipes():
+    user = bearerUser()
     if user is None:
         return jsonify({'message': 'Unauthorized'}), 401
 
@@ -102,8 +102,8 @@ def getrecipes():
             return jsonify({'message': 'Failed to load recipe'}), 400
 
 @app.route('/deleterecipe', methods=['POST'])
-def deleterecipe():
-    user = bearer_user()
+def deleteRecipe():
+    user = bearerUser()
     if user is None:
         return jsonify({'message': 'Unauthorized'}), 401
 
@@ -122,18 +122,18 @@ def deleterecipe():
         return jsonify({'message': 'Recipe could not be deleted'}), 400
 
 @app.route('/editrecipe', methods=['POST'])
-def editrecipe():
-    user = bearer_user()
+def editRecipe():
+    user = bearerUser()
     if user is None:
         return jsonify({'message': 'Unauthorized'}), 401
 
     data = request.get_json(silent=True) or {}
-    recipe_id = data.get('recipeId')
-    if not recipe_id:
+    recipeId = data.get('recipeId')
+    if not recipeId:
         return jsonify({'message': 'recipeId required'}), 400
 
     changes = {k: v for k, v in data.items() if k != 'recipeId'}
-    task = edit_recipe.editRecipe(user['_id'], recipe_id, changes)
+    task = edit_recipe.editRecipe(user['_id'], recipeId, changes)
 
     if task == 0:
         return jsonify({'message': 'Recipe updated'}), 200
@@ -158,8 +158,8 @@ MAX_BYTES = 5 * 1024 * 1024
 MAX_EDGE = 1200
 
 @app.route('/upload-image', methods=['POST'])
-def upload_image():
-    user = bearer_user()
+def uploadImage():
+    user = bearerUser()
     if user is None:
         return jsonify({'message': 'Unauthorized'}), 401
 
@@ -208,4 +208,3 @@ def upload_image():
 
 if __name__ == '__main__':
     app.run(debug=True)
-
