@@ -9,7 +9,7 @@ client = MongoClient(MONGO_URI)
 db = client['FoodFood']
 
 USERNAME = 'test'
-PASSWORD = 'test'
+PASSWORD = 'Testest1!'
 
 db.users.delete_many({'username': USERNAME})
 

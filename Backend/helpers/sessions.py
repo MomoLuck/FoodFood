@@ -32,6 +32,7 @@ def get_user(token):
         return None
     user = userDB.find_one({'_id': session['user_id']})
     if not user:
+        sessionDB.delete_many({'user_id': session['user_id']})
         return None
     return {'_id': str(user['_id']),
             'username': user['username'],
