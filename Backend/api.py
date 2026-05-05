@@ -1,27 +1,10 @@
-# --- Kleine Info
-# Diese langen Kommentare sind nur temporär für die änderungen an jedem geret da kannst du dann prompt weglöschen
-# Was sich geändert hat :
-#     - Created_at und Updated_at sind wieder da (schemas wurden geupdated; bitte in Backend/schemas schauen)
-#     - Gibt jetzt ein neues Schema (für Sessions)
-#     - imageURL is auch wieder da (mach ich eh keine sorge)
-#     - username für login statt userID
-#     - addRecipe gibt die ID vom neuen Rezept zurück
-#     - Gibt jetzt ein script für testuser (Backend/seed.py)
-#     - Hab Bilder upload gemacht (unterer Part muss du nicht wirklich anschauen wenn du willst)
-
-
 from flask import Flask, request, jsonify
 from helpers import signin, add_recipe, get_owner_recipes, sessions, get_id_recipe, delete_recipe, edit_recipe
 
 app = Flask(__name__)
 
-# --- Session-Token-Auth (neu, ersetzt PW-bei-jedem-Request)
-# Vorher: signin() rannte als Guard vor jedem Endpoint, bcrypt-Check für jeden Call
-# Jetzt: /login einmalig → Bearer-Token, andere Routen lesen Authorization-Header
-# bearer_user() returnt das User-Dict oder None, wenn Token fehlt/abgelaufen
-# /logout entfernt den Token serverseitig, /addrecipe und /getrecipes brauchen kein PW mehr
 
-# --- Achtung Sessiontokens
+# --- Authorization
 def bearer_user():
     auth_header = request.headers.get('Authorization', '')
     if not auth_header.startswith('Bearer '):
@@ -47,7 +30,8 @@ def logout():
         sessions.delete_session(auth_header[7:])
     return jsonify({'message': 'Logged out'}), 200
 
-# --- Ab jetzt keine Sessiontokens mehr (nicht wirklich nur einmal die ersten 5 Zeilen)
+
+# --- Recipe-CRUD
 @app.route('/addrecipe', methods=['POST'])
 def addrecipe():
     user = bearer_user()
@@ -133,15 +117,7 @@ def editrecipe():
         return jsonify({'message': 'Recipe could not be updated'}), 400
 
 
-    
-
-# ----------
-# --- Image Upload (separat vom Rest)
-# Endpoint /upload-image nimmt multipart/form-data Feld "file"
-# Pillow normalisiert auf WebP, max 1200px Kante, EXIF wird stripped (Datenschutz)
-# Speichert nach /FoodFood/Frontend/uploads/<uuid>.webp, returnt {image_url}
-# Ordner wird automatisch erstellt falls nicht vorhanden (wichtig für frische Clones)
-
+# --- Image Upload
 import os
 import uuid
 from PIL import Image, ImageOps
@@ -184,6 +160,18 @@ def upload_image():
     img.save(os.path.join(UPLOAD_DIR, filename), 'WEBP', quality=82, method=6)
 
     return jsonify({'message': 'Image uploaded', 'image_url': f'/uploads/{filename}'}), 200
+
+
+# --- Calender
+
+# --- Shopping
+
+# --- Favourites
+
+# --- Feed
+
+# --- AI
+
 
 
 if __name__ == '__main__':
