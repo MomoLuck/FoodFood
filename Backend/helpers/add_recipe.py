@@ -30,6 +30,8 @@ def addRecipe(owner_id, title, description, is_public, servings, ingredients, st
     try:
         if image_url is None:
             image_url = random_default_image()
+        if nutrients is None:
+            nutrients = {}
         now = datetime.now(timezone.utc)
         doc = {'owner_id': ObjectId(owner_id),
                'title': title,
@@ -40,10 +42,9 @@ def addRecipe(owner_id, title, description, is_public, servings, ingredients, st
                'steps': steps,
                'tags': tags,
                'image_url': image_url,
+               'nutrients': nutrients,
                'created_at': now,
                'updated_at': now}
-        if nutrients is not None:
-            doc['nutrients'] = nutrients
         result = recipeDB.insert_one(doc)
     except Exception as e:
         print(e)
