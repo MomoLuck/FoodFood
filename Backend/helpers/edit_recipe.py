@@ -22,5 +22,6 @@ def edit_recipe(ownerId, recipeId, title, description, is_public, servings, ingr
             'nutrients': nutrients,
             'updated_at': datetime.now(timezone.utc)
         }})
+        return 0
     else:
         return 101
