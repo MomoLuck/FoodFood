@@ -112,6 +112,13 @@ def editrecipe():
         return jsonify({'message': 'Unauthorized'}), 401
 
     data = request.get_json()
+
+    task = edit_recipe(user['_id'],data['recipeId'], data['title'], data['description'], data['is_public'], data['servings'], data['ingredients'], data['steps'], data['tags'], data['nutrients'])
+    if task == 0:
+        return jsonify({'message': 'Recipe successfully updated!'}) 200
+    elif task == 101:
+        return jsonify({'message': 'Not your Recipe!'}), 400
+
     
 
 # ----------
