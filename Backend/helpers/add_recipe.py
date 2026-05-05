@@ -16,11 +16,6 @@ def random_default_image():
         return None
     return f'/uploads/default/{random.choice(files)}'
 
-# --- Recipe Insert (erweitert)
-# Neue optionale Felder: image_url, nutrients
-# Setzt automatisch created_at + updated_at (UTC)
-# Return enthält jetzt die neue _id als String, damit das Frontend zur Detail-Seite routen kann
-# Status: 0 ok, 101 Insert-Fehler (z.B. Schema-Violation)
 
 client = MongoClient(MONGO_URI)
 db = client['FoodFood']
