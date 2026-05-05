@@ -14,6 +14,12 @@ def getRecipeById(user_id, recipe_id):
         return {'status': 101}
 
     if recipe and (recipe['is_public'] or user_id == str(recipe['owner_id'])):
+        recipe['_id'] = str(recipe['_id'])
+        recipe['owner_id'] = str(recipe['owner_id'])
+        if 'created_at' in recipe:
+            recipe['created_at'] = recipe['created_at'].isoformat()
+        if 'updated_at' in recipe:
+            recipe['updated_at'] = recipe['updated_at'].isoformat()
         return {'status': 0, 'payload': recipe}
     elif recipe and recipe['is_public'] is False:
         return {'status': 102}
