@@ -36,7 +36,7 @@ def login():
         token = sessions.create_session(auth_user['_id'])
         return jsonify({'message': 'Login successful', 'token': token, 'user': auth_user}), 200
     elif task == 101:
-        return jsonify({'message': 'Wrong Password!'}), 400
+        return jsonify({'message': 'Wrong password'}), 400
     else:
         return jsonify({'message': 'User not found'}), 400
 
@@ -59,9 +59,9 @@ def addrecipe():
                                            data['servings'], data['ingredients'], data['steps'], data['tags'],
                                            data.get('image_url'), data.get('nutrients'))
     if task == 0:
-        return jsonify({'message': 'Recipe successfully added!', 'id': recipe_id}), 200
+        return jsonify({'message': 'Recipe added', 'id': recipe_id}), 200
     else:
-        return jsonify({'message': f"Failure in AddRecipe: {task}"}), 400
+        return jsonify({'message': 'Recipe could not be added'}), 400
 
 @app.route('/getrecipes/', methods=['POST'])
 def getrecipes():
@@ -73,21 +73,21 @@ def getrecipes():
     if data.get('recipeId') is None:
         task, payload = get_owner_recipes.getOwnerRecipes(user['_id'])
         if task == 0:
-            return jsonify({'message': 'Recipes successfully retrieved!', 'payload': payload}), 200
+            return jsonify({'message': 'Recipes retrieved', 'payload': payload}), 200
         elif task == 102:
-            return jsonify({'message': 'No Recipes where found!'}), 400
+            return jsonify({'message': 'No recipes found'}), 400
         else:
-            return jsonify({'message': 'Failure in get owner recipes!'}), 400
+            return jsonify({'message': 'Failed to load recipes'}), 400
     else:
         task, payload = get_id_recipe.getRecipeById(user['_id'], data.get('recipeId'))
         if task == 0:
-            return jsonify({'payload': payload}), 200
+            return jsonify({'message': 'Recipe retrieved', 'payload': payload}), 200
         elif task == 102:
-            return jsonify({'message': 'Requested Recipe is not publicly available!'}), 400
+            return jsonify({'message': 'Recipe is private'}), 400
         elif task == 103:
-            return jsonify({'message': 'No Recipes where found!'}), 400
+            return jsonify({'message': 'Recipe not found'}), 400
         else:
-            return jsonify({'message': 'Failure in get id recipes!'}), 400
+            return jsonify({'message': 'Failed to load recipe'}), 400
 
 @app.route('/deleterecipe', methods=['POST'])
 def deleterecipe():
@@ -99,13 +99,13 @@ def deleterecipe():
     if data.get('recipeId') is not None:
         task = delete_recipe.deleteRecipe(user['_id'], data['recipeId'])
         if task == 0:
-            return jsonify({'message': 'Recipe successfully deleted!'}), 200
+            return jsonify({'message': 'Recipe deleted'}), 200
         elif task == 101:
-            return jsonify({'message': 'Not your recipe!☝'}), 400
+            return jsonify({'message': 'Not your recipe'}), 400
         elif task == 102:
-            return jsonify({'message': 'Recipes not found!☝'}), 400
+            return jsonify({'message': 'Recipe not found'}), 400
     else:
-        return jsonify({'message': 'Not all data provided!☝'}), 400
+        return jsonify({'message': 'recipeId required'}), 400
 
 @app.route('/editrecipe', methods=['POST'])
 def editrecipe():
@@ -122,15 +122,15 @@ def editrecipe():
     task = edit_recipe.editRecipe(user['_id'], recipe_id, changes)
 
     if task == 0:
-        return jsonify({'message': 'Recipe successfully updated!'}), 200
+        return jsonify({'message': 'Recipe updated'}), 200
     elif task == 101:
-        return jsonify({'message': 'Not your Recipe!'}), 400
+        return jsonify({'message': 'Not your recipe'}), 400
     elif task == 102:
-        return jsonify({'message': 'Recipe not Found!'}), 400
+        return jsonify({'message': 'Recipe not found'}), 400
     elif task == 103:
         return jsonify({'message': 'Nothing to update'}), 400
     else:
-        return jsonify({'message': 'Edit failed'}), 400
+        return jsonify({'message': 'Recipe could not be updated'}), 400
 
 
     
@@ -158,17 +158,17 @@ def upload_image():
         return jsonify({'message': 'Unauthorized'}), 401
 
     if 'file' not in request.files:
-        return jsonify({'message': 'No file field'}), 400
+        return jsonify({'message': 'No file provided'}), 400
 
     file = request.files['file']
     if file.mimetype not in ALLOWED_MIME:
-        return jsonify({'message': f'Unsupported MIME: {file.mimetype}'}), 400
+        return jsonify({'message': f'Unsupported file type: {file.mimetype}'}), 400
 
     file.stream.seek(0, os.SEEK_END)
     size = file.stream.tell()
     file.stream.seek(0)
     if size > MAX_BYTES:
-        return jsonify({'message': f'File too large ({size} bytes, max {MAX_BYTES})'}), 400
+        return jsonify({'message': f'File too large: {size} bytes (max {MAX_BYTES})'}), 400
 
     try:
         img = Image.open(file.stream)
@@ -183,7 +183,7 @@ def upload_image():
     filename = f'{uuid.uuid4().hex}.webp'
     img.save(os.path.join(UPLOAD_DIR, filename), 'WEBP', quality=82, method=6)
 
-    return jsonify({'image_url': f'/uploads/{filename}'}), 200
+    return jsonify({'message': 'Image uploaded', 'image_url': f'/uploads/{filename}'}), 200
 
 
 if __name__ == '__main__':
