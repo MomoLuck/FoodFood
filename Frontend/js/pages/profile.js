@@ -1,8 +1,10 @@
 import { renderSidebar } from '../common/sidebar.js';
-import { logout } from '../common/auth.js';
-import { user } from '../common/mockdata.js';
+import { logout, getUser, requireAuth } from '../common/auth.js';
 import { initials } from '../common/name.js';
 import { applyI18n, getLang, setLang, LANGS, LANG_LABEL } from '../common/i18n.js';
+
+if (!requireAuth()) throw new Error('redirecting');
+const user = getUser();
 
 renderSidebar(null);
 

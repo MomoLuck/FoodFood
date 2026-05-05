@@ -1,8 +1,11 @@
 import { renderSidebar } from '../common/sidebar.js';
 import { addDays, startOfWeek } from '../common/format.js';
-import { user } from '../common/mockdata.js';
+import { getUser, requireAuth } from '../common/auth.js';
 import { firstName } from '../common/name.js';
 import { t, getLocaleTag, applyI18n } from '../common/i18n.js';
+
+if (!requireAuth()) throw new Error('redirecting');
+const user = getUser();
 
 renderSidebar('home');
 

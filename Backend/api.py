@@ -5,6 +5,14 @@ from helpers import register as register_helper
 app = Flask(__name__)
 
 
+@app.after_request
+def addCorsHeaders(response):
+    response.headers['Access-Control-Allow-Origin'] = '*'
+    response.headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'
+    response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization'
+    return response
+
+
 # --- Authorization
 def bearerUser():
     authHeader = request.headers.get('Authorization', '')

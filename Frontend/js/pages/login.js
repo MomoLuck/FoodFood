@@ -1,4 +1,9 @@
 import { validateName, validateUsername, validatePassword } from '../common/validate.js';
+import { login as loginUser, register as registerUser, isAuthed } from '../common/auth.js';
+import { t, getLang } from '../common/i18n.js';
+
+// --- schon eingeloggt? direkt durch zum dashboard
+if (isAuthed()) location.href = 'dashboard.html';
 
 // --- 3d-avocado folgt dem mauszeiger horizontal
 const viewer = document.querySelector('.auth-3d');
@@ -44,25 +49,33 @@ tabs.forEach(tab => tab.addEventListener('click', () => setMode(tab.dataset.tab)
 // --- "angemeldet bleiben" checkbox
 checkbox.addEventListener('click', () => checkbox.classList.toggle('is-checked'));
 
-// --- submit -> validieren (login = nur username, register = alles) -> dashboard (mockup-pass)
-form.addEventListener('submit', (e) => {
+// --- submit -> validieren -> backend call -> dashboard oder error
+form.addEventListener('submit', async (e) => {
   e.preventDefault();
   clearErrors();
   let ok = true;
 
   const username = form.username.value.trim();
+  const password = form.password.value;
   const userErr = validateUsername(username);
   if (userErr) { showError('username', userErr); ok = false; }
+  if (!password) { showError('password', 'Passwort eingeben'); ok = false; }
 
   if (mode === 'register') {
     const name = form.name.value.trim();
-    const password = form.password.value;
     const nameErr = validateName(name);
     const passErr = validatePassword(password);
     if (nameErr) { showError('name', nameErr); ok = false; }
     if (passErr) { showError('password', passErr); ok = false; }
-  }
+    if (!ok) return;
 
-  if (!ok) return;
-  location.href = 'dashboard.html';
+    const result = await registerUser(name, username, password, getLang());
+    if (result.ok) location.href = 'dashboard.html';
+    else showError('username', result.error);
+  } else {
+    if (!ok) return;
+    const result = await loginUser(username, password);
+    if (result.ok) location.href = 'dashboard.html';
+    else showError('password', result.error);
+  }
 });

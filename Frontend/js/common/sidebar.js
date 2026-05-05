@@ -1,5 +1,5 @@
 import { t, applyI18n } from './i18n.js';
-import { user } from './mockdata.js';
+import { getUser } from './auth.js';
 import { initials } from './name.js';
 
 // --- icons
@@ -24,6 +24,8 @@ const items = [
 export function renderSidebar(currentId) {
   const slot = document.getElementById('sidebar');
   if (!slot) return;
+
+  const user = getUser() || { name: '' };
 
   const navHtml = items.map(it => `
     <a class="nav-item ${it.id === currentId ? 'is-active' : ''}" href="${it.href}">

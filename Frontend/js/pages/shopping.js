@@ -1,6 +1,9 @@
 import { renderSidebar } from '../common/sidebar.js';
+import { requireAuth } from '../common/auth.js';
 import { recipes, weekPlan } from '../common/mockdata.js';
 import { t, applyI18n } from '../common/i18n.js';
+
+if (!requireAuth()) throw new Error('redirecting');
 
 renderSidebar('shopping');
 

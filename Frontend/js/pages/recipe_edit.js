@@ -1,6 +1,9 @@
 import { renderSidebar } from '../common/sidebar.js';
+import { requireAuth } from '../common/auth.js';
 import { getRecipe } from '../common/mockdata.js';
 import { t, applyI18n } from '../common/i18n.js';
+
+if (!requireAuth()) throw new Error('redirecting');
 
 renderSidebar('recipes');
 

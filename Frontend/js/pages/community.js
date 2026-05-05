@@ -1,7 +1,10 @@
 import { renderSidebar } from '../common/sidebar.js';
+import { requireAuth } from '../common/auth.js';
 import { recipes, authorOfWeek } from '../common/mockdata.js';
 import { authorShort } from '../common/name.js';
 import { t, applyI18n } from '../common/i18n.js';
+
+if (!requireAuth()) throw new Error('redirecting');
 
 renderSidebar('community');
 
