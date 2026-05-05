@@ -2,11 +2,6 @@ from pymongo import MongoClient
 from helpers.db import MONGO_URI
 import bcrypt
 
-# --- Login-Funktion (geändert)
-# Vorher: Parameter war owner_id (ObjectId) → Frontend kann das beim allerersten Login nicht wissen
-# Jetzt: nimmt username, sucht User in DB, gibt bei Erfolg User-Dict zurück (ohne password_hash)
-# Status-Codes bleiben: 0 ok, 101 falsches PW, 102 User nicht da
-# Wird ab jetzt nur noch von /login aufgerufen, nicht mehr als Guard pro Request
 
 client = MongoClient(MONGO_URI)
 db = client['FoodFood']
