@@ -3,11 +3,7 @@ from datetime import datetime
 from helpers.db import MONGO_URI
 import bcrypt
 
-# --- Seed-Script (Test-Daten)
-# Legt einen Test-User + ein Test-Rezept an
-# Wirft alte Test-Daten mit gleichem Username vorher raus
-# Nutze: python3 seed.py
-# Login danach: username=test, password=test
+# --- Seed-Script
 
 client = MongoClient(MONGO_URI)
 db = client['FoodFood']
