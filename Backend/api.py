@@ -113,15 +113,24 @@ def editrecipe():
     if user is None:
         return jsonify({'message': 'Unauthorized'}), 401
 
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
+    recipe_id = data.get('recipeId')
+    if not recipe_id:
+        return jsonify({'message': 'recipeId required'}), 400
 
-    task = edit_recipe.edit_recipe(user['_id'],data['recipeId'], data['title'], data['description'], data['is_public'], data['servings'], data['ingredients'], data['steps'], data['tags'], data['nutrients'])
-    if task == 0:
+    changes = {k: v for k, v in data.items() if k != 'recipeId'}
+    result = edit_recipe.editRecipe(user['_id'], recipe_id, changes)
+
+    if result['status'] == 0:
         return jsonify({'message': 'Recipe successfully updated!'}), 200
-    elif task == 101:
+    elif result['status'] == 101:
         return jsonify({'message': 'Not your Recipe!'}), 400
-    elif task == 102:
-        return jsonify({'message': 'Recipe not Found!☝'}), 400
+    elif result['status'] == 102:
+        return jsonify({'message': 'Recipe not Found!'}), 400
+    elif result['status'] == 103:
+        return jsonify({'message': 'Nothing to update'}), 400
+    else:
+        return jsonify({'message': 'Edit failed'}), 400
 
 
     
