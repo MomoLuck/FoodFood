@@ -11,7 +11,7 @@
 
 
 from flask import Flask, request, jsonify
-from helpers import signin, add_recipe, get_owner_recipes, sessions
+from helpers import signin, add_recipe, get_owner_recipes, sessions, get_id_recipe, delete_recipe
 
 app = Flask(__name__)
 
@@ -63,14 +63,14 @@ def addrecipe():
     else:
         return jsonify({'message': f"Failure in AddRecipe: {result['status']}"}), 400
 
-@app.route('/getrecipes', methods=['POST'])
-def getrecipes():
+@app.route('/getrecipes/<recipeId>', methods=['POST'])
+def getrecipes(recipeId):
     user = bearer_user()
     if user is None:
         return jsonify({'message': 'Unauthorized'}), 401
 
     data = request.get_json(silent=True) or {}
-    if data.get('id') is None:
+    if recipeId is None:
         result = get_owner_recipes.getOwnerRecipes(user['_id'])
         if result['status'] == 0:
             return jsonify({'message': 'Recipes successfully retrieved!', 'payload': result['payload']}), 200
@@ -79,8 +79,40 @@ def getrecipes():
         else:
             return jsonify({'message': 'Failure in get owner recipes!'}), 400
     else:
-        return jsonify({'message': 'Not implemented'}), 501
+        result = get_id_recipe.getRecipeById(recipeId)
+        if result['status'] == 0:
+            return jsonify({'payload': result['payload']}), 200
+        elif result['status'] == 102:
+            return jsonify({'message': 'Requested Recipe is not publicly available!'}), 400
+        elif result['status'] == 103:
+            return jsonify({'message': 'No Recipes where found!'}), 400
+        else:
+            return jsonify({'message': 'Failure in get id recipes!'}), 400
 
+@app.route('/deleterecipe', methods=['POST'])
+def deleterecipe():
+    user = bearer_user()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+
+    data = request.get_json()
+    if data['recipeId'] is not None:
+        task = delete_recipe.deleteRecipe(user['_id'], data['recipeId'])
+        if task == 0:
+            return jsonify({'message': 'Recipe successfully deleted!'}), 200
+        elif task == 101:
+            return jsonify({'message': 'Not your recipe!☝'}), 400
+    else:
+        return jsonify({'message': 'Not all data provided!☝'}), 404
+
+@app.rpute('/editrecipe', methods=['POST'])
+def editrecipe():
+    user = bearer_user()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+
+    data = request.get_json()
+    
 
 # ----------
 # --- Image Upload (separat vom Rest)
