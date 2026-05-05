@@ -1,5 +1,5 @@
-// --- API-Base und localStorage-Keys
-const API_BASE = 'http://localhost:5000';
+// --- API-Base: gleicher origin wie die seite, nginx proxied /api/ -> backend
+const API_BASE = '/api';
 const TOKEN_KEY = 'ff_token';
 const USER_KEY = 'ff_user';
 
