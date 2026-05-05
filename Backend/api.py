@@ -11,7 +11,7 @@
 
 
 from flask import Flask, request, jsonify
-from helpers import signin, add_recipe, get_owner_recipes, sessions, get_id_recipe, delete_recipe
+from helpers import signin, add_recipe, get_owner_recipes, sessions, get_id_recipe, delete_recipe, edit_recipe
 
 app = Flask(__name__)
 
@@ -113,7 +113,7 @@ def editrecipe():
 
     data = request.get_json()
 
-    task = edit_recipe(user['_id'],data['recipeId'], data['title'], data['description'], data['is_public'], data['servings'], data['ingredients'], data['steps'], data['tags'], data['nutrients'])
+    task = edit_recipe.edit_recipe(user['_id'],data['recipeId'], data['title'], data['description'], data['is_public'], data['servings'], data['ingredients'], data['steps'], data['tags'], data['nutrients'])
     if task == 0:
         return jsonify({'message': 'Recipe successfully updated!'}), 200
     elif task == 101:
