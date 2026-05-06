@@ -4,7 +4,7 @@ from helpers.db import db
 
 recipeDB = db['recipes']
 
-FIELDS = {'title', 'description', 'is_public', 'servings',
+FIELDS = {'title', 'description', 'is_public', 'servings', 'cookTime',
           'ingredients', 'steps', 'tags', 'nutrients', 'image_url'}
 
 def editRecipe(ownerId, recipeId, changes):

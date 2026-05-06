@@ -33,7 +33,7 @@ function card(r) {
       <div class="card-body">
         <div class="title">${r.title}</div>
         <div class="card-meta">
-          <span>${r.time} ${t('common.minutes')}</span>
+          <span>${r.cookTime} ${t('common.minutes')}</span>
           <span>·</span>
           <span>${r.level}</span>
         </div>
@@ -55,7 +55,7 @@ function render() {
       const inIngr  = r.ingredients.some(i => i.name.toLowerCase().includes(q));
       if (!inTitle && !inIngr) return false;
     }
-    if (maxT && r.time > maxT) return false;
+    if (maxT && r.cookTime > maxT) return false;
     if (lvl  && r.level !== lvl) return false;
     if (tag  && !r.tags.includes(tag)) return false;
     return true;

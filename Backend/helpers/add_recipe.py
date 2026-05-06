@@ -17,7 +17,7 @@ def randomDefaultImage():
         return None
     return f'/uploads/default/{random.choice(files)}'
 
-def addRecipe(ownerId, title, description, isPublic, servings, ingredients, steps, tags, imageUrl=None, nutrients=None):
+def addRecipe(ownerId, title, description, isPublic, servings, cookTime, ingredients, steps, tags, imageUrl=None, nutrients=None):
     try:
         ownerOid = ObjectId(ownerId)
     except Exception:
@@ -33,6 +33,7 @@ def addRecipe(ownerId, title, description, isPublic, servings, ingredients, step
                'description': description,
                'is_public': isPublic,
                'servings': servings,
+               'cookTime': cookTime,
                'ingredients': ingredients,
                'steps': steps,
                'tags': tags,

@@ -70,13 +70,13 @@ def addRecipe():
         return jsonify({'message': 'Unauthorized'}), 401
 
     data = request.get_json(silent=True) or {}
-    required = ['title', 'description', 'is_public', 'servings', 'ingredients', 'steps', 'tags']
+    required = ['title', 'description', 'is_public', 'servings', 'cookTime', 'ingredients', 'steps', 'tags']
     missing = [k for k in required if k not in data]
     if missing:
         return jsonify({'message': f'Missing fields: {missing}'}), 400
 
     task, recipeId = add_recipe.addRecipe(user['_id'], data['title'], data['description'], data['is_public'],
-                                           data['servings'], data['ingredients'], data['steps'], data['tags'],
+                                           data['servings'], data['cookTime'], data['ingredients'], data['steps'], data['tags'],
                                            data.get('image_url'), data.get('nutrients'))
     if task == 0:
         return jsonify({'message': 'Recipe added', 'id': recipeId}), 200

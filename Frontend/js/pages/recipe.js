@@ -37,7 +37,7 @@ if (!recipe) {
         <h1 class="serif recipe-title">${recipe.title}</h1>
         <p class="muted recipe-blurb">${recipe.blurb}</p>
         <dl class="recipe-stats">
-          <div><dt>${t('common.time')}</dt><dd>${recipe.time} ${t('common.minutes')}</dd></div>
+          <div><dt>${t('common.time')}</dt><dd>${recipe.cookTime} ${t('common.minutes')}</dd></div>
           <div><dt>${t('common.portions')}</dt><dd id="stat-portions">${recipe.portions}</dd></div>
           <div><dt>${t('common.level')}</dt><dd>${recipe.level}</dd></div>
           <div><dt>${t('common.author')}</dt><dd>${recipe.author}</dd></div>

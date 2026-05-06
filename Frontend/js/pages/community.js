@@ -20,7 +20,7 @@ feed.innerHTML = recipes.map(r => `
       <div class="card-meta">
         <span>${t('com.by')} ${r.author}</span>
         <span>·</span>
-        <span>${r.time} ${t('common.minutes')}</span>
+        <span>${r.cookTime} ${t('common.minutes')}</span>
       </div>
     </div>
   </a>

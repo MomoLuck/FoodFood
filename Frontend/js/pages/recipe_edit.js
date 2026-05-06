@@ -16,7 +16,7 @@ if (editing) {
   document.getElementById('editor-title').innerHTML = `<span>${t('editor.editTitle')}</span><em>.</em>`;
   form.title.value    = editing.title;
   form.blurb.value    = editing.blurb;
-  form.time.value     = editing.time;
+  form.cookTime.value = editing.cookTime;
   form.portions.value = editing.portions;
   form.level.value    = editing.level;
   form.tags.value     = editing.tags.join(', ');
