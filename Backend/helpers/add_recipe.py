@@ -34,6 +34,7 @@ def addRecipe(ownerId, title, description, isPublic, servings, cookTime, ingredi
                'is_public': isPublic,
                'servings': servings,
                'cookTime': cookTime,
+               'favoriteCount': 0,
                'ingredients': ingredients,
                'steps': steps,
                'tags': tags,

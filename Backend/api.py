@@ -1,5 +1,5 @@
 from flask import Flask, request, jsonify
-from helpers import signin, add_recipe, get_owner_recipes, sessions, get_id_recipe, delete_recipe, edit_recipe
+from helpers import signin, add_recipe, get_owner_recipes, sessions, get_id_recipe, delete_recipe, edit_recipe, favorites
 from helpers import register as register_helper
 
 app = Flask(__name__)
@@ -200,6 +200,62 @@ def uploadImage():
     img.save(os.path.join(UPLOAD_DIR, filename), 'WEBP', quality=82, method=6)
 
     return jsonify({'message': 'Image uploaded', 'image_url': f'/uploads/{filename}'}), 200
+
+
+# --- Favourites
+@app.route('/addfavorite', methods=['POST'])
+def addFavorite():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+
+    data = request.get_json(silent=True) or {}
+    recipeId = data.get('recipeId')
+    if not recipeId:
+        return jsonify({'message': 'recipeId required'}), 400
+
+    task, count = favorites.addFavorite(user['_id'], recipeId)
+    if task == 0:
+        return jsonify({'message': 'Favorite added', 'favoriteCount': count}), 200
+    elif task == 101:
+        return jsonify({'message': 'Already favorited'}), 400
+    elif task == 102:
+        return jsonify({'message': 'Recipe not found'}), 404
+    else:
+        return jsonify({'message': 'Failed to add favorite'}), 400
+
+@app.route('/removefavorite', methods=['POST'])
+def removeFavorite():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+
+    data = request.get_json(silent=True) or {}
+    recipeId = data.get('recipeId')
+    if not recipeId:
+        return jsonify({'message': 'recipeId required'}), 400
+
+    task, count = favorites.removeFavorite(user['_id'], recipeId)
+    if task == 0:
+        return jsonify({'message': 'Favorite removed', 'favoriteCount': count}), 200
+    elif task == 101:
+        return jsonify({'message': 'Not favorited'}), 400
+    else:
+        return jsonify({'message': 'Failed to remove favorite'}), 400
+
+@app.route('/getfavorites', methods=['POST'])
+def getFavorites():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+
+    task, payload = favorites.getUserFavorites(user['_id'])
+    if task == 0:
+        return jsonify({'message': 'Favorites retrieved', 'payload': payload}), 200
+    elif task == 102:
+        return jsonify({'message': 'No favorites yet', 'payload': []}), 200
+    else:
+        return jsonify({'message': 'Failed to load favorites'}), 400
 
 
 # --- Calender
