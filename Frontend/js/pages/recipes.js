@@ -29,7 +29,7 @@ const empty     = document.getElementById('empty-state');
 function card(r) {
   return `
     <a class="recipe-card" href="recipe.html?id=${r.id}">
-      <span class="image image-tone-${r.tone} pattern-${r.pattern}"></span>
+      <img class="image" src="${r.imageUrl}" alt="${r.title}">
       <div class="card-body">
         <div class="title">${r.title}</div>
         <div class="card-meta">

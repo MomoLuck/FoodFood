@@ -219,139 +219,15 @@
 .recipe-card:hover { background: var(--paper-2); }
 .recipe-card .image {
   display: block;
+  width: 100%;
   height: 200px;
+  object-fit: cover;
   border-bottom: 1.5px solid var(--rule);
 }
 .recipe-card .title {
   padding: 14px 16px;
   font-size: 17px;
   font-weight: 600;
-}
-
-.image-tone-warm   { background: linear-gradient(135deg, oklch(0.78 0.06 30),  oklch(0.66 0.1 30)); }
-.image-tone-green  { background: linear-gradient(135deg, oklch(0.82 0.05 130), oklch(0.7  0.08 130)); }
-.image-tone-dark   { background: linear-gradient(135deg, oklch(0.36 0.03 30),  oklch(0.26 0.04 30)); }
-.image-tone-yellow { background: linear-gradient(135deg, oklch(0.86 0.08 90),  oklch(0.74 0.12 90)); }
-
-/* --- pattern overlays (stand-in fuer rezept-bilder, fallback ohne image_url) */
-[class*="pattern-"] {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-[class*="pattern-"]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  mix-blend-mode: multiply;
-}
-
-/* stripes */
-.pattern-stripes::before {
-  background-image: repeating-linear-gradient(45deg, rgba(26,24,20,.10) 0 14px, transparent 14px 28px);
-}
-.pattern-stripes-anti::before {
-  background-image: repeating-linear-gradient(-45deg, rgba(26,24,20,.10) 0 14px, transparent 14px 28px);
-}
-.pattern-stripes-h::before {
-  background-image: repeating-linear-gradient(0deg, rgba(26,24,20,.10) 0 12px, transparent 12px 24px);
-}
-.pattern-stripes-v::before {
-  background-image: repeating-linear-gradient(90deg, rgba(26,24,20,.10) 0 12px, transparent 12px 24px);
-}
-.pattern-stripes-thin::before {
-  background-image: repeating-linear-gradient(45deg, rgba(26,24,20,.09) 0 3px, transparent 3px 11px);
-}
-.pattern-stripes-wide::before {
-  background-image: repeating-linear-gradient(45deg, rgba(26,24,20,.10) 0 26px, transparent 26px 52px);
-}
-
-/* dots */
-.pattern-dots::before {
-  background-image: radial-gradient(circle at 50% 50%, rgba(26,24,20,.14) 28%, transparent 30%);
-  background-size: 20px 20px;
-}
-.pattern-dots-lg::before {
-  background-image: radial-gradient(circle at 50% 50%, rgba(26,24,20,.12) 24%, transparent 26%);
-  background-size: 38px 38px;
-}
-.pattern-dots-tight::before {
-  background-image: radial-gradient(circle at 50% 50%, rgba(26,24,20,.12) 30%, transparent 32%);
-  background-size: 11px 11px;
-}
-
-/* grids + cross */
-.pattern-grid::before {
-  background-image:
-    linear-gradient(rgba(26,24,20,.10) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(26,24,20,.10) 1px, transparent 1px);
-  background-size: 26px 26px;
-}
-.pattern-grid-fine::before {
-  background-image:
-    linear-gradient(rgba(26,24,20,.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(26,24,20,.08) 1px, transparent 1px);
-  background-size: 12px 12px;
-}
-.pattern-cross::before {
-  background-image:
-    repeating-linear-gradient(45deg,  rgba(26,24,20,.10) 0 1px, transparent 1px 14px),
-    repeating-linear-gradient(-45deg, rgba(26,24,20,.10) 0 1px, transparent 1px 14px);
-}
-.pattern-cross-tight::before {
-  background-image:
-    repeating-linear-gradient(45deg,  rgba(26,24,20,.09) 0 1px, transparent 1px 7px),
-    repeating-linear-gradient(-45deg, rgba(26,24,20,.09) 0 1px, transparent 1px 7px);
-}
-
-/* checks + diamonds */
-.pattern-checks::before {
-  background-image:
-    linear-gradient(45deg, rgba(26,24,20,.10) 25%, transparent 25%, transparent 75%, rgba(26,24,20,.10) 75%),
-    linear-gradient(45deg, rgba(26,24,20,.10) 25%, transparent 25%, transparent 75%, rgba(26,24,20,.10) 75%);
-  background-size: 24px 24px;
-  background-position: 0 0, 12px 12px;
-}
-.pattern-checks-tiny::before {
-  background-image:
-    linear-gradient(45deg, rgba(26,24,20,.10) 25%, transparent 25%, transparent 75%, rgba(26,24,20,.10) 75%),
-    linear-gradient(45deg, rgba(26,24,20,.10) 25%, transparent 25%, transparent 75%, rgba(26,24,20,.10) 75%);
-  background-size: 10px 10px;
-  background-position: 0 0, 5px 5px;
-}
-.pattern-diamonds::before {
-  background-image:
-    repeating-linear-gradient(45deg,  rgba(26,24,20,.10) 0 1.5px, transparent 1.5px 22px),
-    repeating-linear-gradient(-45deg, rgba(26,24,20,.10) 0 1.5px, transparent 1.5px 22px);
-}
-
-/* waves + ripples */
-.pattern-waves::before {
-  background-image: repeating-radial-gradient(circle at 50% 110%, transparent 0 18px, rgba(26,24,20,.12) 18px 19.5px);
-}
-.pattern-ripples::before {
-  background-image: repeating-radial-gradient(circle at 50% 50%, transparent 0 16px, rgba(26,24,20,.10) 16px 17.5px);
-}
-.pattern-arcs::before {
-  background-image:
-    radial-gradient(circle at 0% 100%, transparent 18px, rgba(26,24,20,.10) 18.5px 20px, transparent 20.5px),
-    radial-gradient(circle at 100% 0%, transparent 18px, rgba(26,24,20,.10) 18.5px 20px, transparent 20.5px);
-  background-size: 28px 28px;
-}
-
-/* misc */
-.pattern-weave::before {
-  background-image:
-    repeating-linear-gradient(0deg,  rgba(26,24,20,.07) 0 8px, transparent 8px 16px),
-    repeating-linear-gradient(90deg, rgba(26,24,20,.07) 0 8px, transparent 8px 16px);
-}
-.pattern-zigzag::before {
-  background-image:
-    linear-gradient(135deg, rgba(26,24,20,.10) 25%, transparent 25%) 0 0/14px 14px,
-    linear-gradient(225deg, rgba(26,24,20,.10) 25%, transparent 25%) 0 0/14px 14px,
-    linear-gradient(315deg, rgba(26,24,20,.10) 25%, transparent 25%) 0 0/14px 14px,
-    linear-gradient(45deg,  rgba(26,24,20,.10) 25%, transparent 25%) 0 0/14px 14px;
 }
 
 /* --- avatar */
@@ -448,6 +324,10 @@
   min-height: 380px;
 }
 .recipe-hero-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   border-right: 1.5px solid var(--rule);
 }
 .recipe-hero-meta {
@@ -639,8 +519,7 @@
   font-size: 14px;
   font-weight: 600;
   cursor: grab;
-  background-blend-mode: multiply;
-  background-color: var(--paper);
+  background: var(--paper);
 }
 .recipe-chip .chip-x {
   position: absolute;
@@ -664,7 +543,7 @@
   background: var(--paper);
 }
 .pool-item:hover { background: var(--paper-2); }
-.pool-thumb { width: 36px; height: 36px; flex-shrink: 0; }
+.pool-thumb { width: 36px; height: 36px; flex-shrink: 0; object-fit: cover; }
 .pool-name { font-size: 14px; font-weight: 600; }
 
 /* --- shopping */
@@ -677,7 +556,7 @@
   padding-bottom: 10px;
   margin-bottom: 12px;
 }
-.shop-group-head .thumb { width: 32px; height: 32px; }
+.shop-group-head .thumb { width: 32px; height: 32px; object-fit: cover; }
 .shop-group-head h4 { margin: 0; font-size: 22px; flex: 1; font-family: var(--serif); }
 .shop-list { list-style: none; margin: 0; padding: 0; }
 .shop-item {

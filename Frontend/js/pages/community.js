@@ -14,7 +14,7 @@ document.getElementById('author-week-name').textContent = authorShort(authorOfWe
 const feed = document.getElementById('community-feed');
 feed.innerHTML = recipes.map(r => `
   <a class="recipe-card" href="recipe.html?id=${r.id}">
-    <span class="image image-tone-${r.tone} pattern-${r.pattern}"></span>
+    <img class="image" src="${r.imageUrl}" alt="${r.title}">
     <div class="card-body">
       <div class="title">${r.title}</div>
       <div class="card-meta">

@@ -19,7 +19,7 @@ function buildList() {
       unit: i.unit,
       done: false
     }));
-    groups.push({ recipeId: r.id, title: r.title, tone: r.tone, pattern: r.pattern, items });
+    groups.push({ recipeId: r.id, title: r.title, imageUrl: r.imageUrl, items });
   });
   return groups;
 }
@@ -36,7 +36,7 @@ function render() {
   groupRoot.innerHTML = groups.map((g, gi) => `
     <article class="shop-group">
       <header class="shop-group-head">
-        <span class="thumb image-tone-${g.tone} pattern-${g.pattern}"></span>
+        <img class="thumb" src="${g.imageUrl}" alt="">
         <h4>${g.title}</h4>
         <button class="btn ghost sm" type="button" data-bulk="${gi}">${t('shop.bulk')}</button>
       </header>

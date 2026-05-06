@@ -31,7 +31,7 @@ if (!recipe) {
     </div>
 
     <section class="recipe-hero">
-      <div class="recipe-hero-image image-tone-${recipe.tone} pattern-${recipe.pattern}"></div>
+      <img class="recipe-hero-image" src="${recipe.imageUrl}" alt="${recipe.title}">
       <div class="recipe-hero-meta">
         <div class="hero-eyebrow">${recipe.tags.map(tag => `#${tag}`).join('  ')}</div>
         <h1 class="serif recipe-title">${recipe.title}</h1>

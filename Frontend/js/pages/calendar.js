@@ -20,7 +20,7 @@ const label   = document.getElementById('week-label');
 function renderPool() {
   pool.innerHTML = recipes.map(r => `
     <li class="pool-item" draggable="true" data-id="${r.id}">
-      <span class="pool-thumb image-tone-${r.tone} pattern-${r.pattern}"></span>
+      <img class="pool-thumb" src="${r.imageUrl}" alt="">
       <span class="pool-name">${r.title}</span>
     </li>
   `).join('');
@@ -52,7 +52,7 @@ function renderWeek() {
 }
 function chipHtml(r) {
   return `
-    <div class="recipe-chip image-tone-${r.tone} pattern-${r.pattern}" draggable="true" data-id="${r.id}">
+    <div class="recipe-chip" draggable="true" data-id="${r.id}">
       <span class="chip-title">${r.title}</span>
       <button type="button" class="chip-x" data-remove>×</button>
     </div>
