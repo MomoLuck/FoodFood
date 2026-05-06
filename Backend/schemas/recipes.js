@@ -23,6 +23,10 @@ db.createCollection("recipes", {
                     bsonType: "int",
                     minimum: 1,
                     },
+                cookTime: {
+                    bsonType: "int",
+                    minimum: 1,
+                    },
                 ingredients: {
                     bsonType: "array",
                     minItems: 1,
