@@ -262,8 +262,6 @@ def getFavorites():
 
 # --- Shopping
 
-# --- Favourites (Rudi)
-
 # --- Feed (Rudi)
 
 # --- AI
