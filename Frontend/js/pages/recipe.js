@@ -1,32 +1,52 @@
 import { renderSidebar } from '../common/sidebar.js';
 import { requireAuth } from '../common/auth.js';
-import { getRecipe } from '../common/mockdata.js';
+import { getRecipeById, deleteRecipe, addFavorite, removeFavorite, isFavorite, listFavorites } from '../common/api.js';
 import { t, applyI18n } from '../common/i18n.js';
 
 if (!requireAuth()) throw new Error('redirecting');
 
 renderSidebar('recipes');
 
-// --- id aus url, fallback r1
-const params = new URLSearchParams(location.search);
-const recipe = getRecipe(params.get('id')) || getRecipe('r1');
 const root = document.getElementById('recipe-page');
+const params = new URLSearchParams(location.search);
+const recipeId = params.get('id');
 
-if (!recipe) {
-  root.innerHTML = `<div class="empty-state">${t('recipe.notFound')}</div>`;
-} else {
+// --- daten + fav-state laden, dann rendern
+async function init() {
+  if (!recipeId) {
+    root.innerHTML = `<div class="empty-state">${t('recipe.notFound')}</div>`;
+    return;
+  }
+
+  // --- favs einmal vom server holen, damit der herzbutton den richtigen state hat
+  await listFavorites();
+
+  const res = await getRecipeById(recipeId);
+  if (!res.ok || !res.data) {
+    root.innerHTML = `<div class="empty-state">${res.error || t('recipe.notFound')}</div>`;
+    return;
+  }
+  render(res.data);
+}
+
+function render(recipe) {
+  let isFav = isFavorite(recipe.id);
+  let favCount = recipe.favouriteCount;
+
   root.innerHTML = `
     <div class="action-bar">
-      <a class="btn ghost" href="recipes.html">
+      <a class="btn ghost" href="recipes">
         <svg width="14" height="14" viewBox="0 0 16 16"><path d="M14 8H2M6 4 2 8l4 4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
         ${t('common.back')}
       </a>
       <div class="row" style="gap:8px">
         <button class="btn" type="button" id="fav-btn">
-          <svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 13s-5-3.2-5-7a2.8 2.8 0 0 1 5-1.8A2.8 2.8 0 0 1 13 6c0 3.8-5 7-5 7z" fill="${recipe.favorite ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8"/></svg>
-          ${recipe.favorite ? t('recipe.fav') : t('recipe.favSet')}
+          <svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 13s-5-3.2-5-7a2.8 2.8 0 0 1 5-1.8A2.8 2.8 0 0 1 13 6c0 3.8-5 7-5 7z" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span id="fav-label">${isFav ? t('recipe.fav') : t('recipe.favSet')}</span>
+          <span class="muted" id="fav-count">(${favCount})</span>
         </button>
-        <a class="btn primary" href="recipe_edit.html?id=${recipe.id}">${t('common.edit')}</a>
+        <button class="btn" type="button" id="delete-btn">${t('common.delete')}</button>
+        <a class="btn primary" href="recipe_edit?id=${recipe.id}">${t('common.edit')}</a>
       </div>
     </div>
 
@@ -72,13 +92,30 @@ if (!recipe) {
     </div>
   `;
 
-  // --- favoriten-toggle (nur visuell, mockup)
-  const favBtn = document.getElementById('fav-btn');
-  favBtn.addEventListener('click', () => {
-    recipe.favorite = !recipe.favorite;
-    const path = favBtn.querySelector('path');
-    path.setAttribute('fill', recipe.favorite ? 'currentColor' : 'none');
-    favBtn.lastChild.textContent = ' ' + (recipe.favorite ? t('recipe.fav') : t('recipe.favSet'));
+  // --- favoriten-toggle (echter backend-call)
+  const favBtn   = document.getElementById('fav-btn');
+  const favLabel = document.getElementById('fav-label');
+  const favCountEl = document.getElementById('fav-count');
+  const favPath  = favBtn.querySelector('path');
+
+  favBtn.addEventListener('click', async () => {
+    favBtn.disabled = true;
+    const res = isFav ? await removeFavorite(recipe.id) : await addFavorite(recipe.id);
+    favBtn.disabled = false;
+    if (!res.ok) { alert(res.error); return; }
+    isFav = !isFav;
+    favCount = res.data.favouriteCount ?? favCount;
+    favPath.setAttribute('fill', isFav ? 'currentColor' : 'none');
+    favLabel.textContent = isFav ? t('recipe.fav') : t('recipe.favSet');
+    favCountEl.textContent = `(${favCount})`;
+  });
+
+  // --- delete mit confirm
+  document.getElementById('delete-btn').addEventListener('click', async () => {
+    if (!confirm(t('recipe.deleteConfirm'))) return;
+    const res = await deleteRecipe(recipe.id);
+    if (!res.ok) { alert(res.error); return; }
+    location.href = 'recipes';
   });
 
   // --- portionsrechner (proportional, runden auf 1 nachkommastelle)
@@ -112,4 +149,7 @@ if (!recipe) {
     });
   });
   renderIngredients();
+  applyI18n();
 }
+
+init();
