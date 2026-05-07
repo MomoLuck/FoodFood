@@ -21,7 +21,7 @@
         <header class="page-header">
           <h1 class="serif page-title" id="editor-title"><span data-i18n="editor.newTitle">Neues Rezept</span><em>.</em></h1>
           <div class="row" style="gap:10px">
-            <a class="btn ghost" href="recipes.html" data-i18n="common.cancel">Abbrechen</a>
+            <a class="btn ghost" href="recipes" data-i18n="common.cancel">Abbrechen</a>
             <button class="btn primary lg" type="submit" form="editor-form" data-i18n="common.save">Speichern</button>
           </div>
         </header>
@@ -58,13 +58,14 @@
                 <span class="label" data-i18n="editor.field.tags">Tags (komma-getrennt)</span>
                 <input class="input" name="tags" type="text" data-i18n-placeholder="editor.field.tagsPh" placeholder="italienisch, ofen">
               </label>
-              <label class="field span-2">
+              <div class="field span-2">
                 <span class="label" data-i18n="editor.field.image">Bild</span>
-                <div class="image-drop">
-                  <span class="muted" data-i18n="editor.image.drop">Bild hierher ziehen oder klicken</span>
-                  <input type="file" accept="image/*" hidden>
+                <div class="image-drop" id="image-drop" tabindex="0" role="button">
+                  <span class="image-drop-hint muted" data-i18n="editor.image.drop">Bild hierher ziehen oder klicken</span>
+                  <img class="image-drop-preview" alt="" hidden>
                 </div>
-              </label>
+                <input id="image-input" type="file" accept="image/*" hidden>
+              </div>
             </div>
 
             <section class="editor-section">

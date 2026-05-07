@@ -20,37 +20,19 @@
       <div class="page">
         <header class="dashboard-header">
           <h1 class="serif greeting"><span id="greeting">Guten Tag</span>, <em id="user-firstname">Moritz</em>.</h1>
-          <a class="btn primary lg" href="recipe_edit.html">
+          <a class="btn primary lg" href="recipe_edit">
             <svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>
             <span data-i18n="dash.newRecipe">Neues Rezept</span>
           </a>
         </header>
 
         <section class="dashboard-row">
-          <a class="panel hero-panel" href="recipe.html?id=r1">
-            <div class="hero-image image-tone-warm pattern-stripes"></div>
-            <div class="hero-body">
-              <div>
-                <div class="hero-eyebrow" data-i18n="dash.todayDinner">Heute · Abendessen</div>
-                <h2 class="hero-title">Lasagne al Forno</h2>
-                <p class="muted">Klassische Schichtung mit Ragout und Béchamel.</p>
-              </div>
-              <div>
-                <div class="hero-meta">
-                  <span>1h 35m</span>
-                  <span>6 <span data-i18n="common.portions">Portionen</span></span>
-                </div>
-                <div class="hero-cta">
-                  <span class="btn primary" data-i18n="dash.cookNow">Jetzt kochen</span>
-                </div>
-              </div>
-            </div>
-          </a>
+          <div id="hero-slot"></div>
 
           <div class="panel">
             <div class="panel-head">
               <h3 data-i18n="dash.thisWeek">Diese Woche</h3>
-              <a class="btn ghost sm" href="calendar.html" data-i18n="dash.plan">Plan</a>
+              <a class="btn ghost sm" href="calendar" data-i18n="dash.plan">Plan</a>
             </div>
             <div id="week-strip" class="week-strip"></div>
           </div>
@@ -58,24 +40,7 @@
 
         <section>
           <h2 class="serif section-title" data-i18n="dash.recent">Zuletzt gekocht</h2>
-          <div class="grid cols-4">
-            <a class="recipe-card" href="recipe.html?id=r1">
-              <span class="image image-tone-warm pattern-stripes"></span>
-              <div class="title">Lasagne al Forno</div>
-            </a>
-            <a class="recipe-card" href="recipe.html?id=r4">
-              <span class="image image-tone-green pattern-dots-lg"></span>
-              <div class="title">Gemüse-Curry</div>
-            </a>
-            <a class="recipe-card" href="recipe.html?id=r5">
-              <span class="image image-tone-dark pattern-cross"></span>
-              <div class="title">Schokokuchen</div>
-            </a>
-            <a class="recipe-card" href="recipe.html?id=r8">
-              <span class="image image-tone-yellow pattern-grid"></span>
-              <div class="title">Granola</div>
-            </a>
-          </div>
+          <div id="recent-grid" class="grid cols-4"></div>
         </section>
       </div>
     </main>

@@ -29,7 +29,7 @@ function clearAuth() {
 export async function login(username, password) {
   let res;
   try {
-    res = await fetch(`${API_BASE}/login`, {
+    res = await fetch(`${API_BASE}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password })
@@ -49,7 +49,7 @@ export async function login(username, password) {
 export async function register(name, username, password, language) {
   let res;
   try {
-    res = await fetch(`${API_BASE}/register`, {
+    res = await fetch(`${API_BASE}/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, username, password, language })
@@ -70,20 +70,20 @@ export async function logout() {
   const token = getToken();
   if (token) {
     try {
-      await fetch(`${API_BASE}/logout`, {
+      await fetch(`${API_BASE}/auth/logout`, {
         method: 'POST',
         headers: { 'Authorization': 'Bearer ' + token }
       });
     } catch (e) { /* netzfehler ignorieren, lokal cleanen reicht */ }
   }
   clearAuth();
-  location.href = 'index.html';
+  location.href = '/';
 }
 
 // --- guard fuer protected pages: kein token -> zurueck zum login
 export function requireAuth() {
   if (!isAuthed()) {
-    location.href = 'index.html';
+    location.href = '/';
     return false;
   }
   return true;

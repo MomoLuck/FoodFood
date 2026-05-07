@@ -1,4 +1,4 @@
-// --- API-Wrapper fuer alle Recipe/Favorite-Calls
+// --- API-Wrapper fuer alle Recipe/Favourite-Calls
 //     wrapped Auth+Bearer, mappt Backend-Felder <-> Frontend-Felder
 import { apiFetch, getUser } from './auth.js';
 
@@ -22,7 +22,7 @@ function mapIn(r) {
     steps:        r.steps || [],
     favouriteCount: r.favouriteCount || 0,
     isPublic:     !!r.is_public,
-    author:       (getUser() || {}).name || ''
+    author:       (r.author && r.author.name) || (getUser() || {}).name || ''
   };
 }
 
@@ -64,19 +64,19 @@ async function postJson(path, body) {
 
 // --- Recipes
 export async function listRecipes() {
-  const r = await postJson('/getrecipes', {});
+  const r = await postJson('/recipes/getrecipes', {});
   if (!r.ok) return r;
   return { ok: true, data: (r.data.payload || []).map(mapIn) };
 }
 
 export async function getRecipeById(id) {
-  const r = await postJson('/getrecipes', { recipeId: id });
+  const r = await postJson('/recipes/getrecipes', { recipeId: id });
   if (!r.ok) return r;
   return { ok: true, data: mapIn(r.data.payload) };
 }
 
 export async function createRecipe(form) {
-  const r = await postJson('/addrecipe', mapOut(form));
+  const r = await postJson('/recipes/addrecipe', mapOut(form));
   if (!r.ok) return r;
   return { ok: true, data: { id: r.data.id } };
 }
@@ -84,11 +84,11 @@ export async function createRecipe(form) {
 export async function updateRecipe(id, form) {
   const body = mapOut(form);
   body.recipeId = id;
-  return postJson('/editrecipe', body);
+  return postJson('/recipes/editrecipe', body);
 }
 
 export async function deleteRecipe(id) {
-  return postJson('/deleterecipe', { recipeId: id });
+  return postJson('/recipes/deleterecipe', { recipeId: id });
 }
 
 
@@ -98,7 +98,7 @@ export async function uploadImage(file) {
   fd.append('file', file);
   let res;
   try {
-    res = await apiFetch('/upload-image', { method: 'POST', body: fd });
+    res = await apiFetch('/uploadimage', { method: 'POST', body: fd });
   } catch (e) {
     return { ok: false, error: 'Upload fehlgeschlagen' };
   }
@@ -108,44 +108,58 @@ export async function uploadImage(file) {
 }
 
 
-// --- Favorites + cache (set von recipe-ids in localStorage)
+// --- Favourites + cache (set von recipe-ids in localStorage)
 const FAV_CACHE = 'ff_fav_ids';
 
-export function getFavoriteIds() {
+export function getFavouriteIds() {
   try { return new Set(JSON.parse(localStorage.getItem(FAV_CACHE) || '[]')); }
   catch { return new Set(); }
 }
-function saveFavoriteIds(set) {
+function saveFavouriteIds(set) {
   localStorage.setItem(FAV_CACHE, JSON.stringify([...set]));
 }
-export function isFavorite(id) {
-  return getFavoriteIds().has(id);
+export function isFavourite(id) {
+  return getFavouriteIds().has(id);
 }
 
-export async function listFavorites() {
-  const r = await postJson('/getfavorites', {});
+export async function listFavourites() {
+  const r = await postJson('/favourites/getfavourites', {});
   if (!r.ok) return r;
   const list = (r.data.payload || []).map(mapIn);
-  saveFavoriteIds(new Set(list.map(x => x.id)));
+  saveFavouriteIds(new Set(list.map(x => x.id)));
   return { ok: true, data: list };
 }
 
-export async function addFavorite(id) {
-  const r = await postJson('/addfavorite', { recipeId: id });
+export async function addFavourite(id) {
+  const r = await postJson('/favourites/addfavourite', { recipeId: id });
   if (r.ok) {
-    const set = getFavoriteIds();
+    const set = getFavouriteIds();
     set.add(id);
-    saveFavoriteIds(set);
+    saveFavouriteIds(set);
   }
   return r;
 }
 
-export async function removeFavorite(id) {
-  const r = await postJson('/removefavorite', { recipeId: id });
+export async function removeFavourite(id) {
+  const r = await postJson('/favourites/removefavourite', { recipeId: id });
   if (r.ok) {
-    const set = getFavoriteIds();
+    const set = getFavouriteIds();
     set.delete(id);
-    saveFavoriteIds(set);
+    saveFavouriteIds(set);
   }
   return r;
+}
+
+
+// --- Feed + AOW
+export async function listFeed(offset = 0) {
+  const r = await postJson('/feed/getfeed', { offset });
+  if (!r.ok) return r;
+  return { ok: true, data: r.data.feed || [] };
+}
+
+export async function getAuthorOfWeek() {
+  const r = await postJson('/feed/getaow', {});
+  if (!r.ok) return r;
+  return { ok: true, data: r.data.aow || {} };
 }

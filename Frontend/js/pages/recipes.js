@@ -1,34 +1,26 @@
 import { renderSidebar } from '../common/sidebar.js';
 import { requireAuth } from '../common/auth.js';
-import { recipes } from '../common/mockdata.js';
+import { listRecipes } from '../common/api.js';
 import { t, applyI18n } from '../common/i18n.js';
 
 if (!requireAuth()) throw new Error('redirecting');
 
 renderSidebar('recipes');
 
-// --- alle eindeutigen tags fuer das filter-dropdown
-const allTags = [...new Set(recipes.flatMap(r => r.tags))].sort();
-const tagSelect = document.getElementById('filter-tag');
-allTags.forEach(tag => {
-  const opt = document.createElement('option');
-  opt.value = tag;
-  opt.textContent = tag;
-  tagSelect.appendChild(opt);
-});
-
 const search    = document.getElementById('search');
 const fTime     = document.getElementById('filter-time');
 const fLevel    = document.getElementById('filter-level');
-const fTag      = tagSelect;
+const fTag      = document.getElementById('filter-tag');
 const grid      = document.getElementById('recipe-grid');
 const count     = document.getElementById('result-count');
 const empty     = document.getElementById('empty-state');
 
+let recipes = [];
+
 // --- karte fuer einzelnes rezept
 function card(r) {
   return `
-    <a class="recipe-card" href="recipe.html?id=${r.id}">
+    <a class="recipe-card" href="recipe?id=${r.id}">
       <img class="image" src="${r.imageUrl}" alt="${r.title}">
       <div class="card-body">
         <div class="title">${r.title}</div>
@@ -66,6 +58,20 @@ function render() {
   empty.hidden = list.length > 0;
 }
 
+// --- daten laden + tag-dropdown bauen + erstes render
+async function load() {
+  const res = await listRecipes();
+  recipes = res.ok ? res.data : [];
+  const allTags = [...new Set(recipes.flatMap(r => r.tags))].sort();
+  allTags.forEach(tag => {
+    const opt = document.createElement('option');
+    opt.value = tag;
+    opt.textContent = tag;
+    fTag.appendChild(opt);
+  });
+  render();
+}
+
 [search, fTime, fLevel, fTag].forEach(el => el.addEventListener('input', render));
-render();
+load();
 applyI18n();

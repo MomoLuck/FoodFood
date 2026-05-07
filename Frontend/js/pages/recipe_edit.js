@@ -1,40 +1,35 @@
 import { renderSidebar } from '../common/sidebar.js';
 import { requireAuth } from '../common/auth.js';
-import { getRecipe } from '../common/mockdata.js';
+import { getRecipeById, createRecipe, updateRecipe, uploadImage } from '../common/api.js';
 import { t, applyI18n } from '../common/i18n.js';
 
 if (!requireAuth()) throw new Error('redirecting');
 
 renderSidebar('recipes');
 
-// --- bestehendes rezept laden falls ?id=...
 const params = new URLSearchParams(location.search);
-const editing = getRecipe(params.get('id'));
+const editingId = params.get('id');
 const form = document.getElementById('editor-form');
-
-if (editing) {
-  document.getElementById('editor-title').innerHTML = `<span>${t('editor.editTitle')}</span><em>.</em>`;
-  form.title.value    = editing.title;
-  form.blurb.value    = editing.blurb;
-  form.cookTime.value = editing.cookTime;
-  form.portions.value = editing.portions;
-  form.level.value    = editing.level;
-  form.tags.value     = editing.tags.join(', ');
-}
-
-// --- ingredient/step zeilen
 const ingList  = document.getElementById('ingredients');
 const stepList = document.getElementById('steps');
+const imageDrop    = document.getElementById('image-drop');
+const imageInput   = document.getElementById('image-input');
+const imagePreview = imageDrop.querySelector('.image-drop-preview');
+const imageHint    = imageDrop.querySelector('.image-drop-hint');
 
+let imageUrl = null;   // gesetzt nach upload bzw. beim load eines existing recipe
+let uploading = false; // prevent doppel-uploads
+
+// --- ingredient/step zeilen
 function ingredientRow(i = { qty: '', unit: '', name: '' }) {
   const li = document.createElement('li');
   li.className = 'dnd-item';
   li.draggable = true;
   li.innerHTML = `
     <span class="dnd-handle" aria-hidden="true">⋮⋮</span>
-    <input class="input" type="text" value="${i.qty}" placeholder="${t('editor.ing.qty')}" style="max-width:80px">
-    <input class="input" type="text" value="${i.unit}" placeholder="${t('editor.ing.unit')}" style="max-width:90px">
-    <input class="input" type="text" value="${i.name}" placeholder="${t('editor.ing.name')}">
+    <input class="input ing-qty" type="text" value="${i.qty}" placeholder="${t('editor.ing.qty')}" style="max-width:80px">
+    <input class="input ing-unit" type="text" value="${i.unit}" placeholder="${t('editor.ing.unit')}" style="max-width:90px">
+    <input class="input ing-name" type="text" value="${i.name}" placeholder="${t('editor.ing.name')}">
     <button class="btn ghost sm" type="button" data-remove>×</button>
   `;
   return li;
@@ -45,25 +40,91 @@ function stepRow(text = '') {
   li.draggable = true;
   li.innerHTML = `
     <span class="dnd-handle" aria-hidden="true">⋮⋮</span>
-    <textarea class="input textarea" rows="2" placeholder="${t('editor.step.placeholder')}">${text}</textarea>
+    <textarea class="input textarea step-text" rows="2" placeholder="${t('editor.step.placeholder')}">${text}</textarea>
     <button class="btn ghost sm" type="button" data-remove>×</button>
   `;
   return li;
 }
 
-// --- bestehende daten in listen befuellen oder einen leeren eintrag
-if (editing) {
-  editing.ingredients.forEach(i => ingList.appendChild(ingredientRow(i)));
-  editing.steps.forEach(s => stepList.appendChild(stepRow(s)));
-} else {
-  ingList.appendChild(ingredientRow());
-  stepList.appendChild(stepRow());
+// --- bestehendes rezept laden falls ?id=...
+async function loadEditing() {
+  if (!editingId) {
+    ingList.appendChild(ingredientRow());
+    stepList.appendChild(stepRow());
+    return;
+  }
+  const res = await getRecipeById(editingId);
+  if (!res.ok || !res.data) {
+    alert(res.error || 'Rezept nicht gefunden');
+    location.href = 'recipes';
+    return;
+  }
+  const r = res.data;
+  document.getElementById('editor-title').innerHTML = `<span>${t('editor.editTitle')}</span><em>.</em>`;
+  form.title.value    = r.title;
+  form.blurb.value    = r.blurb;
+  form.cookTime.value = r.cookTime;
+  form.portions.value = r.portions;
+  form.level.value    = r.level;
+  form.tags.value     = r.tags.join(', ');
+  imageUrl            = r.imageUrl;
+  setImagePreview(r.imageUrl);
+  r.ingredients.forEach(i => ingList.appendChild(ingredientRow(i)));
+  r.steps.forEach(s => stepList.appendChild(stepRow(s)));
 }
 
+// --- image-drop: preview + click-to-upload + drag&drop
+function setImagePreview(url) {
+  if (!url) {
+    imagePreview.hidden = true;
+    imagePreview.removeAttribute('src');
+    imageHint.hidden = false;
+    return;
+  }
+  imagePreview.src = url;
+  imagePreview.hidden = false;
+  imageHint.hidden = true;
+}
+
+async function handleFile(file) {
+  if (!file || uploading) return;
+  uploading = true;
+  imageDrop.classList.add('is-uploading');
+  const res = await uploadImage(file);
+  uploading = false;
+  imageDrop.classList.remove('is-uploading');
+  if (!res.ok) { alert(res.error); return; }
+  imageUrl = res.data.imageUrl;
+  setImagePreview(imageUrl);
+}
+
+// --- click auf drop-zone -> input oeffnen (genau einmal)
+imageDrop.addEventListener('click', () => imageInput.click());
+imageDrop.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); imageInput.click(); }
+});
+
+// --- input change -> upload, dann input leeren damit gleiche datei wieder funktioniert
+imageInput.addEventListener('change', async () => {
+  const file = imageInput.files && imageInput.files[0];
+  await handleFile(file);
+  imageInput.value = '';
+});
+
+// --- drag&drop
+imageDrop.addEventListener('dragover',  e => { e.preventDefault(); imageDrop.classList.add('is-drop'); });
+imageDrop.addEventListener('dragleave', () => imageDrop.classList.remove('is-drop'));
+imageDrop.addEventListener('drop', async (e) => {
+  e.preventDefault();
+  imageDrop.classList.remove('is-drop');
+  const file = e.dataTransfer.files && e.dataTransfer.files[0];
+  await handleFile(file);
+});
+
+// --- buttons + click-delegation
 document.getElementById('add-ingredient').addEventListener('click', () => ingList.appendChild(ingredientRow()));
 document.getElementById('add-step').addEventListener('click',       () => stepList.appendChild(stepRow()));
 
-// --- entfernen-button (delegation)
 [ingList, stepList].forEach(list => {
   list.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-remove]');
@@ -97,10 +158,47 @@ document.getElementById('add-step').addEventListener('click',       () => stepLi
   });
 });
 
-// --- submit (mockup-pass -> zurueck zur liste)
-form.addEventListener('submit', (e) => {
+// --- form-werte einsammeln
+function collectForm() {
+  const ingredients = [...ingList.querySelectorAll('.dnd-item')].map(li => ({
+    qty:  li.querySelector('.ing-qty').value,
+    unit: li.querySelector('.ing-unit').value,
+    name: li.querySelector('.ing-name').value
+  })).filter(i => i.name.trim());
+
+  const steps = [...stepList.querySelectorAll('.dnd-item')]
+    .map(li => li.querySelector('.step-text').value.trim())
+    .filter(Boolean);
+
+  return {
+    title:    form.title.value.trim(),
+    blurb:    form.blurb.value.trim(),
+    cookTime: form.cookTime.value,
+    portions: form.portions.value,
+    level:    form.level.value,
+    tags:     form.tags.value.split(',').map(s => s.trim()).filter(Boolean),
+    ingredients,
+    steps,
+    isPublic: true,
+    imageUrl
+  };
+}
+
+// --- submit -> create oder update
+form.addEventListener('submit', async (e) => {
   e.preventDefault();
-  location.href = 'recipes.html';
+  const data = collectForm();
+  if (!data.title) { alert('Titel fehlt'); return; }
+  if (!data.ingredients.length) { alert('Mindestens eine Zutat'); return; }
+  if (!data.cookTime || !data.portions) { alert('Zeit und Portionen ausfuellen'); return; }
+
+  const res = editingId
+    ? await updateRecipe(editingId, data)
+    : await createRecipe(data);
+
+  if (!res.ok) { alert(res.error); return; }
+  location.href = 'recipes';
 });
 
+loadEditing();
 applyI18n();

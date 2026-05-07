@@ -3,7 +3,7 @@ import { login as loginUser, register as registerUser, isAuthed } from '../commo
 import { t, getLang } from '../common/i18n.js';
 
 // --- schon eingeloggt? direkt durch zum dashboard
-if (isAuthed()) location.href = 'dashboard.html';
+if (isAuthed()) location.href = 'dashboard';
 
 // --- 3d-avocado folgt dem mauszeiger horizontal
 const viewer = document.querySelector('.auth-3d');
@@ -70,12 +70,12 @@ form.addEventListener('submit', async (e) => {
     if (!ok) return;
 
     const result = await registerUser(name, username, password, getLang());
-    if (result.ok) location.href = 'dashboard.html';
+    if (result.ok) location.href = 'dashboard';
     else showError('username', result.error);
   } else {
     if (!ok) return;
     const result = await loginUser(username, password);
-    if (result.ok) location.href = 'dashboard.html';
+    if (result.ok) location.href = 'dashboard';
     else showError('password', result.error);
   }
 });

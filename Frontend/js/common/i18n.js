@@ -8,8 +8,8 @@ const LOCALE_TAG = { de: 'de-DE', en: 'en-US', fr: 'fr-FR', it: 'it-IT', es: 'es
 // --- woerterbuch je sprache. nur statische ui-labels, keine rezept-daten.
 const dict = {
   de: {
-    'nav.home':'Home','nav.recipes':'Rezepte','nav.favorites':'Favoriten','nav.calendar':'Essensplan','nav.shopping':'Einkauf','nav.community':'Community','nav.profile':'Profil',
-    'common.save':'Speichern','common.cancel':'Abbrechen','common.back':'Zurück','common.edit':'Bearbeiten','common.minutes':'Min','common.portions':'Portionen','common.author':'Autor','common.level':'Level','common.time':'Zeit',
+    'nav.home':'Home','nav.recipes':'Rezepte','nav.favourites':'Favoriten','nav.calendar':'Essensplan','nav.shopping':'Einkauf','nav.community':'Community','nav.profile':'Profil',
+    'common.save':'Speichern','common.cancel':'Abbrechen','common.back':'Zurück','common.edit':'Bearbeiten','common.delete':'Löschen','common.minutes':'Min','common.portions':'Portionen','common.author':'Autor','common.level':'Level','common.time':'Zeit',
     'login.title':'FoodFood — Anmelden','login.tab.login':'Anmelden','login.tab.register':'Registrieren',
     'login.field.name':'Name','login.field.username':'Username','login.field.password':'Passwort',
     'login.stayLoggedIn':'Angemeldet bleiben','login.forgot':'Passwort vergessen?',
@@ -22,7 +22,7 @@ const dict = {
     'recipes.filterTime.all':'Zeit · alle','recipes.filterTime.30':'≤ 30 Min','recipes.filterTime.60':'≤ 60 Min','recipes.filterTime.120':'≤ 2 Std',
     'recipes.filterLevel.all':'Level · alle','recipes.filterTag.all':'Tag · alle',
     'recipes.count':'Rezepte','recipes.empty':'Keine Rezepte gefunden.',
-    'recipe.fav':'Favorit','recipe.favSet':'Favorit setzen','recipe.notFound':'Rezept nicht gefunden.',
+    'recipe.fav':'Favorit','recipe.favSet':'Favorit setzen','recipe.notFound':'Rezept nicht gefunden.','recipe.deleteConfirm':'Rezept wirklich löschen?',
     'recipe.ingredients':'Zutaten','recipe.steps':'Zubereitung',
     'editor.newTitle':'Neues Rezept','editor.editTitle':'Rezept bearbeiten',
     'editor.field.title':'Titel','editor.field.titlePh':'z.B. Lasagne al Forno','editor.field.blurb':'Beschreibung',
@@ -54,8 +54,8 @@ const dict = {
     'profile.info.title':'Über','profile.info.version':'Version','profile.info.school':'Schule','profile.info.team':'Projektgruppe'
   },
   en: {
-    'nav.home':'Home','nav.recipes':'Recipes','nav.favorites':'Favorites','nav.calendar':'Meal Plan','nav.shopping':'Shopping','nav.community':'Community','nav.profile':'Profile',
-    'common.save':'Save','common.cancel':'Cancel','common.back':'Back','common.edit':'Edit','common.minutes':'min','common.portions':'servings','common.author':'Author','common.level':'Level','common.time':'Time',
+    'nav.home':'Home','nav.recipes':'Recipes','nav.favourites':'Favourites','nav.calendar':'Meal Plan','nav.shopping':'Shopping','nav.community':'Community','nav.profile':'Profile',
+    'common.save':'Save','common.cancel':'Cancel','common.back':'Back','common.edit':'Edit','common.delete':'Delete','common.minutes':'min','common.portions':'servings','common.author':'Author','common.level':'Level','common.time':'Time',
     'login.title':'FoodFood — Sign in','login.tab.login':'Sign in','login.tab.register':'Sign up',
     'login.field.name':'Name','login.field.username':'Username','login.field.password':'Password',
     'login.stayLoggedIn':'Keep me signed in','login.forgot':'Forgot password?',
@@ -68,7 +68,7 @@ const dict = {
     'recipes.filterTime.all':'Time · all','recipes.filterTime.30':'≤ 30 min','recipes.filterTime.60':'≤ 60 min','recipes.filterTime.120':'≤ 2 hr',
     'recipes.filterLevel.all':'Level · all','recipes.filterTag.all':'Tag · all',
     'recipes.count':'recipes','recipes.empty':'No recipes found.',
-    'recipe.fav':'Favorite','recipe.favSet':'Add to favorites','recipe.notFound':'Recipe not found.',
+    'recipe.fav':'Favourite','recipe.favSet':'Add to favourites','recipe.notFound':'Recipe not found.','recipe.deleteConfirm':'Really delete this recipe?',
     'recipe.ingredients':'Ingredients','recipe.steps':'Steps',
     'editor.newTitle':'New recipe','editor.editTitle':'Edit recipe',
     'editor.field.title':'Title','editor.field.titlePh':'e.g. Lasagne al Forno','editor.field.blurb':'Description',
@@ -85,7 +85,7 @@ const dict = {
     'shop.extras':'Extras','shop.extras.placeholder':'Custom item…','shop.extras.add':'+ Add',
     'shop.overview':'Overview','shop.total':'Total','shop.done':'Done','shop.open':'Open',
     'shop.bulk':'Check all','shop.empty':'No planned recipes. Fill the weekly plan!',
-    'fav.title':'Favorites','fav.count':'saved','fav.empty':'No favorites yet — tap the heart on a recipe page.',
+    'fav.title':'Favourites','fav.count':'saved','fav.empty':'No favourites yet — tap the heart on a recipe page.',
     'com.title':'Community','com.authorWeek':'Author of the week',
     'com.authorBlurb':'Three new recipes from Italian cuisine. Classic and honest.',
     'com.viewProfile':'View profile','com.shared':'Shared recipes','com.by':'by',
@@ -100,7 +100,7 @@ const dict = {
     'profile.info.title':'About','profile.info.version':'Version','profile.info.school':'School','profile.info.team':'Project team'
   },
   fr: {
-    'nav.home':'Accueil','nav.recipes':'Recettes','nav.favorites':'Favoris','nav.calendar':'Planning','nav.shopping':'Courses','nav.community':'Communauté','nav.profile':'Profil',
+    'nav.home':'Accueil','nav.recipes':'Recettes','nav.favourites':'Favoris','nav.calendar':'Planning','nav.shopping':'Courses','nav.community':'Communauté','nav.profile':'Profil',
     'common.save':'Enregistrer','common.cancel':'Annuler','common.back':'Retour','common.edit':'Modifier','common.minutes':'min','common.portions':'portions','common.author':'Auteur','common.level':'Niveau','common.time':'Durée',
     'login.title':'FoodFood — Connexion','login.tab.login':'Connexion','login.tab.register':'Inscription',
     'login.field.name':'Nom','login.field.username':'Nom d\'utilisateur','login.field.password':'Mot de passe',
@@ -146,7 +146,7 @@ const dict = {
     'profile.info.title':'À propos','profile.info.version':'Version','profile.info.school':'École','profile.info.team':'Équipe projet'
   },
   it: {
-    'nav.home':'Home','nav.recipes':'Ricette','nav.favorites':'Preferiti','nav.calendar':'Piano','nav.shopping':'Spesa','nav.community':'Community','nav.profile':'Profilo',
+    'nav.home':'Home','nav.recipes':'Ricette','nav.favourites':'Preferiti','nav.calendar':'Piano','nav.shopping':'Spesa','nav.community':'Community','nav.profile':'Profilo',
     'common.save':'Salva','common.cancel':'Annulla','common.back':'Indietro','common.edit':'Modifica','common.minutes':'min','common.portions':'porzioni','common.author':'Autore','common.level':'Livello','common.time':'Tempo',
     'login.title':'FoodFood — Accedi','login.tab.login':'Accedi','login.tab.register':'Registrati',
     'login.field.name':'Nome','login.field.username':'Username','login.field.password':'Password',
@@ -192,7 +192,7 @@ const dict = {
     'profile.info.title':'Informazioni','profile.info.version':'Versione','profile.info.school':'Scuola','profile.info.team':'Gruppo di progetto'
   },
   es: {
-    'nav.home':'Inicio','nav.recipes':'Recetas','nav.favorites':'Favoritos','nav.calendar':'Plan','nav.shopping':'Compra','nav.community':'Comunidad','nav.profile':'Perfil',
+    'nav.home':'Inicio','nav.recipes':'Recetas','nav.favourites':'Favoritos','nav.calendar':'Plan','nav.shopping':'Compra','nav.community':'Comunidad','nav.profile':'Perfil',
     'common.save':'Guardar','common.cancel':'Cancelar','common.back':'Atrás','common.edit':'Editar','common.minutes':'min','common.portions':'porciones','common.author':'Autor','common.level':'Nivel','common.time':'Tiempo',
     'login.title':'FoodFood — Iniciar sesión','login.tab.login':'Iniciar sesión','login.tab.register':'Registrarse',
     'login.field.name':'Nombre','login.field.username':'Usuario','login.field.password':'Contraseña',

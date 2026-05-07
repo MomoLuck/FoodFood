@@ -1,6 +1,6 @@
 import { renderSidebar } from '../common/sidebar.js';
 import { requireAuth } from '../common/auth.js';
-import { getRecipeById, deleteRecipe, addFavorite, removeFavorite, isFavorite, listFavorites } from '../common/api.js';
+import { getRecipeById, deleteRecipe, addFavourite, removeFavourite, isFavourite, listFavourites } from '../common/api.js';
 import { t, applyI18n } from '../common/i18n.js';
 
 if (!requireAuth()) throw new Error('redirecting');
@@ -19,7 +19,7 @@ async function init() {
   }
 
   // --- favs einmal vom server holen, damit der herzbutton den richtigen state hat
-  await listFavorites();
+  await listFavourites();
 
   const res = await getRecipeById(recipeId);
   if (!res.ok || !res.data) {
@@ -30,7 +30,7 @@ async function init() {
 }
 
 function render(recipe) {
-  let isFav = isFavorite(recipe.id);
+  let isFav = isFavourite(recipe.id);
   let favCount = recipe.favouriteCount;
 
   root.innerHTML = `
@@ -100,7 +100,7 @@ function render(recipe) {
 
   favBtn.addEventListener('click', async () => {
     favBtn.disabled = true;
-    const res = isFav ? await removeFavorite(recipe.id) : await addFavorite(recipe.id);
+    const res = isFav ? await removeFavourite(recipe.id) : await addFavourite(recipe.id);
     favBtn.disabled = false;
     if (!res.ok) { alert(res.error); return; }
     isFav = !isFav;

@@ -2,6 +2,8 @@ import { renderSidebar } from '../common/sidebar.js';
 import { addDays, startOfWeek } from '../common/format.js';
 import { getUser, requireAuth } from '../common/auth.js';
 import { firstName } from '../common/name.js';
+import { weekPlan, getRecipe } from '../common/mockdata.js';
+import { listRecipes } from '../common/api.js';
 import { t, getLocaleTag, applyI18n } from '../common/i18n.js';
 
 if (!requireAuth()) throw new Error('redirecting');
@@ -21,6 +23,41 @@ function setGreeting() {
   document.getElementById('greeting').textContent = greet;
 }
 
+// --- hero: rezept fuer heute aus weekplan, sonst erstes mit plan, sonst r1
+function todayRecipe() {
+  const day = new Date().getDay();        // 0=So .. 6=Sa
+  const idx = (day + 6) % 7;              // -> 0=Mo .. 6=So (gleich wie weekplan)
+  const id = weekPlan[idx] || weekPlan.find(Boolean) || 'r1';
+  return getRecipe(id);
+}
+function renderHero() {
+  const slot = document.getElementById('hero-slot');
+  if (!slot) return;
+  const r = todayRecipe();
+  if (!r) { slot.outerHTML = ''; return; }
+  slot.outerHTML = `
+    <a class="panel hero-panel" href="recipe?id=${r.id}">
+      <img class="hero-image" src="${r.imageUrl}" alt="${r.title}">
+      <div class="hero-body">
+        <div>
+          <div class="hero-eyebrow" data-i18n="dash.todayDinner">Heute · Abendessen</div>
+          <h2 class="hero-title">${r.title}</h2>
+          <p class="muted">${r.blurb}</p>
+        </div>
+        <div>
+          <div class="hero-meta">
+            <span>${r.cookTime} ${t('common.minutes')}</span>
+            <span>${r.portions} ${t('common.portions')}</span>
+          </div>
+          <div class="hero-cta">
+            <span class="btn primary" data-i18n="dash.cookNow">Jetzt kochen</span>
+          </div>
+        </div>
+      </div>
+    </a>
+  `;
+}
+
 // --- aktuelle woche -> mo-so chips mit datum
 function renderWeekStrip() {
   const root = document.getElementById('week-strip');
@@ -35,19 +72,45 @@ function renderWeekStrip() {
     const isToday = d.toDateString() === todayKey;
     const isLast  = i === 6;
     const wd = d.toLocaleDateString(getLocaleTag(), { weekday: 'short' });
+    const r  = weekPlan[i] ? getRecipe(weekPlan[i]) : null;
+    const content = r
+      ? `<div class="content">${r.title}</div>`
+      : `<div class="content muted">${t('dash.empty')}</div>`;
     html.push(`
-      <a class="week-day ${isToday ? 'is-today' : ''} ${isLast ? 'is-last' : ''}" href="calendar.html">
+      <a class="week-day ${isToday ? 'is-today' : ''} ${isLast ? 'is-last' : ''}" href="calendar">
         <div>
           <div class="wd">${wd}</div>
           <div class="num">${d.getDate()}</div>
         </div>
-        <div class="content muted">${t('dash.empty')}</div>
+        ${content}
       </a>
     `);
   }
   root.innerHTML = html.join('');
 }
 
+// --- recent: erste 4 rezepte aus backend
+async function renderRecent() {
+  const grid = document.getElementById('recent-grid');
+  if (!grid) return;
+  const res = await listRecipes();
+  const list = res.ok ? res.data.slice(0, 4) : [];
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty-state muted">${t('dash.noRecent') || 'Noch keine Rezepte'}</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(r => `
+    <a class="recipe-card" href="recipe?id=${r.id}">
+      <img class="image" src="${r.imageUrl}" alt="${r.title}">
+      <div class="card-body">
+        <div class="title">${r.title}</div>
+      </div>
+    </a>
+  `).join('');
+}
+
 setGreeting();
+renderHero();
 renderWeekStrip();
+renderRecent();
 applyI18n();

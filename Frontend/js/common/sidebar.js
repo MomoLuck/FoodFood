@@ -12,12 +12,12 @@ const iconUsers    = `<svg width="22" height="22" viewBox="0 0 20 20" fill="none
 
 // --- nav-eintrag-konfig (label -> i18n-key)
 const items = [
-  { id: 'home',      key: 'nav.home',      href: 'dashboard.html', ico: iconHome },
-  { id: 'recipes',   key: 'nav.recipes',   href: 'recipes.html',   ico: iconBook },
-  { id: 'favorites', key: 'nav.favorites', href: 'favorites.html', ico: iconHeart },
-  { id: 'calendar',  key: 'nav.calendar',  href: 'calendar.html',  ico: iconCalendar },
-  { id: 'shopping',  key: 'nav.shopping',  href: 'shopping.html',  ico: iconCart },
-  { id: 'community', key: 'nav.community', href: 'community.html', ico: iconUsers }
+  { id: 'home',      key: 'nav.home',      href: 'dashboard', ico: iconHome },
+  { id: 'recipes',   key: 'nav.recipes',   href: 'recipes',   ico: iconBook },
+  { id: 'favourites', key: 'nav.favourites', href: 'favourites', ico: iconHeart },
+  { id: 'calendar',  key: 'nav.calendar',  href: 'calendar',  ico: iconCalendar },
+  { id: 'shopping',  key: 'nav.shopping',  href: 'shopping',  ico: iconCart },
+  { id: 'community', key: 'nav.community', href: 'community', ico: iconUsers }
 ];
 
 // --- sidebar in #sidebar rendern + logout binden
@@ -36,12 +36,12 @@ export function renderSidebar(currentId) {
 
   slot.outerHTML = `
     <aside class="sidebar">
-      <a class="brand" href="dashboard.html">
+      <a class="brand" href="dashboard">
         <span class="logo">FoodFood</span>
       </a>
       <nav>${navHtml}</nav>
       <div class="foot">
-        <a class="profile-link" href="profile.html">
+        <a class="profile-link" href="profile">
           <div class="avatar">${initials(user.name)}</div>
           <div class="profile-info">
             <div class="name">${user.name}</div>
