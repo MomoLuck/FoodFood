@@ -5,9 +5,7 @@ recipeDB = db['recipes']
 def getFeed(offset):
     feed = list(recipeDB.aggregate([
         {
-            "$match": {
-                'is_public': True
-            }
+            "$match": {'is_public': True}
         },
         {
             "$sort": {"favouriteCount": -1, "_id": -1}
@@ -23,7 +21,7 @@ def getFeed(offset):
                 'from': 'users',
                 'as': 'author',
                 'localField': 'owner_id',
-                'foreignField': '_id',
+                'foreignField': '_id'
             }
         },
         {
@@ -31,19 +29,18 @@ def getFeed(offset):
         },
         {
             "$project": {
-                "_id": 1,
+                "_id": {"$toString": "$_id"},
                 "title": 1,
                 "cookTime": 1,
                 "favouriteCount": 1,
                 "image_url": 1,
+                "tags": 1,
+                "level": 1,
                 "author": {
-                    "id": "$author._id",
+                    "id": {"$toString": "$author._id"},
                     "name": "$author.name"
                 }
             }
         }
     ]))
-    if feed:
-        return 0, feed
-    else:
-        return 101, []
+    return 0, feed

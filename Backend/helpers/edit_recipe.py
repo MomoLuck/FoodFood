@@ -16,19 +16,22 @@ def editRecipe(ownerId, recipeId, changes):
         recipeOid = ObjectId(recipeId)
         ownerOid = ObjectId(ownerId)
     except Exception:
-        return 102
+        return 103
 
     # --- typen ans schema anpassen
-    if 'servings'  in update: update['servings']  = int(update['servings'])
-    if 'cookTime'  in update: update['cookTime']  = int(update['cookTime'])
-    if 'is_public' in update: update['is_public'] = bool(update['is_public'])
-    if 'ingredients' in update:
-        update['ingredients'] = [{
-            'name':     i.get('name', ''),
-            'amount':   float(i.get('amount', 0) or 0),
-            'unit':     i.get('unit', ''),
-            'category': i.get('category', 'other')
-        } for i in (update['ingredients'] or [])]
+    try:
+        if 'servings' in update: update['servings'] = int(update['servings'])
+        if 'cookTime' in update: update['cookTime'] = int(update['cookTime'])
+        if 'is_public' in update: update['is_public'] = bool(update['is_public'])
+        if 'ingredients' in update:
+            update['ingredients'] = [{
+                'name':     i.get('name', ''),
+                'amount':   float(i.get('amount', 0) or 0),
+                'unit':     i.get('unit', ''),
+                'category': i.get('category', 'other')
+            } for i in (update['ingredients'] or [])]
+    except (ValueError, TypeError):
+        return 103
 
     update['updated_at'] = datetime.now(timezone.utc)
 
@@ -39,7 +42,7 @@ def editRecipe(ownerId, recipeId, changes):
         )
     except Exception as e:
         print(e)
-        return 104
+        return 105
 
     if result.matched_count == 0:
         if recipeDB.find_one({'_id': recipeOid}):

@@ -21,7 +21,8 @@ def addRecipe(ownerId, title, description, isPublic, servings, cookTime, ingredi
     try:
         ownerOid = ObjectId(ownerId)
     except Exception:
-        return 101, None
+        return 103, None
+
     try:
         if imageUrl is None:
             imageUrl = randomDefaultImage()
@@ -51,8 +52,13 @@ def addRecipe(ownerId, title, description, isPublic, servings, cookTime, ingredi
                'updated_at': now}
         if level:
             doc['level'] = level
+    except (ValueError, TypeError) as e:
+        print(e)
+        return 103, None
+
+    try:
         result = recipeDB.insert_one(doc)
     except Exception as e:
         print(e)
-        return 101, None
+        return 105, None
     return 0, str(result.inserted_id)

@@ -16,9 +16,9 @@ def validPassword(password):
 
 def registerUser(name, username, password, language='de'):
     if not validPassword(password):
-        return 102, None
+        return 103, None
     if userDB.find_one({'username': username}):
-        return 101, None
+        return 104, None
     try:
         now = datetime.now(timezone.utc)
         passwordHash = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
@@ -33,7 +33,7 @@ def registerUser(name, username, password, language='de'):
         })
     except Exception as e:
         print(e)
-        return 103, None
+        return 105, None
     return 0, {'_id': str(result.inserted_id),
                'username': username,
                'name': name,

@@ -4,7 +4,7 @@ db.createCollection("recipes", {
     validator: {
         $jsonSchema: {
             bsonType: "object",
-            required: ["owner_id", "title", "ingredients", "servings", "created_at", "updated_at"],
+            required: ["owner_id", "title", "ingredients", "servings", "cookTime", "created_at", "updated_at"],
             additionalProperties: true,
             properties: {
                 owner_id: {

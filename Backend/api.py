@@ -1,16 +1,22 @@
+import os
+import uuid
+from PIL import Image, ImageOps
 from flask import Flask, request, jsonify
 from helpers import signin, add_recipe, get_owner_recipes, sessions, get_id_recipe, delete_recipe, edit_recipe, \
-    favorites, get_feed, get_author_of_week
+    favourites, get_feed, get_author_of_week
 from helpers import register as register_helper
 
 app = Flask(__name__)
 
 
+# --- CORS (provisorisch, fuer dev offen)
 @app.after_request
 def addCorsHeaders(response):
-    response.headers['Access-Control-Allow-Origin'] = '*'
+    origin = request.headers.get('Origin', '*')
+    response.headers['Access-Control-Allow-Origin'] = origin
     response.headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'
     response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization'
+    response.headers['Vary'] = 'Origin'
     return response
 
 
@@ -21,7 +27,8 @@ def bearerUser():
         return None
     return sessions.getUser(authHeader[7:])
 
-@app.route('/login', methods=['POST'])
+
+@app.route('/auth/login', methods=['POST'])
 def login():
     data = request.get_json(silent=True) or {}
     if 'username' not in data or 'password' not in data:
@@ -30,17 +37,16 @@ def login():
     if task == 0:
         token = sessions.createSession(authUser['_id'])
         return jsonify({'message': 'Login successful', 'token': token, 'user': authUser}), 200
-    else:
-        return jsonify({'message': 'Wrong username or password'}), 400
+    return jsonify({'message': 'Wrong username or password'}), 401
 
-@app.route('/logout', methods=['POST'])
+@app.route('/auth/logout', methods=['POST'])
 def logout():
     authHeader = request.headers.get('Authorization', '')
     if authHeader.startswith('Bearer '):
         sessions.deleteSession(authHeader[7:])
     return jsonify({'message': 'Logged out'}), 200
 
-@app.route('/register', methods=['POST'])
+@app.route('/auth/register', methods=['POST'])
 def register():
     data = request.get_json(silent=True) or {}
     name = data.get('name')
@@ -55,16 +61,16 @@ def register():
     if task == 0:
         token = sessions.createSession(newUser['_id'])
         return jsonify({'message': 'Registration successful', 'token': token, 'user': newUser}), 200
-    elif task == 101:
-        return jsonify({'message': 'Username already taken'}), 400
-    elif task == 102:
+    elif task == 103:
         return jsonify({'message': 'Password must be at least 8 characters with a digit and a special character'}), 400
+    elif task == 104:
+        return jsonify({'message': 'Username already taken'}), 409
     else:
-        return jsonify({'message': 'Registration failed'}), 400
+        return jsonify({'message': 'Registration failed'}), 500
 
 
 # --- Recipe-CRUD
-@app.route('/addrecipe', methods=['POST'])
+@app.route('/recipes/addrecipe', methods=['POST'])
 def addRecipe():
     user = bearerUser()
     if user is None:
@@ -77,14 +83,16 @@ def addRecipe():
         return jsonify({'message': f'Missing fields: {missing}'}), 400
 
     task, recipeId = add_recipe.addRecipe(user['_id'], data['title'], data['description'], data['is_public'],
-                                           data['servings'], data['cookTime'], data['ingredients'], data['steps'], data['tags'],
-                                           data.get('image_url'), data.get('nutrients'), data.get('level'))
+                                          data['servings'], data['cookTime'], data['ingredients'], data['steps'], data['tags'],
+                                          data.get('image_url'), data.get('nutrients'), data.get('level'))
     if task == 0:
         return jsonify({'message': 'Recipe added', 'id': recipeId}), 200
+    elif task == 103:
+        return jsonify({'message': 'Invalid recipe data'}), 400
     else:
-        return jsonify({'message': 'Recipe could not be added'}), 400
+        return jsonify({'message': 'Recipe could not be added'}), 500
 
-@app.route('/getrecipes', methods=['POST'])
+@app.route('/recipes/getrecipes', methods=['POST'])
 def getRecipes():
     user = bearerUser()
     if user is None:
@@ -97,40 +105,46 @@ def getRecipes():
             return jsonify({'message': 'Recipes retrieved', 'payload': payload}), 200
         elif task == 102:
             return jsonify({'message': 'No recipes yet', 'payload': []}), 200
+        elif task == 103:
+            return jsonify({'message': 'Invalid user id'}), 400
         else:
-            return jsonify({'message': 'Failed to load recipes'}), 400
+            return jsonify({'message': 'Failed to load recipes'}), 500
     else:
         task, payload = get_id_recipe.getRecipeById(user['_id'], data.get('recipeId'))
         if task == 0:
             return jsonify({'message': 'Recipe retrieved', 'payload': payload}), 200
+        elif task == 101:
+            return jsonify({'message': 'Not your recipe'}), 403
         elif task == 102:
-            return jsonify({'message': 'Recipe is private'}), 400
+            return jsonify({'message': 'Recipe not found'}), 404
         elif task == 103:
-            return jsonify({'message': 'Recipe not found'}), 400
+            return jsonify({'message': 'Invalid recipe id'}), 400
         else:
-            return jsonify({'message': 'Failed to load recipe'}), 400
+            return jsonify({'message': 'Failed to load recipe'}), 500
 
-@app.route('/deleterecipe', methods=['POST'])
+@app.route('/recipes/deleterecipe', methods=['POST'])
 def deleteRecipe():
     user = bearerUser()
     if user is None:
         return jsonify({'message': 'Unauthorized'}), 401
 
     data = request.get_json(silent=True) or {}
-    if data.get('recipeId') is None:
+    if not data.get('recipeId'):
         return jsonify({'message': 'recipeId required'}), 400
 
     task = delete_recipe.deleteRecipe(user['_id'], data['recipeId'])
     if task == 0:
         return jsonify({'message': 'Recipe deleted'}), 200
     elif task == 101:
-        return jsonify({'message': 'Not your recipe'}), 400
+        return jsonify({'message': 'Not your recipe'}), 403
     elif task == 102:
-        return jsonify({'message': 'Recipe not found'}), 400
+        return jsonify({'message': 'Recipe not found'}), 404
+    elif task == 103:
+        return jsonify({'message': 'Invalid recipe id'}), 400
     else:
-        return jsonify({'message': 'Recipe could not be deleted'}), 400
+        return jsonify({'message': 'Recipe could not be deleted'}), 500
 
-@app.route('/editrecipe', methods=['POST'])
+@app.route('/recipes/editrecipe', methods=['POST'])
 def editRecipe():
     user = bearerUser()
     if user is None:
@@ -147,26 +161,22 @@ def editRecipe():
     if task == 0:
         return jsonify({'message': 'Recipe updated'}), 200
     elif task == 101:
-        return jsonify({'message': 'Not your recipe'}), 400
+        return jsonify({'message': 'Not your recipe'}), 403
     elif task == 102:
-        return jsonify({'message': 'Recipe not found'}), 400
+        return jsonify({'message': 'Recipe not found'}), 404
     elif task == 103:
-        return jsonify({'message': 'Nothing to update'}), 400
+        return jsonify({'message': 'Nothing to update or invalid data'}), 400
     else:
-        return jsonify({'message': 'Recipe could not be updated'}), 400
+        return jsonify({'message': 'Recipe could not be updated'}), 500
 
 
 # --- Image Upload
-import os
-import uuid
-from PIL import Image, ImageOps
-
 UPLOAD_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'Frontend', 'uploads'))
 ALLOWED_FORMATS = {'JPEG', 'PNG', 'WEBP'}
 MAX_BYTES = 5 * 1024 * 1024
 MAX_EDGE = 1200
 
-@app.route('/upload-image', methods=['POST'])
+@app.route('/uploadimage', methods=['POST'])
 def uploadImage():
     user = bearerUser()
     if user is None:
@@ -204,8 +214,8 @@ def uploadImage():
 
 
 # --- Favourites
-@app.route('/addfavorite', methods=['POST'])
-def addFavorite():
+@app.route('/favourites/addfavourite', methods=['POST'])
+def addFavourite():
     user = bearerUser()
     if user is None:
         return jsonify({'message': 'Unauthorized'}), 401
@@ -215,18 +225,20 @@ def addFavorite():
     if not recipeId:
         return jsonify({'message': 'recipeId required'}), 400
 
-    task, count = favorites.addFavorite(user['_id'], recipeId)
+    task, count = favourites.addFavourite(user['_id'], recipeId)
     if task == 0:
-        return jsonify({'message': 'Favorite added', 'favouriteCount': count}), 200
-    elif task == 101:
-        return jsonify({'message': 'Already favorited'}), 400
+        return jsonify({'message': 'Favourite added', 'favouriteCount': count}), 200
     elif task == 102:
         return jsonify({'message': 'Recipe not found'}), 404
+    elif task == 103:
+        return jsonify({'message': 'Invalid id'}), 400
+    elif task == 104:
+        return jsonify({'message': 'Already favourited'}), 409
     else:
-        return jsonify({'message': 'Failed to add favorite'}), 400
+        return jsonify({'message': 'Failed to add favourite'}), 500
 
-@app.route('/removefavorite', methods=['POST'])
-def removeFavorite():
+@app.route('/favourites/removefavourite', methods=['POST'])
+def removeFavourite():
     user = bearerUser()
     if user is None:
         return jsonify({'message': 'Unauthorized'}), 401
@@ -236,30 +248,34 @@ def removeFavorite():
     if not recipeId:
         return jsonify({'message': 'recipeId required'}), 400
 
-    task, count = favorites.removeFavorite(user['_id'], recipeId)
+    task, count = favourites.removeFavourite(user['_id'], recipeId)
     if task == 0:
-        return jsonify({'message': 'Favorite removed', 'favouriteCount': count}), 200
-    elif task == 101:
-        return jsonify({'message': 'Not favorited'}), 400
+        return jsonify({'message': 'Favourite removed', 'favouriteCount': count}), 200
+    elif task == 102:
+        return jsonify({'message': 'Not favourited'}), 404
+    elif task == 103:
+        return jsonify({'message': 'Invalid id'}), 400
     else:
-        return jsonify({'message': 'Failed to remove favorite'}), 400
+        return jsonify({'message': 'Failed to remove favourite'}), 500
 
-@app.route('/getfavorites', methods=['POST'])
-def getFavorites():
+@app.route('/favourites/getfavourites', methods=['POST'])
+def getFavourites():
     user = bearerUser()
     if user is None:
         return jsonify({'message': 'Unauthorized'}), 401
 
-    task, payload = favorites.getUserFavorites(user['_id'])
+    task, payload = favourites.getUserFavourites(user['_id'])
     if task == 0:
-        return jsonify({'message': 'Favorites retrieved', 'payload': payload}), 200
+        return jsonify({'message': 'Favourites retrieved', 'payload': payload}), 200
     elif task == 102:
-        return jsonify({'message': 'No favorites yet', 'payload': []}), 200
+        return jsonify({'message': 'No favourites yet', 'payload': []}), 200
+    elif task == 103:
+        return jsonify({'message': 'Invalid user id'}), 400
     else:
-        return jsonify({'message': 'Failed to load favorites'}), 400
+        return jsonify({'message': 'Failed to load favourites'}), 500
 
 
-# --- Calender
+# --- Calendar
 
 # --- Shopping
 
@@ -272,7 +288,7 @@ def getFeed():
 
     data = request.get_json(silent=True) or {}
     try:
-        offset = int(data.get('offset') or 0)
+        offset = max(0, int(data.get('offset') or 0))
     except (TypeError, ValueError):
         offset = 0
 
@@ -280,10 +296,7 @@ def getFeed():
 
     if task == 0:
         return jsonify({'message': 'Feed retrieved', 'feed': feed}), 200
-    elif task == 101:
-        return jsonify({'message': 'No public recipes available.', 'feed': []}), 400
-    else:
-        return jsonify({'message': 'Failed to load feed', 'feed': []}), 400
+    return jsonify({'message': 'Failed to load feed', 'feed': []}), 500
 
 @app.route('/feed/getaow', methods=['POST'])
 def getAOW():
@@ -295,14 +308,13 @@ def getAOW():
 
     if task == 0:
         return jsonify({'message': 'AOW retrieved', 'aow': aow}), 200
-    elif task == 101:
-        return jsonify({'message': 'No AOW available', 'aow': {}}), 400
+    elif task == 102:
+        return jsonify({'message': 'No AOW available', 'aow': {}}), 200
     else:
-        return jsonify({'message': 'Failed to load AOW', 'aow': {}}), 400
+        return jsonify({'message': 'Failed to load AOW', 'aow': {}}), 500
 
 
 # --- AI
-
 
 
 if __name__ == '__main__':

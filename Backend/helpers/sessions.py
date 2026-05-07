@@ -21,19 +21,25 @@ def createSession(userId):
                           'expires_at': now + SESSION_TTL})
     return token
 
+# --- session-lookup mit sliding expiry: bei jedem auth-hit verlaengern
 def getUser(token):
     if not token:
         return None
     session = sessionDB.find_one({'token': token})
     if not session:
         return None
-    if session['expires_at'] < datetime.now(timezone.utc):
+    now = datetime.now(timezone.utc)
+    if session['expires_at'] < now:
         sessionDB.delete_one({'_id': session['_id']})
         return None
     user = userDB.find_one({'_id': session['user_id']})
     if not user:
         sessionDB.delete_many({'user_id': session['user_id']})
         return None
+
+    # --- expires_at nach vorne schieben (sliding)
+    sessionDB.update_one({'_id': session['_id']}, {'$set': {'expires_at': now + SESSION_TTL}})
+
     return {'_id': str(user['_id']),
             'username': user['username'],
             'name': user['name'],

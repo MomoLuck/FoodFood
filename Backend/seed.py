@@ -7,7 +7,12 @@ import bcrypt
 USERNAME = 'test'
 PASSWORD = 'Testest1!'
 
-db.users.delete_many({'username': USERNAME})
+# --- alten user + dessen rezepte + favouriten platt machen
+oldUser = db.users.find_one({'username': USERNAME})
+if oldUser:
+    db.recipes.delete_many({'owner_id': oldUser['_id']})
+    db.favourites.delete_many({'userId': oldUser['_id']})
+    db.users.delete_many({'_id': oldUser['_id']})
 
 now = datetime.now(timezone.utc)
 
@@ -27,6 +32,8 @@ rid = db.recipes.insert_one({
     'description': 'Klassiker mit Knoblauch, Öl und Chili.',
     'is_public': True,
     'servings': 2,
+    'cookTime': 15,
+    'favouriteCount': 0,
     'ingredients': [
         {'name': 'Spaghetti', 'amount': 200.0, 'unit': 'g', 'category': 'Nudeln'},
         {'name': 'Knoblauch', 'amount': 4.0, 'unit': 'Zehe', 'category': 'Gemüse'},

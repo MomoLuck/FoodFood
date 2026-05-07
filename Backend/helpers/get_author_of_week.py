@@ -1,15 +1,13 @@
 from helpers.db import db
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
-userDB = db['users']
-recipeDB = db['recipes']
-favoriteDB = db['favorites']
+favouritesDB = db['favourites']
 
 def get_author_of_week():
-    aow = list(favoriteDB.aggregate([
+    aow = list(favouritesDB.aggregate([
         {
             "$match": {
-                "createdAt": {"$gte": datetime.utcnow() - timedelta(weeks=1)}
+                "createdAt": {"$gte": datetime.now(timezone.utc) - timedelta(weeks=1)}
             }
         },
         {
@@ -33,7 +31,7 @@ def get_author_of_week():
             }
         },
         {
-            "$unwind": "$recipe"
+            "$unwind": {"path": "$recipe", "preserveNullAndEmptyArrays": False}
         },
         {
             "$lookup": {
@@ -44,19 +42,21 @@ def get_author_of_week():
             }
         },
         {
-            "$unwind": "$user"
+            "$unwind": {"path": "$user", "preserveNullAndEmptyArrays": False}
         },
         {
             "$project": {
-                "_id": "$user._id",
+                "_id": 0,
+                "userId": {"$toString": "$user._id"},
                 "name": "$user.name",
                 "favouriteCount": 1,
-                "recipeName": "$recipe.title"
+                "recipeId": {"$toString": "$recipe._id"},
+                "recipeName": "$recipe.title",
+                "recipeImage": "$recipe.image_url"
             }
         }
     ]))
 
     if aow:
         return 0, aow[0]
-    else:
-        return 101, {}
+    return 102, {}
