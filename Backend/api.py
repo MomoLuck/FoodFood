@@ -78,7 +78,7 @@ def addRecipe():
 
     task, recipeId = add_recipe.addRecipe(user['_id'], data['title'], data['description'], data['is_public'],
                                            data['servings'], data['cookTime'], data['ingredients'], data['steps'], data['tags'],
-                                           data.get('image_url'), data.get('nutrients'))
+                                           data.get('image_url'), data.get('nutrients'), data.get('level'))
     if task == 0:
         return jsonify({'message': 'Recipe added', 'id': recipeId}), 200
     else:
@@ -217,7 +217,7 @@ def addFavorite():
 
     task, count = favorites.addFavorite(user['_id'], recipeId)
     if task == 0:
-        return jsonify({'message': 'Favorite added', 'favoriteCount': count}), 200
+        return jsonify({'message': 'Favorite added', 'favouriteCount': count}), 200
     elif task == 101:
         return jsonify({'message': 'Already favorited'}), 400
     elif task == 102:
@@ -238,7 +238,7 @@ def removeFavorite():
 
     task, count = favorites.removeFavorite(user['_id'], recipeId)
     if task == 0:
-        return jsonify({'message': 'Favorite removed', 'favoriteCount': count}), 200
+        return jsonify({'message': 'Favorite removed', 'favouriteCount': count}), 200
     elif task == 101:
         return jsonify({'message': 'Not favorited'}), 400
     else:
@@ -264,15 +264,17 @@ def getFavorites():
 # --- Shopping
 
 # --- Feed (Rudi)
-@app.route('feed/getfeed/')
+@app.route('/feed/getfeed', methods=['POST'])
 def getFeed():
-    offset = request.args.get('offset')
-    if not offset:
-        offset = 0
-
     user = bearerUser()
     if user is None:
         return jsonify({'message': 'Unauthorized'}), 401
+
+    data = request.get_json(silent=True) or {}
+    try:
+        offset = int(data.get('offset') or 0)
+    except (TypeError, ValueError):
+        offset = 0
 
     task, feed = get_feed.getFeed(offset)
 
@@ -283,13 +285,13 @@ def getFeed():
     else:
         return jsonify({'message': 'Failed to load feed', 'feed': []}), 400
 
-@app.route('feed/getaow/')
-def getFeed():
+@app.route('/feed/getaow', methods=['POST'])
+def getAOW():
     user = bearerUser()
     if user is None:
         return jsonify({'message': 'Unauthorized'}), 401
 
-    task, aow = get_author_of_week
+    task, aow = get_author_of_week.get_author_of_week()
 
     if task == 0:
         return jsonify({'message': 'AOW retrieved', 'aow': aow}), 200

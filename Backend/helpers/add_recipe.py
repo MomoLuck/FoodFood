@@ -17,7 +17,7 @@ def randomDefaultImage():
         return None
     return f'/uploads/default/{random.choice(files)}'
 
-def addRecipe(ownerId, title, description, isPublic, servings, cookTime, ingredients, steps, tags, imageUrl=None, nutrients=None):
+def addRecipe(ownerId, title, description, isPublic, servings, cookTime, ingredients, steps, tags, imageUrl=None, nutrients=None, level=None):
     try:
         ownerOid = ObjectId(ownerId)
     except Exception:
@@ -27,21 +27,30 @@ def addRecipe(ownerId, title, description, isPublic, servings, cookTime, ingredi
             imageUrl = randomDefaultImage()
         if nutrients is None:
             nutrients = {}
+        # --- ingredient.amount muss laut schema double sein, category required
+        normIngredients = [{
+            'name':     i.get('name', ''),
+            'amount':   float(i.get('amount', 0) or 0),
+            'unit':     i.get('unit', ''),
+            'category': i.get('category', 'other')
+        } for i in (ingredients or [])]
         now = datetime.now(timezone.utc)
         doc = {'owner_id': ownerOid,
                'title': title,
                'description': description,
-               'is_public': isPublic,
-               'servings': servings,
-               'cookTime': cookTime,
-               'favoriteCount': 0,
-               'ingredients': ingredients,
+               'is_public': bool(isPublic),
+               'servings': int(servings),
+               'cookTime': int(cookTime),
+               'favouriteCount': 0,
+               'ingredients': normIngredients,
                'steps': steps,
                'tags': tags,
                'image_url': imageUrl,
                'nutrients': nutrients,
                'created_at': now,
                'updated_at': now}
+        if level:
+            doc['level'] = level
         result = recipeDB.insert_one(doc)
     except Exception as e:
         print(e)

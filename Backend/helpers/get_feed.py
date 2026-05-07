@@ -6,8 +6,11 @@ def getFeed(offset):
     feed = list(recipeDB.aggregate([
         {
             "$match": {
-            'is_public': True
+                'is_public': True
             }
+        },
+        {
+            "$sort": {"favouriteCount": -1, "_id": -1}
         },
         {
             "$skip": offset
@@ -17,11 +20,14 @@ def getFeed(offset):
         },
         {
             "$lookup": {
-            'from': 'users',
-            'as': 'author',
-            'localField': 'owner_id',
-            'foreignField': '_id',
+                'from': 'users',
+                'as': 'author',
+                'localField': 'owner_id',
+                'foreignField': '_id',
             }
+        },
+        {
+            "$unwind": {"path": "$author", "preserveNullAndEmptyArrays": True}
         },
         {
             "$project": {
@@ -29,14 +35,14 @@ def getFeed(offset):
                 "title": 1,
                 "cookTime": 1,
                 "favouriteCount": 1,
-                "imageUrl": 1,
+                "image_url": 1,
                 "author": {
                     "id": "$author._id",
                     "name": "$author.name"
                 }
             }
         }
-    ]).sort("favouriteCount", -1))
+    ]))
     if feed:
         return 0, feed
     else:

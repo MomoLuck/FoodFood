@@ -18,7 +18,7 @@ def getOwnerRecipes(ownerId):
     for r in recipes:
         r['_id'] = str(r['_id'])
         r['owner_id'] = str(r['owner_id'])
-        r['favoriteCount'] = r.get('favoriteCount', 0)
+        r['favouriteCount'] = r.get('favouriteCount', 0)
         if 'created_at' in r:
             r['created_at'] = r['created_at'].isoformat()
         if 'updated_at' in r:

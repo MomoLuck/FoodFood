@@ -19,7 +19,7 @@ def getRecipeById(userId, recipeId):
         return 102, None
     recipe['_id'] = str(recipe['_id'])
     recipe['owner_id'] = str(recipe['owner_id'])
-    recipe['favoriteCount'] = recipe.get('favoriteCount', 0)
+    recipe['favouriteCount'] = recipe.get('favouriteCount', 0)
     if 'created_at' in recipe:
         recipe['created_at'] = recipe['created_at'].isoformat()
     if 'updated_at' in recipe:

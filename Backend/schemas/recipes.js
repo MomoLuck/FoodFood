@@ -27,7 +27,7 @@ db.createCollection("recipes", {
                     bsonType: "int",
                     minimum: 1,
                     },
-                favoriteCount: {
+                favouriteCount: {
                     bsonType: "int",
                     minimum: 0,
                     },

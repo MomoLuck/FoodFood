@@ -4,7 +4,7 @@ from helpers.db import db
 
 recipeDB = db['recipes']
 
-FIELDS = {'title', 'description', 'is_public', 'servings', 'cookTime',
+FIELDS = {'title', 'description', 'is_public', 'servings', 'cookTime', 'level',
           'ingredients', 'steps', 'tags', 'nutrients', 'image_url'}
 
 def editRecipe(ownerId, recipeId, changes):
@@ -17,6 +17,18 @@ def editRecipe(ownerId, recipeId, changes):
         ownerOid = ObjectId(ownerId)
     except Exception:
         return 102
+
+    # --- typen ans schema anpassen
+    if 'servings'  in update: update['servings']  = int(update['servings'])
+    if 'cookTime'  in update: update['cookTime']  = int(update['cookTime'])
+    if 'is_public' in update: update['is_public'] = bool(update['is_public'])
+    if 'ingredients' in update:
+        update['ingredients'] = [{
+            'name':     i.get('name', ''),
+            'amount':   float(i.get('amount', 0) or 0),
+            'unit':     i.get('unit', ''),
+            'category': i.get('category', 'other')
+        } for i in (update['ingredients'] or [])]
 
     update['updated_at'] = datetime.now(timezone.utc)
 

@@ -6,20 +6,20 @@ recipeDB = db['recipes']
 favoriteDB = db['favorites']
 
 def get_author_of_week():
-    aow = favoriteDB.aggregate([
+    aow = list(favoriteDB.aggregate([
         {
-          "$match": {
+            "$match": {
                 "createdAt": {"$gte": datetime.utcnow() - timedelta(weeks=1)}
             }
         },
         {
             "$group": {
                 "_id": "$recipeId",
-                "favoriteCount": {"$sum": 1}
+                "favouriteCount": {"$sum": 1}
             }
         },
         {
-            "$sort": {"favoriteCount": -1}
+            "$sort": {"favouriteCount": -1}
         },
         {
             "$limit": 1
@@ -30,26 +30,31 @@ def get_author_of_week():
                 "localField": "_id",
                 "foreignField": "_id",
                 "as": "recipe"
-
             }
+        },
+        {
+            "$unwind": "$recipe"
         },
         {
             "$lookup": {
                 "from": "users",
-                "localField": "$recipe.owner_id",
+                "localField": "recipe.owner_id",
                 "foreignField": "_id",
                 "as": "user"
             }
+        },
+        {
+            "$unwind": "$user"
         },
         {
             "$project": {
                 "_id": "$user._id",
                 "name": "$user.name",
                 "favouriteCount": 1,
-                "recipeName": "$recipe.title",
+                "recipeName": "$recipe.title"
             }
         }
-    ])
+    ]))
 
     if aow:
         return 0, aow[0]
