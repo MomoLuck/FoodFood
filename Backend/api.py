@@ -1,5 +1,6 @@
 from flask import Flask, request, jsonify
-from helpers import signin, add_recipe, get_owner_recipes, sessions, get_id_recipe, delete_recipe, edit_recipe, favorites, get_feed
+from helpers import signin, add_recipe, get_owner_recipes, sessions, get_id_recipe, delete_recipe, edit_recipe, \
+    favorites, get_feed, get_author_of_week
 from helpers import register as register_helper
 
 app = Flask(__name__)
@@ -263,7 +264,7 @@ def getFavorites():
 # --- Shopping
 
 # --- Feed (Rudi)
-@app.route('getFeed/')
+@app.route('feed/getfeed/')
 def getFeed():
     offset = request.args.get('offset')
     if not offset:
@@ -281,6 +282,21 @@ def getFeed():
         return jsonify({'message': 'No public recipes available.', 'feed': []}), 400
     else:
         return jsonify({'message': 'Failed to load feed', 'feed': []}), 400
+
+@app.route('feed/getaow/')
+def getFeed():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+
+    task, aow = get_author_of_week
+
+    if task == 0:
+        return jsonify({'message': 'AOW retrieved', 'aow': aow}), 200
+    elif task == 101:
+        return jsonify({'message': 'No AOW available', 'aow': {}}), 400
+    else:
+        return jsonify({'message': 'Failed to load AOW', 'aow': {}}), 400
 
 
 # --- AI
