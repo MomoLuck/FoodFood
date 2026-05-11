@@ -27,7 +27,7 @@ def getFeed(offset, tags=None, level=None, q=None, cookTimeMax=None):
                 "$sort": {"favouriteCount": -1, "_id": -1}
             },
             {
-                "$skip": offset
+                "$skip": offset * 20
             },
             {
                 "$limit": 20

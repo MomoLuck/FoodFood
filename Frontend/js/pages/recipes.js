@@ -14,9 +14,14 @@ const fTag      = document.getElementById('filter-tag');
 const grid      = document.getElementById('recipe-grid');
 const count     = document.getElementById('result-count');
 const empty     = document.getElementById('empty-state');
+const loadMore  = document.getElementById('load-more');
 
+const PAGE_SIZE = 20;
 let tagsLoaded = false;
 let qTimer = null;
+let currentOffset = 0;
+let totalShown = 0;
+let loading = false;
 
 // --- karte fuer einzelnes rezept
 function card(r) {
@@ -46,12 +51,18 @@ function readFilters() {
   return f;
 }
 
-// --- backend-call + grid render
-async function fetchAndRender() {
-  const res = await listRecipes(readFilters());
+// --- backend-call + render (append=false bei filter-change, true bei load-more)
+async function fetchPage(append = false) {
+  if (loading) return;
+  loading = true;
+  loadMore.disabled = true;
+
+  const filters = readFilters();
+  filters.offset = currentOffset;
+  const res = await listRecipes(filters);
   const list = res.ok ? res.data : [];
 
-  // --- tag-dropdown nur beim ersten erfolgreichen load aufbauen
+  // --- tag-dropdown nur beim allerersten fetch befuellen
   if (!tagsLoaded && res.ok) {
     const allTags = [...new Set(list.flatMap(r => r.tags))].sort();
     allTags.forEach(tag => {
@@ -63,19 +74,43 @@ async function fetchAndRender() {
     tagsLoaded = true;
   }
 
-  grid.innerHTML = list.map(card).join('');
-  count.textContent = list.length;
-  empty.hidden = list.length > 0;
+  const html = list.map(card).join('');
+  if (append) {
+    grid.insertAdjacentHTML('beforeend', html);
+    totalShown += list.length;
+  } else {
+    grid.innerHTML = html;
+    totalShown = list.length;
+  }
+
+  count.textContent = totalShown;
+  empty.hidden = totalShown > 0;
+  // --- weitere seite vermutlich noch da wenn diese seite voll war
+  loadMore.hidden = list.length < PAGE_SIZE;
+  loadMore.disabled = false;
+  loading = false;
 }
 
-// --- text-input: debounced, weil sonst pro keystroke ein request
+// --- filter aendert sich -> offset reset und neu laden
+function resetAndFetch() {
+  currentOffset = 0;
+  fetchPage(false);
+}
+
+// --- text-input: debounced
 search.addEventListener('input', () => {
   clearTimeout(qTimer);
-  qTimer = setTimeout(fetchAndRender, 250);
+  qTimer = setTimeout(resetAndFetch, 250);
 });
 
 // --- dropdowns: sofort
-[fTime, fLevel, fTag].forEach(el => el.addEventListener('change', fetchAndRender));
+[fTime, fLevel, fTag].forEach(el => el.addEventListener('change', resetAndFetch));
 
-fetchAndRender();
+// --- weitere laden
+loadMore.addEventListener('click', () => {
+  currentOffset += 1;
+  fetchPage(true);
+});
+
+fetchPage(false);
 applyI18n();
