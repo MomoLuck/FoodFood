@@ -33,6 +33,7 @@ rid = db.recipes.insert_one({
     'is_public': True,
     'servings': 2,
     'cookTime': 15,
+    'level': 'easy',
     'favouriteCount': 0,
     'ingredients': [
         {'name': 'Spaghetti', 'amount': 200.0, 'unit': 'g', 'category': 'Nudeln'},

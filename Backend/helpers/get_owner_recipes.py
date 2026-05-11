@@ -20,7 +20,7 @@ def getOwnerRecipes(ownerId, offset, tags=None, level=None):
     filter = {'owner_id': ownerOid}
 
     if tags:
-        filter['tags'] = {'tags': {'$elemMatch': {'$in': tags}}}
+        filter['tags'] = {'$in': tags}
 
     author = userDB.find_one({'_id': ownerOid}, {'name': 1})
     authorName = author['name'] if author else ''

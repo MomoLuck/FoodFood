@@ -53,6 +53,9 @@ db.createCollection("recipes", {
                     bsonType: "array",
                     items: { bsonType: "string" }
                     },
+                level: {
+                    enum: ["easy", "medium", "hard"]
+                    },
                 nutrients: {
                     bsonType: "object",
                     properties: {
