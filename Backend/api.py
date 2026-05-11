@@ -170,6 +170,41 @@ def editRecipe():
         return jsonify({'message': 'Recipe could not be updated'}), 500
 
 
+# --- Feed (Rudi)
+@app.route('/feed/getfeed', methods=['POST'])
+def getFeed():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+
+    data = request.get_json(silent=True) or {}
+    try:
+        offset = max(0, int(data.get('offset') or 0))
+    except (TypeError, ValueError):
+        offset = 0
+
+    task, feed = get_feed.getFeed(offset)
+
+    if task == 0:
+        return jsonify({'message': 'Feed retrieved', 'feed': feed}), 200
+    return jsonify({'message': 'Failed to load feed', 'feed': []}), 500
+
+@app.route('/feed/getaow', methods=['POST'])
+def getAOW():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+
+    task, aow = get_author_of_week.get_author_of_week()
+
+    if task == 0:
+        return jsonify({'message': 'AOW retrieved', 'aow': aow}), 200
+    elif task == 102:
+        return jsonify({'message': 'No AOW available', 'aow': {}}), 200
+    else:
+        return jsonify({'message': 'Failed to load AOW', 'aow': {}}), 500
+
+
 # --- Image Upload
 UPLOAD_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'Frontend', 'uploads'))
 ALLOWED_FORMATS = {'JPEG', 'PNG', 'WEBP'}
@@ -278,41 +313,6 @@ def getFavourites():
 # --- Calendar
 
 # --- Shopping
-
-# --- Feed (Rudi)
-@app.route('/feed/getfeed', methods=['POST'])
-def getFeed():
-    user = bearerUser()
-    if user is None:
-        return jsonify({'message': 'Unauthorized'}), 401
-
-    data = request.get_json(silent=True) or {}
-    try:
-        offset = max(0, int(data.get('offset') or 0))
-    except (TypeError, ValueError):
-        offset = 0
-
-    task, feed = get_feed.getFeed(offset)
-
-    if task == 0:
-        return jsonify({'message': 'Feed retrieved', 'feed': feed}), 200
-    return jsonify({'message': 'Failed to load feed', 'feed': []}), 500
-
-@app.route('/feed/getaow', methods=['POST'])
-def getAOW():
-    user = bearerUser()
-    if user is None:
-        return jsonify({'message': 'Unauthorized'}), 401
-
-    task, aow = get_author_of_week.get_author_of_week()
-
-    if task == 0:
-        return jsonify({'message': 'AOW retrieved', 'aow': aow}), 200
-    elif task == 102:
-        return jsonify({'message': 'No AOW available', 'aow': {}}), 200
-    else:
-        return jsonify({'message': 'Failed to load AOW', 'aow': {}}), 500
-
 
 # --- AI
 
