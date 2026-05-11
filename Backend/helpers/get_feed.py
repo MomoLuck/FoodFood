@@ -1,13 +1,22 @@
+import re
 from helpers.db import db
 
 recipeDB = db['recipes']
 
-def getFeed(offset, tags=None, level=None):
+def getFeed(offset, tags=None, level=None, q=None, cookTimeMax=None):
     match = {'is_public': True}
     if tags:
         match['tags'] = {'$in': tags}
     if level:
         match['level'] = level
+    if cookTimeMax:
+        match['cookTime'] = {'$lte': cookTimeMax}
+    if q:
+        rx = re.escape(q)
+        match['$or'] = [
+            {'title':            {'$regex': rx, '$options': 'i'}},
+            {'ingredients.name': {'$regex': rx, '$options': 'i'}}
+        ]
 
     try:
         feed = list(recipeDB.aggregate([

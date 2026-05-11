@@ -1,5 +1,5 @@
 import { renderSidebar } from '../common/sidebar.js';
-import { requireAuth } from '../common/auth.js';
+import { requireAuth, getUser } from '../common/auth.js';
 import { getRecipeById, deleteRecipe, addFavourite, removeFavourite, isFavourite, listFavourites } from '../common/api.js';
 import { t, applyI18n } from '../common/i18n.js';
 
@@ -32,6 +32,7 @@ async function init() {
 function render(recipe) {
   let isFav = isFavourite(recipe.id);
   let favCount = recipe.favouriteCount;
+  const isOwner = recipe.authorId && getUser() && recipe.authorId === getUser()._id;
 
   root.innerHTML = `
     <div class="action-bar">
@@ -45,8 +46,8 @@ function render(recipe) {
           <span id="fav-label">${isFav ? t('recipe.fav') : t('recipe.favSet')}</span>
           <span class="muted" id="fav-count">(${favCount})</span>
         </button>
-        <button class="btn" type="button" id="delete-btn">${t('common.delete')}</button>
-        <a class="btn primary" href="recipe_edit?id=${recipe.id}">${t('common.edit')}</a>
+        ${isOwner ? `<button class="btn" type="button" id="delete-btn">${t('common.delete')}</button>
+        <a class="btn primary" href="recipe_edit?id=${recipe.id}">${t('common.edit')}</a>` : ''}
       </div>
     </div>
 
@@ -110,8 +111,9 @@ function render(recipe) {
     favCountEl.textContent = `(${favCount})`;
   });
 
-  // --- delete mit confirm
-  document.getElementById('delete-btn').addEventListener('click', async () => {
+  // --- delete mit confirm (nur eigener besitzer)
+  const deleteBtn = document.getElementById('delete-btn');
+  if (deleteBtn) deleteBtn.addEventListener('click', async () => {
     if (!confirm(t('recipe.deleteConfirm'))) return;
     const res = await deleteRecipe(recipe.id);
     if (!res.ok) { alert(res.error); return; }

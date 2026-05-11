@@ -17,7 +17,7 @@ def getRecipeById(userId, recipeId):
         return 105, None
     if recipe is None:
         return 102, None
-    if recipe.get('owner_id') != userOid:
+    if recipe.get('owner_id') != userOid and not recipe.get('is_public'):
         return 101, None
 
     author = userDB.find_one({'_id': recipe['owner_id']}, {'name': 1})

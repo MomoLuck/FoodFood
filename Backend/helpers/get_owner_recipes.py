@@ -1,9 +1,10 @@
+import re
 from bson import ObjectId
 from helpers.db import db
 
 recipeDB = db['recipes']
 
-def getOwnerRecipes(ownerId, offset, tags=None, level=None):
+def getOwnerRecipes(ownerId, offset, tags=None, level=None, q=None, cookTimeMax=None):
     try:
         ownerOid = ObjectId(ownerId)
     except Exception:
@@ -14,6 +15,14 @@ def getOwnerRecipes(ownerId, offset, tags=None, level=None):
         filter['tags'] = {'$in': tags}
     if level:
         filter['level'] = level
+    if cookTimeMax:
+        filter['cookTime'] = {'$lte': cookTimeMax}
+    if q:
+        rx = re.escape(q)
+        filter['$or'] = [
+            {'title':            {'$regex': rx, '$options': 'i'}},
+            {'ingredients.name': {'$regex': rx, '$options': 'i'}}
+        ]
 
     try:
         recipes = list(recipeDB.find(filter).sort('created_at', -1).skip(offset*20).limit(20))

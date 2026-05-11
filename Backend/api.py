@@ -115,9 +115,19 @@ def getRecipes():
             level = None
     except (TypeError, ValueError):
         level = None
+    try:
+        cookTimeMax = data.get('cookTimeMax')
+        cookTimeMax = max(1, int(cookTimeMax)) if cookTimeMax else None
+    except (TypeError, ValueError):
+        cookTimeMax = None
+    try:
+        q = data.get('q')
+        q = q.strip()[:100] if isinstance(q, str) and q.strip() else None
+    except (TypeError, ValueError):
+        q = None
 
     if not data.get('recipeId'):
-        task, payload = get_owner_recipes.getOwnerRecipes(user['_id'], offset, tags, level)
+        task, payload = get_owner_recipes.getOwnerRecipes(user['_id'], offset, tags, level, q, cookTimeMax)
         if task == 0:
             return jsonify({'message': 'Recipes retrieved', 'payload': payload}), 200
         elif task == 102:
@@ -211,8 +221,18 @@ def getFeed():
             level = None
     except (TypeError, ValueError):
         level = None
+    try:
+        cookTimeMax = data.get('cookTimeMax')
+        cookTimeMax = max(1, int(cookTimeMax)) if cookTimeMax else None
+    except (TypeError, ValueError):
+        cookTimeMax = None
+    try:
+        q = data.get('q')
+        q = q.strip()[:100] if isinstance(q, str) and q.strip() else None
+    except (TypeError, ValueError):
+        q = None
 
-    task, feed = get_feed.getFeed(offset, tags, level)
+    task, feed = get_feed.getFeed(offset, tags, level, q, cookTimeMax)
 
     if task == 0:
         return jsonify({'message': 'Feed retrieved', 'feed': feed}), 200

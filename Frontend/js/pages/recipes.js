@@ -15,7 +15,8 @@ const grid      = document.getElementById('recipe-grid');
 const count     = document.getElementById('result-count');
 const empty     = document.getElementById('empty-state');
 
-let recipes = [];
+let tagsLoaded = false;
+let qTimer = null;
 
 // --- karte fuer einzelnes rezept
 function card(r) {
@@ -34,44 +35,47 @@ function card(r) {
   `;
 }
 
-// --- alle filter anwenden + grid neu rendern
-function render() {
-  const q     = search.value.trim().toLowerCase();
-  const maxT  = fTime.value ? parseInt(fTime.value, 10) : null;
-  const lvl   = fLevel.value;
-  const tag   = fTag.value;
+// --- aktuelle filter -> backend-body
+function readFilters() {
+  const f = {};
+  const q = search.value.trim();
+  if (q) f.q = q;
+  if (fTime.value)  f.cookTimeMax = parseInt(fTime.value, 10);
+  if (fLevel.value) f.level = fLevel.value;
+  if (fTag.value)   f.tags = [fTag.value];
+  return f;
+}
 
-  const list = recipes.filter(r => {
-    if (q) {
-      const inTitle = r.title.toLowerCase().includes(q);
-      const inIngr  = r.ingredients.some(i => i.name.toLowerCase().includes(q));
-      if (!inTitle && !inIngr) return false;
-    }
-    if (maxT && r.cookTime > maxT) return false;
-    if (lvl  && r.level !== lvl) return false;
-    if (tag  && !r.tags.includes(tag)) return false;
-    return true;
-  });
+// --- backend-call + grid render
+async function fetchAndRender() {
+  const res = await listRecipes(readFilters());
+  const list = res.ok ? res.data : [];
+
+  // --- tag-dropdown nur beim ersten erfolgreichen load aufbauen
+  if (!tagsLoaded && res.ok) {
+    const allTags = [...new Set(list.flatMap(r => r.tags))].sort();
+    allTags.forEach(tag => {
+      const opt = document.createElement('option');
+      opt.value = tag;
+      opt.textContent = tag;
+      fTag.appendChild(opt);
+    });
+    tagsLoaded = true;
+  }
 
   grid.innerHTML = list.map(card).join('');
   count.textContent = list.length;
   empty.hidden = list.length > 0;
 }
 
-// --- daten laden + tag-dropdown bauen + erstes render
-async function load() {
-  const res = await listRecipes();
-  recipes = res.ok ? res.data : [];
-  const allTags = [...new Set(recipes.flatMap(r => r.tags))].sort();
-  allTags.forEach(tag => {
-    const opt = document.createElement('option');
-    opt.value = tag;
-    opt.textContent = tag;
-    fTag.appendChild(opt);
-  });
-  render();
-}
+// --- text-input: debounced, weil sonst pro keystroke ein request
+search.addEventListener('input', () => {
+  clearTimeout(qTimer);
+  qTimer = setTimeout(fetchAndRender, 250);
+});
 
-[search, fTime, fLevel, fTag].forEach(el => el.addEventListener('input', render));
-load();
+// --- dropdowns: sofort
+[fTime, fLevel, fTag].forEach(el => el.addEventListener('change', fetchAndRender));
+
+fetchAndRender();
 applyI18n();

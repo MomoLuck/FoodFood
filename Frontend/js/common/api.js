@@ -22,7 +22,8 @@ function mapIn(r) {
     steps:        r.steps || [],
     favouriteCount: r.favouriteCount || 0,
     isPublic:     !!r.is_public,
-    author:       (r.author && r.author.name) || (getUser() || {}).name || ''
+    author:       (r.author && r.author.name) || (getUser() || {}).name || '',
+    authorId:     (r.author && r.author.id) || r.owner_id || ''
   };
 }
 
@@ -63,8 +64,14 @@ async function postJson(path, body) {
 
 
 // --- Recipes
-export async function listRecipes() {
-  const r = await postJson('/recipes/getrecipes', {});
+export async function listRecipes(filters = {}) {
+  const body = {};
+  if (filters.tags && filters.tags.length) body.tags = filters.tags;
+  if (filters.level)                       body.level = filters.level;
+  if (filters.cookTimeMax)                 body.cookTimeMax = filters.cookTimeMax;
+  if (filters.q)                           body.q = filters.q;
+  if (filters.offset)                      body.offset = filters.offset;
+  const r = await postJson('/recipes/getrecipes', body);
   if (!r.ok) return r;
   return { ok: true, data: (r.data.payload || []).map(mapIn) };
 }
@@ -152,10 +159,12 @@ export async function removeFavourite(id) {
 
 
 // --- Feed + AOW
-export async function listFeed(offset = 0, tags = null, level = null) {
-  const body = { offset };
-  if (tags && tags.length) body.tags = tags;
-  if (level) body.level = level;
+export async function listFeed(filters = {}) {
+  const body = { offset: filters.offset || 0 };
+  if (filters.tags && filters.tags.length) body.tags = filters.tags;
+  if (filters.level)                       body.level = filters.level;
+  if (filters.cookTimeMax)                 body.cookTimeMax = filters.cookTimeMax;
+  if (filters.q)                           body.q = filters.q;
   const r = await postJson('/feed/getfeed', body);
   if (!r.ok) return r;
   return { ok: true, data: (r.data.feed || []).map(mapIn) };
