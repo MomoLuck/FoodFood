@@ -116,7 +116,7 @@ def getRecipes():
     except (TypeError, ValueError):
         level = None
 
-    if data.get('recipeId') is None:
+    if not data.get('recipeId'):
         task, payload = get_owner_recipes.getOwnerRecipes(user['_id'], offset, tags, level)
         if task == 0:
             return jsonify({'message': 'Recipes retrieved', 'payload': payload}), 200

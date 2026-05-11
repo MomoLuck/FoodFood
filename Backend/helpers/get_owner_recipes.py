@@ -8,21 +8,20 @@ def getOwnerRecipes(ownerId, offset, tags=None, level=None):
         ownerOid = ObjectId(ownerId)
     except Exception:
         return 103, None
+
+    filter = {'owner_id': ownerOid}
+    if tags:
+        filter['tags'] = {'$in': tags}
+    if level:
+        filter['level'] = level
+
     try:
-        recipes = list(recipeDB.find({'owner_id': ownerOid}).sort('created_at', -1).skip(offset*20).limit(20))
+        recipes = list(recipeDB.find(filter).sort('created_at', -1).skip(offset*20).limit(20))
     except Exception as e:
         print(e)
         return 105, None
     if not recipes:
         return 102, []
-
-    filter = {'owner_id': ownerOid}
-
-    if tags:
-        filter['tags'] = {'$in': tags}
-
-    if level:
-        filter['level'] = level
 
     for r in recipes:
         r['_id'] = str(r['_id'])

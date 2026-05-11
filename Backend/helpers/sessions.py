@@ -43,8 +43,7 @@ def getUser(token):
     return {'_id': str(user['_id']),
             'username': user['username'],
             'name': user['name'],
-            'language': user['language'],
-            'favourites': [str(f) for f in user.get('favourites', [])]}
+            'language': user['language']}
 
 def deleteSession(token):
     sessionDB.delete_one({'token': token})

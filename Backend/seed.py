@@ -20,7 +20,6 @@ uid = db.users.insert_one({
     'name': 'Test Test',
     'username': USERNAME,
     'password_hash': bcrypt.hashpw(PASSWORD.encode(), bcrypt.gensalt()).decode(),
-    'favourites': [],
     'language': 'de',
     'created_at': now,
     'updated_at': now

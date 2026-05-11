@@ -26,7 +26,6 @@ def registerUser(name, username, password, language='de'):
             'name': name,
             'username': username,
             'password_hash': passwordHash,
-            'favourites': [],
             'language': language,
             'created_at': now,
             'updated_at': now
@@ -37,5 +36,4 @@ def registerUser(name, username, password, language='de'):
     return 0, {'_id': str(result.inserted_id),
                'username': username,
                'name': name,
-               'language': language,
-               'favourites': []}
+               'language': language}

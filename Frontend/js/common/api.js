@@ -11,7 +11,7 @@ function mapIn(r) {
     blurb:        r.description || '',
     cookTime:     r.cookTime,
     portions:     r.servings,
-    level:        r.level || 'mittel',
+    level:        r.level || 'medium',
     imageUrl:     r.image_url || '/uploads/default/stripes_diag_mint.webp',
     tags:         r.tags || [],
     ingredients:  (r.ingredients || []).map(i => ({
@@ -152,10 +152,13 @@ export async function removeFavourite(id) {
 
 
 // --- Feed + AOW
-export async function listFeed(offset = 0) {
-  const r = await postJson('/feed/getfeed', { offset });
+export async function listFeed(offset = 0, tags = null, level = null) {
+  const body = { offset };
+  if (tags && tags.length) body.tags = tags;
+  if (level) body.level = level;
+  const r = await postJson('/feed/getfeed', body);
   if (!r.ok) return r;
-  return { ok: true, data: r.data.feed || [] };
+  return { ok: true, data: (r.data.feed || []).map(mapIn) };
 }
 
 export async function getAuthorOfWeek() {

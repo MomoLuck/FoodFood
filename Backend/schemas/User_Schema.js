@@ -4,7 +4,7 @@ db.createCollection("users", {
     validator: {
         $jsonSchema: {
             bsonType: "object",
-            required: ["name", "username", "password_hash", "favourites", "language", "created_at", "updated_at"],
+            required: ["name", "username", "password_hash", "language", "created_at", "updated_at"],
             additionalProperties: true,
             properties: {
                 name: {
@@ -19,10 +19,6 @@ db.createCollection("users", {
                 },
                 password_hash: {
                     bsonType: "string"
-                },
-                favourites: {
-                    bsonType: "array",
-                    items: { bsonType: "objectId" }
                 },
                 language : {
                     bsonType: "string",
