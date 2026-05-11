@@ -105,7 +105,7 @@ def getRecipes():
         offset = 0
 
     if data.get('recipeId') is None:
-        task, payload = get_owner_recipes.getOwnerRecipes(user['_id'], offset)
+        task, payload = get_owner_recipes.getOwnerRecipes(user['_id'], offset, data.get('tags'), data.get('level'))
         if task == 0:
             return jsonify({'message': 'Recipes retrieved', 'payload': payload}), 200
         elif task == 102:
