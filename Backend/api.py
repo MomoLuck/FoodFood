@@ -103,9 +103,21 @@ def getRecipes():
         offset = max(0, int(data.get('offset') or 0))
     except (TypeError, ValueError):
         offset = 0
+    try:
+        tags = data.get('tags')
+        if not isinstance(tags, list) or not tags or not all(isinstance(t, str) for t in tags):
+            tags = None
+    except (TypeError, ValueError):
+        tags = None
+    try:
+        level = data.get('level')
+        if level not in ('easy', 'medium', 'hard'):
+            level = None
+    except (TypeError, ValueError):
+        level = None
 
     if data.get('recipeId') is None:
-        task, payload = get_owner_recipes.getOwnerRecipes(user['_id'], offset, data.get('tags'), data.get('level'))
+        task, payload = get_owner_recipes.getOwnerRecipes(user['_id'], offset, tags, level)
         if task == 0:
             return jsonify({'message': 'Recipes retrieved', 'payload': payload}), 200
         elif task == 102:
@@ -187,8 +199,20 @@ def getFeed():
         offset = max(0, int(data.get('offset') or 0))
     except (TypeError, ValueError):
         offset = 0
+    try:
+        tags = data.get('tags')
+        if not isinstance(tags, list) or not tags or not all(isinstance(t, str) for t in tags):
+            tags = None
+    except (TypeError, ValueError):
+        tags = None
+    try:
+        level = data.get('level')
+        if level not in ('easy', 'medium', 'hard'):
+            level = None
+    except (TypeError, ValueError):
+        level = None
 
-    task, feed = get_feed.getFeed(offset, data.get('tags'), data.get('level'))
+    task, feed = get_feed.getFeed(offset, tags, level)
 
     if task == 0:
         return jsonify({'message': 'Feed retrieved', 'feed': feed}), 200
