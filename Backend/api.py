@@ -188,7 +188,7 @@ def getFeed():
     except (TypeError, ValueError):
         offset = 0
 
-    task, feed = get_feed.getFeed(offset)
+    task, feed = get_feed.getFeed(offset, data.get('tags'), data.get('level'))
 
     if task == 0:
         return jsonify({'message': 'Feed retrieved', 'feed': feed}), 200

@@ -2,11 +2,17 @@ from helpers.db import db
 
 recipeDB = db['recipes']
 
-def getFeed(offset):
+def getFeed(offset, tags=None, level=None):
+    match = {"$match": {'is_public': True}}
+    if tags:
+        match['tags'] = {'$in': tags}
+
+    if level:
+        match['level'] = level
+    
+
     feed = list(recipeDB.aggregate([
-        {
-            "$match": {'is_public': True}
-        },
+        match,
         {
             "$sort": {"favouriteCount": -1, "_id": -1}
         },
