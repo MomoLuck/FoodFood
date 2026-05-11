@@ -99,8 +99,13 @@ def getRecipes():
         return jsonify({'message': 'Unauthorized'}), 401
 
     data = request.get_json(silent=True) or {}
+    try:
+        offset = max(0, int(data.get('offset') or 0))
+    except (TypeError, ValueError):
+        offset = 0
+
     if data.get('recipeId') is None:
-        task, payload = get_owner_recipes.getOwnerRecipes(user['_id'])
+        task, payload = get_owner_recipes.getOwnerRecipes(user['_id'], offset)
         if task == 0:
             return jsonify({'message': 'Recipes retrieved', 'payload': payload}), 200
         elif task == 102:

@@ -4,18 +4,23 @@ from helpers.db import db
 recipeDB = db['recipes']
 userDB = db['users']
 
-def getOwnerRecipes(ownerId):
+def getOwnerRecipes(ownerId, offset, tags=None, level=None):
     try:
         ownerOid = ObjectId(ownerId)
     except Exception:
         return 103, None
     try:
-        recipes = list(recipeDB.find({'owner_id': ownerOid}).sort('created_at', -1))
+        recipes = list(recipeDB.find({'owner_id': ownerOid}).sort('created_at', -1).skip(offset*20).limit(20))
     except Exception as e:
         print(e)
         return 105, None
     if not recipes:
         return 102, []
+
+    filter = {'owner_id': ownerOid}
+
+    if tags:
+        filter['tags'] = {'tags': {'$elemMatch': {'$in': tags}}}
 
     author = userDB.find_one({'_id': ownerOid}, {'name': 1})
     authorName = author['name'] if author else ''
