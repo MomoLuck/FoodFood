@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
@@ -17,47 +17,71 @@
     <div id="sidebar"></div>
 
     <main class="main">
-      <div class="page">
+      <div class="page editor-page">
         <header class="page-header">
           <h1 class="serif page-title" id="editor-title"><span data-i18n="editor.newTitle">Neues Rezept</span><em>.</em></h1>
           <div class="row" style="gap:10px">
             <a class="btn ghost" href="recipes" data-i18n="common.cancel">Abbrechen</a>
+            <button class="btn" type="button" id="ai-open-btn" data-i18n="editor.ai.btn">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 1l2 4 4 0.6-3 2.8 0.7 4-3.7-2-3.7 2 0.7-4-3-2.8 4-0.6z"/></svg>
+              <span>KI-Import</span>
+            </button>
             <button class="btn primary lg" type="submit" form="editor-form" data-i18n="common.save">Speichern</button>
           </div>
         </header>
 
-        <form id="editor-form" class="editor-grid" novalidate>
-          <main class="editor-main">
+        <form id="editor-form" novalidate>
+          <div class="editor-card">
 
-            <div class="editor-meta grid cols-2">
-              <label class="field span-2">
-                <span class="label" data-i18n="editor.field.title">Titel</span>
-                <input class="input" name="title" type="text" data-i18n-placeholder="editor.field.titlePh" placeholder="z.B. Lasagne al Forno">
+            <!-- 1. basics: titel + bild + meta -->
+            <section class="editor-section editor-basics">
+              <div class="section-head" data-i18n="editor.section.basics">Basics</div>
+
+              <label class="field-bare">
+                <input class="title-input" name="title" type="text" data-i18n-placeholder="editor.field.titlePh" placeholder="Titel des Rezepts">
               </label>
-              <label class="field span-2">
-                <span class="label" data-i18n="editor.field.blurb">Beschreibung</span>
-                <textarea class="input textarea" name="blurb" rows="2"></textarea>
+
+              <label class="field-bare">
+                <textarea class="blurb-input" name="blurb" rows="2" data-i18n-placeholder="editor.field.blurbPh" placeholder="Kurze Beschreibung..."></textarea>
               </label>
-              <label class="field">
-                <span class="label" data-i18n="editor.field.timeMin">Zeit (Min)</span>
-                <input class="input" name="cookTime" type="number" min="1" placeholder="60">
-              </label>
-              <label class="field">
-                <span class="label" data-i18n="common.portions">Portionen</span>
-                <input class="input" name="portions" type="number" min="1" placeholder="4">
-              </label>
-              <label class="field">
-                <span class="label" data-i18n="common.level">Level</span>
-                <select class="input" name="level">
-                  <option value="easy">einfach</option>
-                  <option value="medium" selected>mittel</option>
-                  <option value="hard">schwer</option>
-                </select>
-              </label>
-              <label class="field">
-                <span class="label" data-i18n="editor.field.tags">Tags (komma-getrennt)</span>
-                <input class="input" name="tags" type="text" data-i18n-placeholder="editor.field.tagsPh" placeholder="italienisch, ofen">
-              </label>
+
+              <div class="image-drop" id="image-drop" tabindex="0" role="button">
+                <span class="image-drop-hint muted" data-i18n="editor.image.drop">Bild hierher ziehen oder klicken</span>
+                <img class="image-drop-preview" alt="" hidden>
+              </div>
+              <input id="image-input" type="file" accept="image/*" hidden>
+
+              <div class="editor-meta-row">
+                <label class="meta-pill">
+                  <span class="meta-label" data-i18n="editor.field.timeMin">Zeit (Min)</span>
+                  <input class="meta-input" name="cookTime" type="number" min="1" placeholder="60">
+                </label>
+                <label class="meta-pill">
+                  <span class="meta-label" data-i18n="common.portions">Portionen</span>
+                  <input class="meta-input" name="portions" type="number" min="1" placeholder="4">
+                </label>
+                <label class="meta-pill">
+                  <span class="meta-label" data-i18n="common.level">Level</span>
+                  <select class="meta-input meta-select" name="level">
+                    <option value="easy">einfach</option>
+                    <option value="medium" selected>mittel</option>
+                    <option value="hard">schwer</option>
+                  </select>
+                </label>
+                <label class="meta-pill meta-pill-grow">
+                  <span class="meta-label" data-i18n="editor.field.tags">Tags</span>
+                  <input class="meta-input" name="tags" type="text" data-i18n-placeholder="editor.field.tagsPh" placeholder="italienisch, ofen">
+                </label>
+              </div>
+            </section>
+
+            <!-- 2. zutaten -->
+            <section class="editor-section">
+              <div class="section-head">
+                <span data-i18n="editor.ing.title">Zutaten</span>
+                <button class="section-add-btn" type="button" id="add-ingredient" data-i18n="editor.ing.add">+ Zutat</button>
+              </div>
+              <ul id="ingredients" class="row-list"></ul>
               <datalist id="unit-suggestions">
                 <option value="g"></option>
                 <option value="kg"></option>
@@ -71,53 +95,43 @@
                 <option value="Zehe"></option>
                 <option value="Bund"></option>
               </datalist>
-              <div class="field span-2">
-                <span class="label" data-i18n="editor.field.image">Bild</span>
-                <div class="image-drop" id="image-drop" tabindex="0" role="button">
-                  <span class="image-drop-hint muted" data-i18n="editor.image.drop">Bild hierher ziehen oder klicken</span>
-                  <img class="image-drop-preview" alt="" hidden>
-                </div>
-                <input id="image-input" type="file" accept="image/*" hidden>
-              </div>
-            </div>
-
-            <section class="editor-section">
-              <div class="editor-section-head">
-                <h3 data-i18n="editor.ing.title">Zutaten</h3>
-                <button class="btn sm" type="button" id="add-ingredient" data-i18n="editor.ing.add">+ Zutat</button>
-              </div>
-              <ul id="ingredients" class="dnd-list"></ul>
             </section>
 
+            <!-- 3. schritte -->
             <section class="editor-section">
-              <div class="editor-section-head">
-                <h3 data-i18n="editor.step.title">Schritte</h3>
-                <button class="btn sm" type="button" id="add-step" data-i18n="editor.step.add">+ Schritt</button>
+              <div class="section-head">
+                <span data-i18n="editor.step.title">Schritte</span>
+                <button class="section-add-btn" type="button" id="add-step" data-i18n="editor.step.add">+ Schritt</button>
               </div>
-              <ol id="steps" class="dnd-list"></ol>
+              <ol id="steps" class="row-list step-row-list"></ol>
             </section>
 
-          </main>
-
-          <aside class="editor-side">
-            <div class="panel ai-panel">
-              <div class="panel-head">
-                <h3 data-i18n="editor.ai.title">KI-Import</h3>
-              </div>
-              <div class="panel-body">
-                <p class="muted small" data-i18n="editor.ai.desc">Rezept aus URL importieren — Bild, Zutaten und Schritte werden ausgelesen.</p>
-                <label class="field">
-                  <span class="label">URL</span>
-                  <input class="input" name="ai-url" type="url" placeholder="https://…">
-                </label>
-                <button class="btn block" type="button" data-i18n="editor.ai.import">Importieren</button>
-                <p class="muted small mt-12" data-i18n="editor.ai.note">Benötigt einen API-Key in den Einstellungen.</p>
-              </div>
-            </div>
-          </aside>
+          </div>
         </form>
       </div>
     </main>
+  </div>
+
+  <!-- KI-Import Modal -->
+  <div class="modal-overlay" id="ai-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="serif" data-i18n="editor.ai.title">KI-Import</h2>
+        <button type="button" class="modal-close" id="ai-close-btn">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted" data-i18n="editor.ai.desc">Rezept aus URL importieren — Bild, Zutaten und Schritte werden ausgelesen.</p>
+        <label class="field" style="margin-top:14px">
+          <span class="label">URL</span>
+          <input class="input" name="ai-url" id="ai-url-input" type="url" placeholder="https://…">
+        </label>
+        <p class="muted small mt-12" data-i18n="editor.ai.note">Benötigt einen API-Key in den Einstellungen.</p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="ai-cancel-btn" data-i18n="common.cancel">Abbrechen</button>
+        <button type="button" class="btn primary" id="ai-import-btn" data-i18n="editor.ai.import">Importieren</button>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="js/pages/recipe_edit.js"></script>

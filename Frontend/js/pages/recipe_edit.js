@@ -25,27 +25,36 @@ let currentIsPublic = true; // public-toggle wird auf der view-page gesetzt; bei
 // --- ingredient/step zeilen
 function ingredientRow(i = { qty: '', unit: '', name: '' }) {
   const li = document.createElement('li');
-  li.className = 'dnd-item';
+  li.className = 'row-item';
   li.draggable = true;
   li.innerHTML = `
-    <span class="dnd-handle" aria-hidden="true">⋮⋮</span>
-    <input class="input ing-qty" type="text" value="${i.qty}" placeholder="${t('editor.ing.qty')}" style="max-width:80px">
-    <input class="input ing-unit" type="text" list="unit-suggestions" value="${i.unit}" placeholder="${t('editor.ing.unit')}" style="max-width:90px">
-    <input class="input ing-name" type="text" value="${i.name}" placeholder="${t('editor.ing.name')}">
-    <button class="btn ghost sm" type="button" data-remove>×</button>
+    <span class="row-handle" aria-hidden="true">⋮⋮</span>
+    <input class="row-input qty-input ing-qty"  type="text" value="${i.qty}"  placeholder="${t('editor.ing.qty')}">
+    <input class="row-input unit-input ing-unit" type="text" list="unit-suggestions" value="${i.unit}" placeholder="${t('editor.ing.unit')}">
+    <input class="row-input name-input ing-name" type="text" value="${i.name}" placeholder="${t('editor.ing.name')}">
+    <button class="row-remove" type="button" data-remove aria-label="entfernen">×</button>
   `;
   return li;
 }
 function stepRow(text = '') {
   const li = document.createElement('li');
-  li.className = 'dnd-item';
+  li.className = 'row-item';
   li.draggable = true;
+  // --- step-num wird per CSS counter dynamisch über ol-counter gemacht; hier eine badge mit ::before
   li.innerHTML = `
-    <span class="dnd-handle" aria-hidden="true">⋮⋮</span>
-    <textarea class="input textarea step-text" rows="2" placeholder="${t('editor.step.placeholder')}">${text}</textarea>
-    <button class="btn ghost sm" type="button" data-remove>×</button>
+    <span class="row-handle" aria-hidden="true">⋮⋮</span>
+    <span class="step-num-badge" aria-hidden="true"></span>
+    <textarea class="row-input step-text" rows="2" placeholder="${t('editor.step.placeholder')}">${text}</textarea>
+    <button class="row-remove" type="button" data-remove aria-label="entfernen">×</button>
   `;
   return li;
+}
+
+// --- step-nummern neu durchnummerieren wenn liste sich aendert
+function renumberSteps() {
+  [...stepList.querySelectorAll('.step-num-badge')].forEach((badge, i) => {
+    badge.textContent = i + 1;
+  });
 }
 
 // --- bestehendes rezept laden falls ?id=...
@@ -74,6 +83,7 @@ async function loadEditing() {
   setImagePreview(r.imageUrl);
   r.ingredients.forEach(i => ingList.appendChild(ingredientRow(i)));
   r.steps.forEach(s => stepList.appendChild(stepRow(s)));
+  renumberSteps();
 }
 
 // --- image-drop: preview + click-to-upload + drag&drop
@@ -126,12 +136,12 @@ imageDrop.addEventListener('drop', async (e) => {
 
 // --- buttons + click-delegation
 document.getElementById('add-ingredient').addEventListener('click', () => ingList.appendChild(ingredientRow()));
-document.getElementById('add-step').addEventListener('click',       () => stepList.appendChild(stepRow()));
+document.getElementById('add-step').addEventListener('click',       () => { stepList.appendChild(stepRow()); renumberSteps(); });
 
 [ingList, stepList].forEach(list => {
   list.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-remove]');
-    if (btn) btn.closest('.dnd-item').remove();
+    if (btn) { btn.closest('.row-item').remove(); renumberSteps(); }
   });
 });
 
@@ -139,7 +149,7 @@ document.getElementById('add-step').addEventListener('click',       () => stepLi
 [ingList, stepList].forEach(list => {
   let dragged = null;
   list.addEventListener('dragstart', (e) => {
-    const item = e.target.closest('.dnd-item');
+    const item = e.target.closest('.row-item');
     if (!item) return;
     dragged = item;
     item.classList.add('is-dragging');
@@ -147,11 +157,12 @@ document.getElementById('add-step').addEventListener('click',       () => stepLi
   list.addEventListener('dragend', () => {
     if (dragged) dragged.classList.remove('is-dragging');
     dragged = null;
+    renumberSteps();
   });
   list.addEventListener('dragover', (e) => {
     e.preventDefault();
     if (!dragged) return;
-    const items = [...list.querySelectorAll('.dnd-item:not(.is-dragging)')];
+    const items = [...list.querySelectorAll('.row-item:not(.is-dragging)')];
     const after = items.find(it => {
       const r = it.getBoundingClientRect();
       return e.clientY < r.top + r.height / 2;
@@ -161,15 +172,37 @@ document.getElementById('add-step').addEventListener('click',       () => stepLi
   });
 });
 
+// --- KI-Import modal
+const aiModal     = document.getElementById('ai-modal');
+const aiOpenBtn   = document.getElementById('ai-open-btn');
+const aiCloseBtn  = document.getElementById('ai-close-btn');
+const aiCancelBtn = document.getElementById('ai-cancel-btn');
+const aiImportBtn = document.getElementById('ai-import-btn');
+const aiUrlInput  = document.getElementById('ai-url-input');
+
+function openAiModal()  { aiModal.hidden = false; setTimeout(() => aiUrlInput.focus(), 50); }
+function closeAiModal() { aiModal.hidden = true; aiUrlInput.value = ''; }
+
+aiOpenBtn.addEventListener('click', openAiModal);
+aiCloseBtn.addEventListener('click', closeAiModal);
+aiCancelBtn.addEventListener('click', closeAiModal);
+aiModal.addEventListener('click', (e) => { if (e.target === aiModal) closeAiModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !aiModal.hidden) closeAiModal(); });
+aiImportBtn.addEventListener('click', () => {
+  // --- backend-endpoint kommt spaeter (deadline 28.05.). vorerst placeholder.
+  alert(t('editor.ai.notReady') || 'KI-Import ist noch nicht eingebaut. URL gemerkt: ' + aiUrlInput.value);
+  closeAiModal();
+});
+
 // --- form-werte einsammeln
 function collectForm() {
-  const ingredients = [...ingList.querySelectorAll('.dnd-item')].map(li => ({
+  const ingredients = [...ingList.querySelectorAll('.row-item')].map(li => ({
     qty:  li.querySelector('.ing-qty').value,
     unit: li.querySelector('.ing-unit').value,
     name: li.querySelector('.ing-name').value
   })).filter(i => i.name.trim());
 
-  const steps = [...stepList.querySelectorAll('.dnd-item')]
+  const steps = [...stepList.querySelectorAll('.row-item')]
     .map(li => li.querySelector('.step-text').value.trim())
     .filter(Boolean);
 

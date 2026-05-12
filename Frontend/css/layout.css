@@ -303,18 +303,12 @@
 /* --- recipe detail body: ingredients aside + steps */
 .recipe-body {
   display: grid;
-  grid-template-columns: 320px 1fr;
-  gap: 36px;
-  margin-top: 36px;
+  grid-template-columns: 340px 1fr;
+  gap: 32px;
+  margin-top: 28px;
   align-items: start;
 }
-.ingredients-aside {
-  position: sticky;
-  top: 24px;
-  border: 1.5px solid var(--rule);
-  padding: 22px 22px 18px;
-  background: var(--paper);
-}
+.ingredients-aside { position: sticky; top: 24px; }
 @media (max-width: 1000px) {
   .recipe-body { grid-template-columns: 1fr; }
   .ingredients-aside { position: static; }

@@ -70,7 +70,7 @@ function render(recipe) {
         <dl class="recipe-stats">
           <div><dt>${t('common.time')}</dt><dd>${recipe.cookTime} ${t('common.minutes')}</dd></div>
           <div><dt>${t('common.portions')}</dt><dd id="stat-portions">${recipe.portions}</dd></div>
-          <div><dt>${t('common.level')}</dt><dd>${recipe.level}</dd></div>
+          <div><dt>${t('common.level')}</dt><dd>${t('level.' + recipe.level) || recipe.level}</dd></div>
           <div><dt>${t('common.author')}</dt><dd>${recipe.author}</dd></div>
         </dl>
       </div>
@@ -100,6 +100,14 @@ function render(recipe) {
           `).join('')}
         </ol>
       </section>
+    </div>
+
+    <!-- author footer chip -->
+    <div class="recipe-author-footer">
+      <span class="muted">${t('com.by')}</span>
+      ${recipe.authorId
+        ? `<a href="author?id=${recipe.authorId}" class="author-chip">${recipe.author}</a>`
+        : `<span class="author-chip">${recipe.author}</span>`}
     </div>
   `;
 
