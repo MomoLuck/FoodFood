@@ -33,10 +33,8 @@
         <form id="editor-form" novalidate>
           <div class="editor-card">
 
-            <!-- 1. basics: titel + bild + meta -->
-            <section class="editor-section editor-basics">
-              <div class="section-head" data-i18n="editor.section.basics">Basics</div>
-
+            <!-- titel + bild + meta -->
+            <section class="editor-section">
               <label class="field-bare">
                 <input class="title-input" name="title" type="text" data-i18n-placeholder="editor.field.titlePh" placeholder="Titel des Rezepts">
               </label>
@@ -46,21 +44,21 @@
               </label>
 
               <div class="image-drop" id="image-drop" tabindex="0" role="button">
-                <span class="image-drop-hint muted" data-i18n="editor.image.drop">Bild hierher ziehen oder klicken</span>
+                <span class="image-drop-hint" data-i18n="editor.image.drop">Bild hierher ziehen oder klicken</span>
                 <img class="image-drop-preview" alt="" hidden>
               </div>
               <input id="image-input" type="file" accept="image/*" hidden>
 
               <div class="editor-meta-row">
-                <label class="meta-pill">
+                <label class="meta-cell">
                   <span class="meta-label" data-i18n="editor.field.timeMin">Zeit (Min)</span>
                   <input class="meta-input" name="cookTime" type="number" min="1" placeholder="60">
                 </label>
-                <label class="meta-pill">
+                <label class="meta-cell">
                   <span class="meta-label" data-i18n="common.portions">Portionen</span>
                   <input class="meta-input" name="portions" type="number" min="1" placeholder="4">
                 </label>
-                <label class="meta-pill">
+                <label class="meta-cell">
                   <span class="meta-label" data-i18n="common.level">Level</span>
                   <select class="meta-input meta-select" name="level">
                     <option value="easy">einfach</option>
@@ -68,18 +66,18 @@
                     <option value="hard">schwer</option>
                   </select>
                 </label>
-                <label class="meta-pill meta-pill-grow">
+                <label class="meta-cell meta-cell-grow">
                   <span class="meta-label" data-i18n="editor.field.tags">Tags</span>
                   <input class="meta-input" name="tags" type="text" data-i18n-placeholder="editor.field.tagsPh" placeholder="italienisch, ofen">
                 </label>
               </div>
             </section>
 
-            <!-- 2. zutaten -->
+            <!-- zutaten -->
             <section class="editor-section">
-              <div class="section-head">
-                <span data-i18n="editor.ing.title">Zutaten</span>
-                <button class="section-add-btn" type="button" id="add-ingredient" data-i18n="editor.ing.add">+ Zutat</button>
+              <div class="editor-section-head-row">
+                <h3 data-i18n="editor.ing.title">Zutaten</h3>
+                <button class="btn sm" type="button" id="add-ingredient" data-i18n="editor.ing.add">+ Zutat</button>
               </div>
               <ul id="ingredients" class="row-list"></ul>
               <datalist id="unit-suggestions">
@@ -97,11 +95,11 @@
               </datalist>
             </section>
 
-            <!-- 3. schritte -->
+            <!-- schritte -->
             <section class="editor-section">
-              <div class="section-head">
-                <span data-i18n="editor.step.title">Schritte</span>
-                <button class="section-add-btn" type="button" id="add-step" data-i18n="editor.step.add">+ Schritt</button>
+              <div class="editor-section-head-row">
+                <h3 data-i18n="editor.step.title">Schritte</h3>
+                <button class="btn sm" type="button" id="add-step" data-i18n="editor.step.add">+ Schritt</button>
               </div>
               <ol id="steps" class="row-list step-row-list"></ol>
             </section>

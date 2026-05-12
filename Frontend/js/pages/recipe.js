@@ -66,7 +66,7 @@ function render(recipe) {
       <div class="recipe-hero-meta">
         <div class="recipe-tags">${recipe.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}</div>
         <h1 class="serif recipe-title">${recipe.title}</h1>
-        <p class="muted recipe-blurb">${recipe.blurb}</p>
+        <p class="recipe-blurb">${recipe.blurb}</p>
         <dl class="recipe-stats">
           <div><dt>${t('common.time')}</dt><dd>${recipe.cookTime} ${t('common.minutes')}</dd></div>
           <div><dt>${t('common.portions')}</dt><dd id="stat-portions">${recipe.portions}</dd></div>
@@ -104,7 +104,7 @@ function render(recipe) {
 
     <!-- author footer chip -->
     <div class="recipe-author-footer">
-      <span class="muted">${t('com.by')}</span>
+      <span>${t('com.by')}</span>
       ${recipe.authorId
         ? `<a href="author?id=${recipe.authorId}" class="author-chip">${recipe.author}</a>`
         : `<span class="author-chip">${recipe.author}</span>`}
