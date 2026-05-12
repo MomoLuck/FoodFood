@@ -58,6 +58,23 @@
                 <span class="label" data-i18n="editor.field.tags">Tags (komma-getrennt)</span>
                 <input class="input" name="tags" type="text" data-i18n-placeholder="editor.field.tagsPh" placeholder="italienisch, ofen">
               </label>
+              <label class="field span-2" style="flex-direction:row; gap:10px; align-items:center">
+                <input class="checkbox" name="isPublic" type="checkbox">
+                <span data-i18n="editor.field.public">Öffentlich (im Community-Feed zeigen)</span>
+              </label>
+              <datalist id="unit-suggestions">
+                <option value="g"></option>
+                <option value="kg"></option>
+                <option value="ml"></option>
+                <option value="l"></option>
+                <option value="EL"></option>
+                <option value="TL"></option>
+                <option value="Stk"></option>
+                <option value="Prise"></option>
+                <option value="Tasse"></option>
+                <option value="Zehe"></option>
+                <option value="Bund"></option>
+              </datalist>
               <div class="field span-2">
                 <span class="label" data-i18n="editor.field.image">Bild</span>
                 <div class="image-drop" id="image-drop" tabindex="0" role="button">

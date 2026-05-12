@@ -1,9 +1,10 @@
 import re
+from bson import ObjectId
 from helpers.db import db
 
 recipeDB = db['recipes']
 
-def getFeed(offset, tags=None, level=None, q=None, cookTimeMax=None):
+def getFeed(offset, tags=None, level=None, q=None, cookTimeMax=None, authorId=None):
     match = {'is_public': True}
     if tags:
         match['tags'] = {'$in': tags}
@@ -11,6 +12,11 @@ def getFeed(offset, tags=None, level=None, q=None, cookTimeMax=None):
         match['level'] = level
     if cookTimeMax:
         match['cookTime'] = {'$lte': cookTimeMax}
+    if authorId:
+        try:
+            match['owner_id'] = ObjectId(authorId)
+        except Exception:
+            return 103, None
     if q:
         rx = re.escape(q)
         match['$or'] = [

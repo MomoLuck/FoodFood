@@ -28,7 +28,7 @@ function ingredientRow(i = { qty: '', unit: '', name: '' }) {
   li.innerHTML = `
     <span class="dnd-handle" aria-hidden="true">⋮⋮</span>
     <input class="input ing-qty" type="text" value="${i.qty}" placeholder="${t('editor.ing.qty')}" style="max-width:80px">
-    <input class="input ing-unit" type="text" value="${i.unit}" placeholder="${t('editor.ing.unit')}" style="max-width:90px">
+    <input class="input ing-unit" type="text" list="unit-suggestions" value="${i.unit}" placeholder="${t('editor.ing.unit')}" style="max-width:90px">
     <input class="input ing-name" type="text" value="${i.name}" placeholder="${t('editor.ing.name')}">
     <button class="btn ghost sm" type="button" data-remove>×</button>
   `;
@@ -67,6 +67,7 @@ async function loadEditing() {
   form.portions.value = r.portions;
   form.level.value    = r.level;
   form.tags.value     = r.tags.join(', ');
+  form.isPublic.checked = !!r.isPublic;
   imageUrl            = r.imageUrl;
   setImagePreview(r.imageUrl);
   r.ingredients.forEach(i => ingList.appendChild(ingredientRow(i)));
@@ -179,7 +180,7 @@ function collectForm() {
     tags:     form.tags.value.split(',').map(s => s.trim()).filter(Boolean),
     ingredients,
     steps,
-    isPublic: true,
+    isPublic: form.isPublic.checked,
     imageUrl
   };
 }

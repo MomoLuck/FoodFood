@@ -59,29 +59,55 @@ def removeFavourite(userId, recipeId):
     return 0, updated.get('favouriteCount', 0) if updated else 0
 
 
-# --- alle eigenen favouriten als rezept-liste (neueste fav zuerst)
+# --- alle eigenen favouriten als rezept-liste (neueste fav zuerst, mit author)
 def getUserFavourites(userId):
     try:
         userOid = ObjectId(userId)
     except Exception:
         return 103, None
 
-    favs = list(favouritesDB.find({'userId': userOid}).sort('createdAt', -1))
+    try:
+        favs = list(favouritesDB.aggregate([
+            {"$match": {"userId": userOid}},
+            {"$sort":  {"createdAt": -1}},
+            {"$lookup": {
+                "from": "recipes",
+                "localField": "recipeId",
+                "foreignField": "_id",
+                "as": "recipe"
+            }},
+            {"$unwind": {"path": "$recipe", "preserveNullAndEmptyArrays": False}},
+            {"$lookup": {
+                "from": "users",
+                "localField": "recipe.owner_id",
+                "foreignField": "_id",
+                "as": "author"
+            }},
+            {"$unwind": {"path": "$author", "preserveNullAndEmptyArrays": True}},
+            {"$replaceRoot": {"newRoot": {"$mergeObjects": ["$recipe", {"_author": "$author"}]}}},
+            {"$project": {
+                "_id":             {"$toString": "$_id"},
+                "owner_id":        {"$toString": "$owner_id"},
+                "title":            1,
+                "description":      1,
+                "cookTime":         1,
+                "favouriteCount": {"$ifNull": ["$favouriteCount", 0]},
+                "image_url":        1,
+                "tags":             1,
+                "level":            1,
+                "is_public":        1,
+                "ingredients":      1,
+                "steps":            1,
+                "author": {
+                    "id":   {"$toString": "$_author._id"},
+                    "name": "$_author.name"
+                }
+            }}
+        ]))
+    except Exception as e:
+        print(e)
+        return 105, None
+
     if not favs:
         return 102, []
-
-    recipeOidsInOrder = [f['recipeId'] for f in favs]
-    recipes = list(recipeDB.find({'_id': {'$in': recipeOidsInOrder}}))
-
-    byId = {r['_id']: r for r in recipes}
-    ordered = [byId[oid] for oid in recipeOidsInOrder if oid in byId]
-
-    for r in ordered:
-        r['_id'] = str(r['_id'])
-        r['owner_id'] = str(r['owner_id'])
-        r['favouriteCount'] = r.get('favouriteCount', 0)
-        if 'created_at' in r:
-            r['created_at'] = r['created_at'].isoformat()
-        if 'updated_at' in r:
-            r['updated_at'] = r['updated_at'].isoformat()
-    return 0, ordered
+    return 0, favs

@@ -8,27 +8,47 @@ if (!requireAuth()) throw new Error('redirecting');
 
 renderSidebar('community');
 
-const authorEl = document.getElementById('author-week-name');
-const feedEl   = document.getElementById('community-feed');
+const authorEl     = document.getElementById('author-week-name');
+const profileLink  = document.getElementById('aow-profile-link');
+const feedEl       = document.getElementById('community-feed');
+const emptyEl      = document.getElementById('community-empty');
+const loadMore     = document.getElementById('load-more');
+const search       = document.getElementById('search');
+const fTime        = document.getElementById('filter-time');
+const fLevel       = document.getElementById('filter-level');
 
-// --- author of week + community-feed parallel laden
-async function load() {
-  const [aowRes, feedRes] = await Promise.all([
-    getAuthorOfWeek(),
-    listFeed()
-  ]);
+const PAGE_SIZE = 20;
+let currentOffset = 0;
+let totalShown = 0;
+let loading = false;
+let qTimer = null;
 
-  // --- AOW header
-  const aow = aowRes.ok ? aowRes.data : null;
-  authorEl.textContent = (aow && aow.name) ? authorShort(aow.name) : '—';
-
-  // --- feed grid
-  const recipes = feedRes.ok ? feedRes.data : [];
-  if (!recipes.length) {
-    feedEl.innerHTML = `<div class="empty-state muted">${t('com.empty') || 'Noch keine geteilten Rezepte.'}</div>`;
-    return;
+// --- AOW header laden + profile-link setzen
+async function loadAOW() {
+  const res = await getAuthorOfWeek();
+  const aow = res.ok ? res.data : null;
+  if (aow && aow.name) {
+    authorEl.textContent = authorShort(aow.name);
+    profileLink.href = `author?id=${aow.userId}`;
+  } else {
+    authorEl.textContent = '—';
+    profileLink.style.pointerEvents = 'none';
+    profileLink.classList.add('disabled');
   }
-  feedEl.innerHTML = recipes.map(r => `
+}
+
+// --- filter -> backend-body
+function readFilters() {
+  const f = {};
+  const q = search.value.trim();
+  if (q) f.q = q;
+  if (fTime.value)  f.cookTimeMax = parseInt(fTime.value, 10);
+  if (fLevel.value) f.level = fLevel.value;
+  return f;
+}
+
+function card(r) {
+  return `
     <a class="recipe-card" href="recipe?id=${r.id}">
       <img class="image" src="${r.imageUrl}" alt="${r.title}">
       <div class="card-body">
@@ -40,8 +60,55 @@ async function load() {
         </div>
       </div>
     </a>
-  `).join('');
+  `;
 }
 
-load();
+// --- feed laden (append=false replaced, true haengt an)
+async function fetchPage(append = false) {
+  if (loading) return;
+  loading = true;
+  loadMore.disabled = true;
+
+  const filters = readFilters();
+  filters.offset = currentOffset;
+  const res = await listFeed(filters);
+  const list = res.ok ? res.data : [];
+
+  const html = list.map(card).join('');
+  if (append) {
+    feedEl.insertAdjacentHTML('beforeend', html);
+    totalShown += list.length;
+  } else {
+    feedEl.innerHTML = html;
+    totalShown = list.length;
+  }
+
+  emptyEl.hidden = totalShown > 0;
+  loadMore.hidden = list.length < PAGE_SIZE;
+  loadMore.disabled = false;
+  loading = false;
+}
+
+function resetAndFetch() {
+  currentOffset = 0;
+  fetchPage(false);
+}
+
+// --- text-input debounced
+search.addEventListener('input', () => {
+  clearTimeout(qTimer);
+  qTimer = setTimeout(resetAndFetch, 250);
+});
+
+// --- dropdowns sofort
+[fTime, fLevel].forEach(el => el.addEventListener('change', resetAndFetch));
+
+// --- weitere laden
+loadMore.addEventListener('click', () => {
+  currentOffset += 1;
+  fetchPage(true);
+});
+
+loadAOW();
+fetchPage(false);
 applyI18n();

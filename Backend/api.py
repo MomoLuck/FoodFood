@@ -3,7 +3,7 @@ import uuid
 from PIL import Image, ImageOps
 from flask import Flask, request, jsonify
 from helpers import signin, add_recipe, get_owner_recipes, sessions, get_id_recipe, delete_recipe, edit_recipe, \
-    favourites, get_feed, get_author_of_week
+    favourites, get_feed, get_author_of_week, get_user
 from helpers import register as register_helper
 
 app = Flask(__name__)
@@ -231,8 +231,9 @@ def getFeed():
         q = q.strip()[:100] if isinstance(q, str) and q.strip() else None
     except (TypeError, ValueError):
         q = None
+    authorId = data.get('authorId') if isinstance(data.get('authorId'), str) else None
 
-    task, feed = get_feed.getFeed(offset, tags, level, q, cookTimeMax)
+    task, feed = get_feed.getFeed(offset, tags, level, q, cookTimeMax, authorId)
 
     if task == 0:
         return jsonify({'message': 'Feed retrieved', 'feed': feed}), 200
@@ -295,6 +296,28 @@ def uploadImage():
     img.save(os.path.join(UPLOAD_DIR, filename), 'WEBP', quality=82, method=6)
 
     return jsonify({'message': 'Image uploaded', 'image_url': f'/uploads/{filename}'}), 200
+
+
+# --- Users (public profile lookup)
+@app.route('/users/getuser', methods=['POST'])
+def getUserById():
+    if bearerUser() is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+
+    data = request.get_json(silent=True) or {}
+    userId = data.get('userId')
+    if not userId:
+        return jsonify({'message': 'userId required'}), 400
+
+    task, payload = get_user.getUser(userId)
+    if task == 0:
+        return jsonify({'message': 'User retrieved', 'user': payload}), 200
+    elif task == 102:
+        return jsonify({'message': 'User not found'}), 404
+    elif task == 103:
+        return jsonify({'message': 'Invalid user id'}), 400
+    else:
+        return jsonify({'message': 'Failed to load user'}), 500
 
 
 # --- Favourites

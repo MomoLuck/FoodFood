@@ -32,7 +32,7 @@ function mapOut(form) {
   const out = {
     title:       form.title,
     description: form.blurb || '',
-    is_public:   form.isPublic !== false,
+    is_public:   form.isPublic === true,
     servings:    parseInt(form.portions, 10),
     cookTime:    parseInt(form.cookTime, 10),
     level:       form.level,
@@ -137,22 +137,27 @@ export async function listFavourites() {
   return { ok: true, data: list };
 }
 
+// --- self-healing favs: wenn cache "fav" sagt, backend aber nicht (oder umgekehrt),
+//     behandeln wir 409 ("Already favourited") / 404 ("Not favourited") als erfolgreich,
+//     damit die UI nicht haengen bleibt
 export async function addFavourite(id) {
   const r = await postJson('/favourites/addfavourite', { recipeId: id });
-  if (r.ok) {
+  if (r.ok || r.error === 'Already favourited') {
     const set = getFavouriteIds();
     set.add(id);
     saveFavouriteIds(set);
+    return { ok: true, data: r.data || {} };
   }
   return r;
 }
 
 export async function removeFavourite(id) {
   const r = await postJson('/favourites/removefavourite', { recipeId: id });
-  if (r.ok) {
+  if (r.ok || r.error === 'Not favourited') {
     const set = getFavouriteIds();
     set.delete(id);
     saveFavouriteIds(set);
+    return { ok: true, data: r.data || {} };
   }
   return r;
 }
@@ -165,6 +170,7 @@ export async function listFeed(filters = {}) {
   if (filters.level)                       body.level = filters.level;
   if (filters.cookTimeMax)                 body.cookTimeMax = filters.cookTimeMax;
   if (filters.q)                           body.q = filters.q;
+  if (filters.authorId)                    body.authorId = filters.authorId;
   const r = await postJson('/feed/getfeed', body);
   if (!r.ok) return r;
   return { ok: true, data: (r.data.feed || []).map(mapIn) };
@@ -174,4 +180,11 @@ export async function getAuthorOfWeek() {
   const r = await postJson('/feed/getaow', {});
   if (!r.ok) return r;
   return { ok: true, data: r.data.aow || {} };
+}
+
+// --- public user profile
+export async function getUserById(userId) {
+  const r = await postJson('/users/getuser', { userId });
+  if (!r.ok) return r;
+  return { ok: true, data: r.data.user || null };
 }
