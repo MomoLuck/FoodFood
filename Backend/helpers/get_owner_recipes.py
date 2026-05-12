@@ -1,6 +1,6 @@
-import re
 from bson import ObjectId
 from helpers.db import db
+from helpers.search_utils import buildSearchRegex
 
 recipeDB = db['recipes']
 
@@ -18,7 +18,7 @@ def getOwnerRecipes(ownerId, offset, tags=None, level=None, q=None, cookTimeMax=
     if cookTimeMax:
         filter['cookTime'] = {'$lte': cookTimeMax}
     if q:
-        rx = re.escape(q)
+        rx = buildSearchRegex(q)
         filter['$or'] = [
             {'title':            {'$regex': rx, '$options': 'i'}},
             {'ingredients.name': {'$regex': rx, '$options': 'i'}}

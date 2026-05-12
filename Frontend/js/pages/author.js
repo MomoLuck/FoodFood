@@ -6,7 +6,7 @@ import { t, applyI18n } from '../common/i18n.js';
 
 if (!requireAuth()) throw new Error('redirecting');
 
-renderSidebar(null);
+renderSidebar('community');
 
 const params = new URLSearchParams(location.search);
 const authorId = params.get('id');
