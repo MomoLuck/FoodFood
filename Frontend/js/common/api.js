@@ -94,6 +94,11 @@ export async function updateRecipe(id, form) {
   return postJson('/recipes/editrecipe', body);
 }
 
+// --- nur is_public flippen (view-page toggle)
+export async function setRecipePublic(id, isPublic) {
+  return postJson('/recipes/editrecipe', { recipeId: id, is_public: !!isPublic });
+}
+
 export async function deleteRecipe(id) {
   return postJson('/recipes/deleterecipe', { recipeId: id });
 }

@@ -3,6 +3,7 @@ import { requireAuth } from '../common/auth.js';
 import { listFeed, getAuthorOfWeek } from '../common/api.js';
 import { authorShort } from '../common/name.js';
 import { t, applyI18n } from '../common/i18n.js';
+import { pageReady } from '../common/loader.js';
 
 if (!requireAuth()) throw new Error('redirecting');
 
@@ -112,3 +113,4 @@ loadMore.addEventListener('click', () => {
 loadAOW();
 fetchPage(false);
 applyI18n();
+pageReady();

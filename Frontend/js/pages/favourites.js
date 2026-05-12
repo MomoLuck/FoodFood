@@ -2,6 +2,7 @@ import { renderSidebar } from '../common/sidebar.js';
 import { requireAuth } from '../common/auth.js';
 import { listFavourites } from '../common/api.js';
 import { t, applyI18n } from '../common/i18n.js';
+import { pageReady } from '../common/loader.js';
 
 if (!requireAuth()) throw new Error('redirecting');
 
@@ -37,3 +38,4 @@ async function load() {
 
 load();
 applyI18n();
+pageReady();

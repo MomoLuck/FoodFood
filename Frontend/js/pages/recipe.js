@@ -1,7 +1,8 @@
 import { renderSidebar } from '../common/sidebar.js';
 import { requireAuth, getUser } from '../common/auth.js';
-import { getRecipeById, deleteRecipe, addFavourite, removeFavourite, isFavourite, listFavourites } from '../common/api.js';
+import { getRecipeById, deleteRecipe, addFavourite, removeFavourite, isFavourite, listFavourites, setRecipePublic } from '../common/api.js';
 import { t, applyI18n } from '../common/i18n.js';
+import { pageReady } from '../common/loader.js';
 
 if (!requireAuth()) throw new Error('redirecting');
 
@@ -32,6 +33,7 @@ async function init() {
 function render(recipe) {
   let isFav = isFavourite(recipe.id);
   let favCount = recipe.favouriteCount;
+  let isPublic = !!recipe.isPublic;
   const isOwner = recipe.authorId && getUser() && recipe.authorId === getUser()._id;
 
   root.innerHTML = `
@@ -46,7 +48,15 @@ function render(recipe) {
           <span id="fav-label">${isFav ? t('recipe.fav') : t('recipe.favSet')}</span>
           <span class="muted" id="fav-count">(${favCount})</span>
         </button>
-        ${isOwner ? `<button class="btn" type="button" id="delete-btn">${t('common.delete')}</button>
+        ${isOwner ? `<button class="btn ${isPublic ? 'is-public' : ''}" type="button" id="public-btn" title="${t('recipe.publicToggleHint')}">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+            ${isPublic
+              ? '<circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c2 2.5 2 9 0 12M8 2c-2 2.5-2 9 0 12"/>'
+              : '<rect x="3" y="7" width="10" height="6"/><path d="M5 7V5a3 3 0 016 0v2"/>'}
+          </svg>
+          <span id="public-label">${isPublic ? t('recipe.public') : t('recipe.private')}</span>
+        </button>
+        <button class="btn" type="button" id="delete-btn">${t('common.delete')}</button>
         <a class="btn primary" href="recipe_edit?id=${recipe.id}">${t('common.edit')}</a>` : ''}
       </div>
     </div>
@@ -54,7 +64,7 @@ function render(recipe) {
     <section class="recipe-hero">
       <img class="recipe-hero-image" src="${recipe.imageUrl}" alt="${recipe.title}">
       <div class="recipe-hero-meta">
-        <div class="hero-eyebrow">${recipe.tags.map(tag => `#${tag}`).join('  ')}</div>
+        <div class="recipe-tags">${recipe.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}</div>
         <h1 class="serif recipe-title">${recipe.title}</h1>
         <p class="muted recipe-blurb">${recipe.blurb}</p>
         <dl class="recipe-stats">
@@ -111,6 +121,22 @@ function render(recipe) {
     favCountEl.textContent = `(${favCount})`;
   });
 
+  // --- public/private toggle (nur owner)
+  const publicBtn = document.getElementById('public-btn');
+  if (publicBtn) publicBtn.addEventListener('click', async () => {
+    publicBtn.disabled = true;
+    const res = await setRecipePublic(recipe.id, !isPublic);
+    publicBtn.disabled = false;
+    if (!res.ok) { alert(res.error); return; }
+    isPublic = !isPublic;
+    publicBtn.classList.toggle('is-public', isPublic);
+    document.getElementById('public-label').textContent = isPublic ? t('recipe.public') : t('recipe.private');
+    // --- icon austauschen
+    publicBtn.querySelector('svg').innerHTML = isPublic
+      ? '<circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c2 2.5 2 9 0 12M8 2c-2 2.5-2 9 0 12"/>'
+      : '<rect x="3" y="7" width="10" height="6"/><path d="M5 7V5a3 3 0 016 0v2"/>';
+  });
+
   // --- delete mit confirm (nur eigener besitzer)
   const deleteBtn = document.getElementById('delete-btn');
   if (deleteBtn) deleteBtn.addEventListener('click', async () => {
@@ -155,3 +181,4 @@ function render(recipe) {
 }
 
 init();
+pageReady();

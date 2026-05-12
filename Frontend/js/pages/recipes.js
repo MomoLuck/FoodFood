@@ -2,6 +2,7 @@ import { renderSidebar } from '../common/sidebar.js';
 import { requireAuth } from '../common/auth.js';
 import { listRecipes } from '../common/api.js';
 import { t, applyI18n } from '../common/i18n.js';
+import { pageReady } from '../common/loader.js';
 
 if (!requireAuth()) throw new Error('redirecting');
 
@@ -89,6 +90,7 @@ async function fetchPage(append = false) {
   loadMore.hidden = list.length < PAGE_SIZE;
   loadMore.disabled = false;
   loading = false;
+  pageReady();
 }
 
 // --- filter aendert sich -> offset reset und neu laden

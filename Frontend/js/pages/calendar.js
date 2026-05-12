@@ -3,6 +3,7 @@ import { requireAuth } from '../common/auth.js';
 import { addDays, startOfWeek } from '../common/format.js';
 import { recipes, weekPlan } from '../common/mockdata.js';
 import { t, getLocaleTag, applyI18n } from '../common/i18n.js';
+import { pageReady } from '../common/loader.js';
 
 if (!requireAuth()) throw new Error('redirecting');
 
@@ -111,3 +112,4 @@ document.getElementById('next-week').addEventListener('click', () => { weekOffse
 renderPool();
 renderWeek();
 applyI18n();
+pageReady();

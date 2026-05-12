@@ -1,6 +1,7 @@
 import { validateName, validateUsername, validatePassword } from '../common/validate.js';
 import { login as loginUser, register as registerUser, isAuthed } from '../common/auth.js';
 import { t, getLang } from '../common/i18n.js';
+import { pageReady } from '../common/loader.js';
 
 // --- schon eingeloggt? direkt durch zum dashboard
 if (isAuthed()) location.href = 'dashboard';
@@ -79,3 +80,4 @@ form.addEventListener('submit', async (e) => {
     else showError('password', result.error);
   }
 });
+pageReady();

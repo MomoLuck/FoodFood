@@ -5,6 +5,7 @@ import { firstName } from '../common/name.js';
 import { weekPlan, getRecipe } from '../common/mockdata.js';
 import { listRecipes } from '../common/api.js';
 import { t, getLocaleTag, applyI18n } from '../common/i18n.js';
+import { pageReady } from '../common/loader.js';
 
 if (!requireAuth()) throw new Error('redirecting');
 const user = getUser();
@@ -114,3 +115,4 @@ renderHero();
 renderWeekStrip();
 renderRecent();
 applyI18n();
+pageReady();

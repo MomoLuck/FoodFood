@@ -2,6 +2,7 @@ import { renderSidebar } from '../common/sidebar.js';
 import { requireAuth } from '../common/auth.js';
 import { getRecipeById, createRecipe, updateRecipe, uploadImage } from '../common/api.js';
 import { t, applyI18n } from '../common/i18n.js';
+import { pageReady } from '../common/loader.js';
 
 if (!requireAuth()) throw new Error('redirecting');
 
@@ -17,8 +18,9 @@ const imageInput   = document.getElementById('image-input');
 const imagePreview = imageDrop.querySelector('.image-drop-preview');
 const imageHint    = imageDrop.querySelector('.image-drop-hint');
 
-let imageUrl = null;   // gesetzt nach upload bzw. beim load eines existing recipe
-let uploading = false; // prevent doppel-uploads
+let imageUrl = null;        // gesetzt nach upload bzw. beim load eines existing recipe
+let uploading = false;      // prevent doppel-uploads
+let currentIsPublic = true; // public-toggle wird auf der view-page gesetzt; bei neu = default public
 
 // --- ingredient/step zeilen
 function ingredientRow(i = { qty: '', unit: '', name: '' }) {
@@ -67,7 +69,7 @@ async function loadEditing() {
   form.portions.value = r.portions;
   form.level.value    = r.level;
   form.tags.value     = r.tags.join(', ');
-  form.isPublic.checked = !!r.isPublic;
+  currentIsPublic     = !!r.isPublic;
   imageUrl            = r.imageUrl;
   setImagePreview(r.imageUrl);
   r.ingredients.forEach(i => ingList.appendChild(ingredientRow(i)));
@@ -180,7 +182,7 @@ function collectForm() {
     tags:     form.tags.value.split(',').map(s => s.trim()).filter(Boolean),
     ingredients,
     steps,
-    isPublic: form.isPublic.checked,
+    isPublic: currentIsPublic,
     imageUrl
   };
 }
@@ -203,3 +205,4 @@ form.addEventListener('submit', async (e) => {
 
 loadEditing();
 applyI18n();
+pageReady();

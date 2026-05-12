@@ -2,6 +2,7 @@ import { renderSidebar } from '../common/sidebar.js';
 import { requireAuth } from '../common/auth.js';
 import { recipes, weekPlan } from '../common/mockdata.js';
 import { t, applyI18n } from '../common/i18n.js';
+import { pageReady } from '../common/loader.js';
 
 if (!requireAuth()) throw new Error('redirecting');
 
@@ -124,3 +125,4 @@ document.getElementById('clear-checked').addEventListener('click', () => {
 
 render();
 applyI18n();
+pageReady();

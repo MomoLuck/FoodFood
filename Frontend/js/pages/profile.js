@@ -2,6 +2,7 @@ import { renderSidebar } from '../common/sidebar.js';
 import { logout, getUser, requireAuth } from '../common/auth.js';
 import { initials } from '../common/name.js';
 import { applyI18n, getLang, setLang, LANGS, LANG_LABEL } from '../common/i18n.js';
+import { pageReady } from '../common/loader.js';
 
 if (!requireAuth()) throw new Error('redirecting');
 const user = getUser();
@@ -49,3 +50,4 @@ switcher.addEventListener('click', e => {
 });
 
 applyI18n();
+pageReady();
