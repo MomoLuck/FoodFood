@@ -1,5 +1,5 @@
-// --- API-Wrapper fuer alle Recipe/Favourite-Calls
-//     wrapped Auth+Bearer, mappt Backend-Felder <-> Frontend-Felder
+// --- API-Wrapper fuer alle Recipe/Favourite/Feed-Calls
+//     wrapped Bearer-Auth, mappt Backend-Felder <-> Frontend-Felder
 import { apiFetch, getUser } from './auth.js';
 
 // --- backend -> frontend
@@ -94,7 +94,7 @@ export async function updateRecipe(id, form) {
   return postJson('/recipes/editrecipe', body);
 }
 
-// --- nur is_public flippen (view-page toggle)
+// --- public/private toggle vom view-page-button
 export async function setRecipePublic(id, isPublic) {
   return postJson('/recipes/editrecipe', { recipeId: id, is_public: !!isPublic });
 }
