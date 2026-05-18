@@ -24,15 +24,14 @@ function setGreeting() {
   document.getElementById('greeting').textContent = greet;
 }
 
-// --- hero: rezept des tages (date-seed, gleicher rezept den ganzen tag, rotiert taeglich)
+// --- hero: random pro refresh (TEMP zum testen; spaeter wieder auf date-seed)
 async function renderHero() {
   const slot = document.getElementById('hero-slot');
   if (!slot) return;
   const res = await listFeed();
   const list = res.ok ? res.data : [];
   if (!list.length) { slot.outerHTML = ''; return; }
-  const dayIndex = Math.floor(Date.now() / 86400000);  // tage seit epoch
-  const r = list[dayIndex % list.length];
+  const r = list[Math.floor(Math.random() * list.length)];
   slot.outerHTML = `
     <a class="panel hero-panel" href="recipe?id=${r.id}">
       <img class="hero-image" src="${r.imageUrl}" alt="${r.title}">
