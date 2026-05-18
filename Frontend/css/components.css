@@ -217,7 +217,6 @@
 }
 .week-day.is-last { border-bottom: none; }
 .week-day.is-today { background: var(--paper-2); }
-.week-day:hover { background: var(--paper-2); }
 .week-day .wd { font-size: 14px; font-weight: 600; }
 .week-day .num {
   font-family: var(--serif);
