@@ -34,6 +34,7 @@ def registerUser(name, username, password, language='de'):
         print(e)
         return 105, None
     return 0, {'_id': str(result.inserted_id),
-               'username': username,
-               'name': name,
-               'language': language}
+               'username':   username,
+               'name':       name,
+               'language':   language,
+               'unitSystem': 'metric'}

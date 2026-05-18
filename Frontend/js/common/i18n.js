@@ -247,6 +247,15 @@ export function getLang() {
 export function setLang(lang) {
   if (!LANGS.includes(lang)) return;
   localStorage.setItem(STORAGE_KEY, lang);
+  // --- backend-sync fire-and-forget falls user eingeloggt (silent on error)
+  const token = localStorage.getItem('ff_token');
+  if (token) {
+    fetch('/api/users/updateprofile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ language: lang })
+    }).catch(() => {});
+  }
   location.reload();
 }
 export function getLocaleTag() {

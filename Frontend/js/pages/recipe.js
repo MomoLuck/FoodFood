@@ -3,6 +3,7 @@ import { requireAuth, getUser } from '../common/auth.js';
 import { getRecipeById, deleteRecipe, addFavourite, removeFavourite, isFavourite, listFavourites, setRecipePublic } from '../common/api.js';
 import { t, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
+import { convertIngredient } from '../common/units.js';
 
 if (!requireAuth()) throw new Error('redirecting');
 
@@ -165,14 +166,21 @@ function render(recipe) {
     if (q >= 10)  return Math.round(q * 10) / 10;
     return Math.round(q * 100) / 100;
   }
+  // --- user-pref imperial: g/kg/ml/l -> oz/lb/fl-oz/cup beim render umrechnen
+  const system = (getUser() || {}).unitSystem || 'metric';
+
   function renderIngredients() {
     const ratio = currentPortions / recipe.portions;
-    list.innerHTML = recipe.ingredients.map(i => `
+    list.innerHTML = recipe.ingredients.map(i => {
+      const scaled = { ...i, qty: i.qty * ratio };
+      const conv   = convertIngredient(scaled, system);
+      return `
       <li>
-        <span class="qty"><span class="num">${fmtQty(i.qty * ratio)}</span> ${i.unit}</span>
-        <span class="name">${i.name}</span>
+        <span class="qty"><span class="num">${fmtQty(conv.qty)}</span> ${conv.unit}</span>
+        <span class="name">${conv.name}</span>
       </li>
-    `).join('');
+    `;
+    }).join('');
     countEl.textContent = currentPortions;
     statEl.textContent  = currentPortions;
   }

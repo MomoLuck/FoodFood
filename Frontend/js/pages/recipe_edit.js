@@ -1,6 +1,6 @@
 import { renderSidebar } from '../common/sidebar.js';
 import { requireAuth } from '../common/auth.js';
-import { getRecipeById, createRecipe, updateRecipe, uploadImage, aiImportFromUrl, aiImportFromImage } from '../common/api.js';
+import { getRecipeById, createRecipe, updateRecipe, uploadImage, aiImportFromUrl, aiImportFromImage, listRecipes, listFeed } from '../common/api.js';
 import { t, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
 
@@ -332,6 +332,57 @@ form.addEventListener('submit', async (e) => {
   location.href = 'recipes';
 });
 
+// --- existing tags fuer autocomplete sammeln (eigene + public-feed)
+async function loadTagSuggestions() {
+  const container = document.getElementById('tag-suggestions');
+  if (!container) return;
+  try {
+    const [own, feed] = await Promise.all([listRecipes(), listFeed()]);
+    const seen = new Set();
+    const tags = [];
+    [...(own.data || []), ...(feed.data || [])].forEach(r => {
+      (r.tags || []).forEach(t => {
+        const k = t.trim().toLowerCase();
+        if (k && !seen.has(k)) { seen.add(k); tags.push(t.trim()); }
+      });
+    });
+    tags.sort((a, b) => a.localeCompare(b, 'de'));
+    if (!tags.length) return;
+    container.hidden = false;
+    tags.forEach(tag => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tag-chip';
+      btn.textContent = tag;
+      btn.addEventListener('click', () => toggleTagInInput(tag, btn));
+      container.appendChild(btn);
+    });
+    syncTagChipsFromInput();
+  } catch (e) { /* silent */ }
+}
+function getInputTags() {
+  return form.tags.value.split(',').map(s => s.trim()).filter(Boolean);
+}
+function setInputTags(arr) {
+  form.tags.value = arr.join(', ');
+  syncTagChipsFromInput();
+}
+function toggleTagInInput(tag, chip) {
+  const arr = getInputTags();
+  const idx = arr.findIndex(t => t.toLowerCase() === tag.toLowerCase());
+  if (idx >= 0) arr.splice(idx, 1);
+  else arr.push(tag);
+  setInputTags(arr);
+}
+function syncTagChipsFromInput() {
+  const active = new Set(getInputTags().map(t => t.toLowerCase()));
+  document.querySelectorAll('#tag-suggestions .tag-chip').forEach(c => {
+    c.classList.toggle('is-selected', active.has(c.textContent.toLowerCase()));
+  });
+}
+form.tags.addEventListener('input', syncTagChipsFromInput);
+
 loadEditing();
+loadTagSuggestions();
 applyI18n();
 pageReady();

@@ -12,4 +12,5 @@ def signin(username, password):
     return 0, {'_id': str(user['_id']),
                'username': user['username'],
                'name': user['name'],
-               'language': user.get('language', 'de')}
+               'language':   user.get('language', 'de'),
+               'unitSystem': user.get('unitSystem', 'metric')}

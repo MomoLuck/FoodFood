@@ -19,6 +19,8 @@ export function isAuthed() {
 function setAuth(token, user) {
   localStorage.setItem(TOKEN_KEY, token);
   localStorage.setItem(USER_KEY, JSON.stringify(user));
+  // --- sprache aus backend uebernehmen damit die UI sofort in der user-pref-sprache rendert
+  if (user && user.language) localStorage.setItem('ff.lang', user.language);
 }
 function clearAuth() {
   localStorage.removeItem(TOKEN_KEY);

@@ -41,9 +41,10 @@ def getUser(token):
     sessionDB.update_one({'_id': session['_id']}, {'$set': {'expires_at': now + SESSION_TTL}})
 
     return {'_id': str(user['_id']),
-            'username': user['username'],
-            'name': user['name'],
-            'language': user['language']}
+            'username':   user['username'],
+            'name':       user['name'],
+            'language':   user.get('language', 'de'),
+            'unitSystem': user.get('unitSystem', 'metric')}
 
 def deleteSession(token):
     sessionDB.delete_one({'token': token})

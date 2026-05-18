@@ -669,6 +669,31 @@ a.author-chip:hover { color: var(--accent); }
   display: block;
 }
 
+/* --- tag-suggestions chips */
+.tag-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+  align-items: center;
+}
+.tag-suggest-label {
+  font-size: 13px;
+  color: var(--ink-2);
+  margin-right: 4px;
+}
+.tag-chip {
+  font-size: 12px;
+  padding: 3px 10px;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.tag-chip:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.tag-chip.is-selected { background: var(--paper-3); border-color: var(--rule); color: var(--ink); }
+
 /* --- meta-cells (zeit / portionen / level / tags) — sharp inline-grid */
 .editor-meta-row {
   display: grid;
