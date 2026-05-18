@@ -55,10 +55,12 @@ def getFeed(offset, tags=None, level=None, q=None, cookTimeMax=None, authorId=No
                     "title": 1,
                     "description": 1,
                     "cookTime": 1,
+                    "servings": 1,
                     "favouriteCount": {"$ifNull": ["$favouriteCount", 0]},
                     "image_url": 1,
                     "tags": 1,
                     "level": 1,
+                    "is_public": 1,
                     "author": {
                         "id": {"$toString": "$author._id"},
                         "name": "$author.name"
