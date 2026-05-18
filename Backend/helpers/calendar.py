@@ -1,0 +1,144 @@
+from bson import ObjectId
+from datetime import datetime, timedelta, timezone
+from helpers.db import db
+
+calendarDB = db['calendar']
+recipeDB = db['recipes']
+
+# --- date-string (ISO YYYY-MM-DD) -> datetime UTC midnight
+def parseDate(s):
+    if not isinstance(s, str):
+        return None
+    try:
+        d = datetime.strptime(s[:10], '%Y-%m-%d')
+        return d.replace(tzinfo=timezone.utc)
+    except Exception:
+        return None
+
+ALLOWED_MEAL = ('breakfast', 'lunch', 'dinner', 'other')
+
+
+# --- 7 tage ab start (ISO date), liefert array von {date, planned_recipes:[{recipeId, mealType, title, image_url}]}
+def getWeek(userId, startDateStr):
+    try:
+        uoid = ObjectId(userId)
+    except Exception:
+        return 103, None
+
+    start = parseDate(startDateStr)
+    if not start:
+        return 103, None
+    end = start + timedelta(days=7)
+
+    try:
+        days = list(calendarDB.find({
+            'user_id': uoid,
+            'date': {'$gte': start, '$lt': end}
+        }))
+    except Exception as e:
+        print(e)
+        return 105, None
+
+    # --- alle vorkommenden recipe-ids einsammeln und in einem call holen
+    recipeIds = []
+    for d in days:
+        for p in d.get('planned_recipes', []):
+            recipeIds.append(p['recipe_id'])
+    recipes = {}
+    if recipeIds:
+        for r in recipeDB.find({'_id': {'$in': recipeIds}}, {'title': 1, 'image_url': 1, 'cookTime': 1}):
+            recipes[r['_id']] = r
+
+    # --- response shape: 7 tage, leer wenn nichts geplant
+    out = []
+    byDate = {d['date'].date().isoformat(): d for d in days}
+    for i in range(7):
+        day = start + timedelta(days=i)
+        key = day.date().isoformat()
+        existing = byDate.get(key)
+        planned = []
+        if existing:
+            for p in existing.get('planned_recipes', []):
+                r = recipes.get(p['recipe_id'])
+                planned.append({
+                    'recipeId':  str(p['recipe_id']),
+                    'mealType':  p['meal_type'],
+                    'title':     r.get('title') if r else '(gelöscht)',
+                    'image_url': r.get('image_url') if r else None,
+                    'cookTime':  r.get('cookTime') if r else None
+                })
+        out.append({'date': key, 'planned_recipes': planned})
+    return 0, out
+
+
+# --- meal hinzufuegen (upsert auf user_id+date, push in planned_recipes)
+def addMeal(userId, dateStr, recipeId, mealType):
+    try:
+        uoid = ObjectId(userId)
+        roid = ObjectId(recipeId)
+    except Exception:
+        return 103
+    d = parseDate(dateStr)
+    if not d or mealType not in ALLOWED_MEAL:
+        return 103
+    if recipeDB.find_one({'_id': roid}) is None:
+        return 102
+
+    now = datetime.now(timezone.utc)
+    try:
+        existing = calendarDB.find_one({'user_id': uoid, 'date': d})
+        if existing:
+            # --- nicht doppelt das gleiche (rezept + meal-type) reinpacken
+            for p in existing.get('planned_recipes', []):
+                if p['recipe_id'] == roid and p['meal_type'] == mealType:
+                    return 104
+            calendarDB.update_one(
+                {'_id': existing['_id']},
+                {'$push': {'planned_recipes': {'recipe_id': roid, 'meal_type': mealType}},
+                 '$set':  {'updated_at': now}}
+            )
+        else:
+            calendarDB.insert_one({
+                'user_id': uoid,
+                'date': d,
+                'planned_recipes': [{'recipe_id': roid, 'meal_type': mealType}],
+                'created_at': now,
+                'updated_at': now
+            })
+    except Exception as e:
+        print(e)
+        return 105
+    return 0
+
+
+# --- meal entfernen
+def removeMeal(userId, dateStr, recipeId, mealType):
+    try:
+        uoid = ObjectId(userId)
+        roid = ObjectId(recipeId)
+    except Exception:
+        return 103
+    d = parseDate(dateStr)
+    if not d or mealType not in ALLOWED_MEAL:
+        return 103
+
+    try:
+        result = calendarDB.update_one(
+            {'user_id': uoid, 'date': d},
+            {'$pull': {'planned_recipes': {'recipe_id': roid, 'meal_type': mealType}},
+             '$set':  {'updated_at': datetime.now(timezone.utc)}}
+        )
+    except Exception as e:
+        print(e)
+        return 105
+    if result.matched_count == 0:
+        return 102
+    return 0
+
+
+# --- meal verschieben (remove + add atomisch genug)
+def moveMeal(userId, fromDateStr, toDateStr, recipeId, mealType):
+    code = removeMeal(userId, fromDateStr, recipeId, mealType)
+    if code != 0:
+        return code
+    return addMeal(userId, toDateStr, recipeId, mealType)

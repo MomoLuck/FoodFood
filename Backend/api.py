@@ -3,7 +3,7 @@ import uuid
 from PIL import Image, ImageOps
 from flask import Flask, request, jsonify
 from helpers import signin, add_recipe, get_owner_recipes, sessions, get_id_recipe, delete_recipe, edit_recipe, \
-    favourites, get_feed, get_author_of_week, get_user
+    favourites, get_feed, get_author_of_week, get_user, update_user, change_password, calendar as cal_helper, shopping, ai_import
 from helpers import register as register_helper
 
 app = Flask(__name__)
@@ -67,6 +67,30 @@ def register():
         return jsonify({'message': 'Username already taken'}), 409
     else:
         return jsonify({'message': 'Registration failed'}), 500
+
+@app.route('/auth/changepassword', methods=['POST'])
+def changePassword():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+
+    data = request.get_json(silent=True) or {}
+    oldPw = data.get('oldPassword')
+    newPw = data.get('newPassword')
+    if not oldPw or not newPw:
+        return jsonify({'message': 'oldPassword and newPassword required'}), 400
+
+    task = change_password.changePassword(user['_id'], oldPw, newPw)
+    if task == 0:
+        return jsonify({'message': 'Password changed'}), 200
+    elif task == 101:
+        return jsonify({'message': 'Wrong current password'}), 403
+    elif task == 102:
+        return jsonify({'message': 'User not found'}), 404
+    elif task == 103:
+        return jsonify({'message': 'New password must be at least 8 chars with a digit and a special character'}), 400
+    else:
+        return jsonify({'message': 'Failed to change password'}), 500
 
 
 # --- Recipe-CRUD
@@ -298,7 +322,7 @@ def uploadImage():
     return jsonify({'message': 'Image uploaded', 'image_url': f'/uploads/{filename}'}), 200
 
 
-# --- Users (public profile lookup)
+# --- Users (public profile lookup + profile-update)
 @app.route('/users/getuser', methods=['POST'])
 def getUserById():
     if bearerUser() is None:
@@ -318,6 +342,63 @@ def getUserById():
         return jsonify({'message': 'Invalid user id'}), 400
     else:
         return jsonify({'message': 'Failed to load user'}), 500
+
+@app.route('/users/getme', methods=['POST'])
+def getMe():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+    # --- vollstaendigen user (inkl. preferences) aus DB holen, password_hash raus
+    from helpers.db import db
+    from bson import ObjectId
+    u = db['users'].find_one({'_id': ObjectId(user['_id'])}, {'password_hash': 0})
+    if not u:
+        return jsonify({'message': 'User not found'}), 404
+    u['_id'] = str(u['_id'])
+    for k in ('created_at','updated_at'):
+        if k in u and hasattr(u[k], 'isoformat'):
+            u[k] = u[k].isoformat()
+    return jsonify({'message': 'Me retrieved', 'user': u}), 200
+
+@app.route('/users/updateprofile', methods=['POST'])
+def updateProfile():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+
+    data = request.get_json(silent=True) or {}
+    task = update_user.updateUserProfile(user['_id'], data)
+    if task == 0:
+        return jsonify({'message': 'Profile updated'}), 200
+    elif task == 102:
+        return jsonify({'message': 'User not found'}), 404
+    elif task == 103:
+        return jsonify({'message': 'Nothing valid to update'}), 400
+    else:
+        return jsonify({'message': 'Failed to update profile'}), 500
+
+@app.route('/users/updateusername', methods=['POST'])
+def updateUsername():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+
+    data = request.get_json(silent=True) or {}
+    newUsername = data.get('username')
+    if not newUsername:
+        return jsonify({'message': 'username required'}), 400
+
+    task = update_user.updateUsername(user['_id'], newUsername)
+    if task == 0:
+        return jsonify({'message': 'Username updated'}), 200
+    elif task == 102:
+        return jsonify({'message': 'User not found'}), 404
+    elif task == 103:
+        return jsonify({'message': 'Invalid username (3-20 chars)'}), 400
+    elif task == 104:
+        return jsonify({'message': 'Username already taken'}), 409
+    else:
+        return jsonify({'message': 'Failed to update username'}), 500
 
 
 # --- Favourites
@@ -383,10 +464,301 @@ def getFavourites():
 
 
 # --- Calendar
+@app.route('/calendar/getweek', methods=['POST'])
+def calendarGetWeek():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+
+    data = request.get_json(silent=True) or {}
+    start = data.get('start')
+    if not isinstance(start, str):
+        return jsonify({'message': 'start (ISO date) required'}), 400
+
+    task, week = cal_helper.getWeek(user['_id'], start)
+    if task == 0:
+        return jsonify({'message': 'Week retrieved', 'week': week}), 200
+    elif task == 103:
+        return jsonify({'message': 'Invalid date'}), 400
+    else:
+        return jsonify({'message': 'Failed to load week'}), 500
+
+@app.route('/calendar/addmeal', methods=['POST'])
+def calendarAddMeal():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+
+    data = request.get_json(silent=True) or {}
+    task = cal_helper.addMeal(user['_id'], data.get('date'), data.get('recipeId'), data.get('mealType', 'other'))
+    if task == 0:
+        return jsonify({'message': 'Meal added'}), 200
+    elif task == 102:
+        return jsonify({'message': 'Recipe not found'}), 404
+    elif task == 103:
+        return jsonify({'message': 'Invalid input'}), 400
+    elif task == 104:
+        return jsonify({'message': 'Already planned for this slot'}), 409
+    else:
+        return jsonify({'message': 'Failed to add meal'}), 500
+
+@app.route('/calendar/removemeal', methods=['POST'])
+def calendarRemoveMeal():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+
+    data = request.get_json(silent=True) or {}
+    task = cal_helper.removeMeal(user['_id'], data.get('date'), data.get('recipeId'), data.get('mealType', 'other'))
+    if task == 0:
+        return jsonify({'message': 'Meal removed'}), 200
+    elif task == 102:
+        return jsonify({'message': 'Day not found'}), 404
+    elif task == 103:
+        return jsonify({'message': 'Invalid input'}), 400
+    else:
+        return jsonify({'message': 'Failed to remove meal'}), 500
+
+@app.route('/calendar/movemeal', methods=['POST'])
+def calendarMoveMeal():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+
+    data = request.get_json(silent=True) or {}
+    task = cal_helper.moveMeal(user['_id'], data.get('fromDate'), data.get('toDate'),
+                                data.get('recipeId'), data.get('mealType', 'other'))
+    if task == 0:
+        return jsonify({'message': 'Meal moved'}), 200
+    elif task == 102:
+        return jsonify({'message': 'Source not found'}), 404
+    elif task == 103:
+        return jsonify({'message': 'Invalid input'}), 400
+    else:
+        return jsonify({'message': 'Failed to move meal'}), 500
+
 
 # --- Shopping
+@app.route('/shopping/getlists', methods=['POST'])
+def shoppingGetLists():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+    task, lists = shopping.getListsForUser(user['_id'])
+    if task == 0:
+        return jsonify({'message': 'Lists retrieved', 'lists': lists}), 200
+    return jsonify({'message': 'Failed', 'lists': []}), 500
+
+@app.route('/shopping/generaterecipe', methods=['POST'])
+def shoppingGenerateRecipe():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+    data = request.get_json(silent=True) or {}
+    if not data.get('recipeId') or not data.get('servings'):
+        return jsonify({'message': 'recipeId and servings required'}), 400
+    task, lid = shopping.generateForRecipe(user['_id'], data['recipeId'], data['servings'])
+    if task == 0:
+        return jsonify({'message': 'List generated', 'listId': lid}), 200
+    elif task == 102:
+        return jsonify({'message': 'Recipe not found'}), 404
+    elif task == 103:
+        return jsonify({'message': 'Invalid input'}), 400
+    else:
+        return jsonify({'message': 'Failed to generate'}), 500
+
+@app.route('/shopping/generateweek', methods=['POST'])
+def shoppingGenerateWeek():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+    data = request.get_json(silent=True) or {}
+    start = data.get('start')
+    if not isinstance(start, str):
+        return jsonify({'message': 'start (ISO date) required'}), 400
+    task, created = shopping.generateForWeek(user['_id'], start)
+    if task == 0:
+        return jsonify({'message': 'Generated from week', 'created': created}), 200
+    elif task == 103:
+        return jsonify({'message': 'Invalid input'}), 400
+    else:
+        return jsonify({'message': 'Failed to generate'}), 500
+
+@app.route('/shopping/toggleitem', methods=['POST'])
+def shoppingToggleItem():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+    data = request.get_json(silent=True) or {}
+    task = shopping.toggleItem(user['_id'], data.get('listId'), data.get('itemIndex'))
+    if task == 0:
+        return jsonify({'message': 'Toggled'}), 200
+    elif task == 102:
+        return jsonify({'message': 'List not found'}), 404
+    elif task == 103:
+        return jsonify({'message': 'Invalid input'}), 400
+    else:
+        return jsonify({'message': 'Failed'}), 500
+
+@app.route('/shopping/deletelist', methods=['POST'])
+def shoppingDeleteList():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+    data = request.get_json(silent=True) or {}
+    task = shopping.deleteList(user['_id'], data.get('listId'))
+    if task == 0:
+        return jsonify({'message': 'List deleted'}), 200
+    elif task == 102:
+        return jsonify({'message': 'List not found'}), 404
+    elif task == 103:
+        return jsonify({'message': 'Invalid id'}), 400
+    else:
+        return jsonify({'message': 'Failed'}), 500
+
+@app.route('/shopping/clearchecked', methods=['POST'])
+def shoppingClearChecked():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+    task, count = shopping.clearChecked(user['_id'])
+    if task == 0:
+        return jsonify({'message': 'Cleared', 'affected': count}), 200
+    return jsonify({'message': 'Failed'}), 500
+
+# --- Extras (freie eintraege)
+@app.route('/shopping/extras/get', methods=['POST'])
+def shoppingExtrasGet():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+    task, items = shopping.getExtras(user['_id'])
+    if task == 0:
+        return jsonify({'message': 'Extras retrieved', 'extras': items}), 200
+    return jsonify({'message': 'Failed', 'extras': []}), 500
+
+@app.route('/shopping/extras/add', methods=['POST'])
+def shoppingExtrasAdd():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+    data = request.get_json(silent=True) or {}
+    task, eid = shopping.addExtra(user['_id'], data.get('name', ''))
+    if task == 0:
+        return jsonify({'message': 'Added', 'id': eid}), 200
+    elif task == 103:
+        return jsonify({'message': 'Invalid input'}), 400
+    else:
+        return jsonify({'message': 'Failed'}), 500
+
+@app.route('/shopping/extras/toggle', methods=['POST'])
+def shoppingExtrasToggle():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+    data = request.get_json(silent=True) or {}
+    task = shopping.toggleExtra(user['_id'], data.get('extraId'))
+    if task == 0:
+        return jsonify({'message': 'Toggled'}), 200
+    elif task == 102:
+        return jsonify({'message': 'Not found'}), 404
+    elif task == 103:
+        return jsonify({'message': 'Invalid id'}), 400
+    else:
+        return jsonify({'message': 'Failed'}), 500
+
+@app.route('/shopping/extras/remove', methods=['POST'])
+def shoppingExtrasRemove():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+    data = request.get_json(silent=True) or {}
+    task = shopping.removeExtra(user['_id'], data.get('extraId'))
+    if task == 0:
+        return jsonify({'message': 'Removed'}), 200
+    elif task == 102:
+        return jsonify({'message': 'Not found'}), 404
+    elif task == 103:
+        return jsonify({'message': 'Invalid id'}), 400
+    else:
+        return jsonify({'message': 'Failed'}), 500
+
 
 # --- AI
+@app.route('/ai/importurl', methods=['POST'])
+def aiImportUrl():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+
+    data = request.get_json(silent=True) or {}
+    provider = data.get('provider')
+    apiKey   = data.get('apiKey')
+    url      = data.get('url')
+
+    # --- fallback: provider/key aus user-doc wenn nicht im body mitgeschickt
+    if not provider or not apiKey:
+        from helpers.db import db
+        from bson import ObjectId
+        u = db['users'].find_one({'_id': ObjectId(user['_id'])}, {'aiProvider': 1, 'aiApiKey': 1})
+        provider = provider or (u or {}).get('aiProvider')
+        apiKey   = apiKey   or (u or {}).get('aiApiKey')
+
+    if not provider or provider not in ('openai','gemini','claude','grok'):
+        return jsonify({'message': 'Provider not configured (openai/gemini/claude/grok)'}), 400
+    if not apiKey:
+        return jsonify({'message': 'API key not configured'}), 400
+    if not url:
+        return jsonify({'message': 'url required'}), 400
+
+    task, result = ai_import.importFromUrl(provider, apiKey, url)
+    if task == 0:
+        return jsonify({'message': 'Imported', 'recipe': result}), 200
+    elif task == 102:
+        return jsonify({'message': 'URL fetch failed', 'detail': result}), 502
+    elif task == 103:
+        return jsonify({'message': 'Invalid input'}), 400
+    else:
+        return jsonify({'message': 'AI import failed', 'detail': result}), 500
+
+
+@app.route('/ai/importimage', methods=['POST'])
+def aiImportImage():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+
+    if 'file' not in request.files:
+        return jsonify({'message': 'No file provided'}), 400
+
+    provider = request.form.get('provider')
+    apiKey   = request.form.get('apiKey')
+
+    if not provider or not apiKey:
+        from helpers.db import db
+        from bson import ObjectId
+        u = db['users'].find_one({'_id': ObjectId(user['_id'])}, {'aiProvider': 1, 'aiApiKey': 1})
+        provider = provider or (u or {}).get('aiProvider')
+        apiKey   = apiKey   or (u or {}).get('aiApiKey')
+
+    if not provider or provider not in ('openai','gemini','claude','grok'):
+        return jsonify({'message': 'Provider not configured (openai/gemini/claude/grok)'}), 400
+    if not apiKey:
+        return jsonify({'message': 'API key not configured'}), 400
+
+    file = request.files['file']
+    if request.content_length is not None and request.content_length > MAX_BYTES:
+        return jsonify({'message': f'File too large (max {MAX_BYTES} bytes)'}), 413
+    fileBytes = file.read()
+    mimeType  = file.mimetype or 'image/jpeg'
+
+    task, result = ai_import.importFromImage(provider, apiKey, fileBytes, mimeType)
+    if task == 0:
+        return jsonify({'message': 'Imported', 'recipe': result}), 200
+    elif task == 103:
+        return jsonify({'message': 'Invalid input'}), 400
+    else:
+        return jsonify({'message': 'AI import failed', 'detail': result}), 500
 
 
 if __name__ == '__main__':
