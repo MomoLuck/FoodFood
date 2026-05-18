@@ -35,6 +35,13 @@ def addRecipe(ownerId, title, description, isPublic, servings, cookTime, ingredi
             'unit':     i.get('unit', ''),
             'category': i.get('category', 'other')
         } for i in (ingredients or [])]
+        # --- steps als objekte normalisieren ({title, text}). string-fallback fuer alte clients
+        normSteps = []
+        for s in (steps or []):
+            if isinstance(s, str):
+                normSteps.append({'title': '', 'text': s})
+            elif isinstance(s, dict):
+                normSteps.append({'title': str(s.get('title','')), 'text': str(s.get('text',''))})
         now = datetime.now(timezone.utc)
         doc = {'owner_id': ownerOid,
                'title': title,
@@ -44,7 +51,7 @@ def addRecipe(ownerId, title, description, isPublic, servings, cookTime, ingredi
                'cookTime': int(cookTime),
                'favouriteCount': 0,
                'ingredients': normIngredients,
-               'steps': steps,
+               'steps': normSteps,
                'tags': tags,
                'image_url': imageUrl,
                'nutrients': nutrients,

@@ -47,7 +47,14 @@ db.createCollection("recipes", {
                     },
                 steps: {
                     bsonType: "array",
-                    items: { bsonType: "string" }
+                    items: {
+                        bsonType: "object",
+                        required: ["text"],
+                        properties: {
+                            title: { bsonType: "string" },
+                            text:  { bsonType: "string" }
+                            }
+                        }
                     },
                 tags: {
                     bsonType: "array",

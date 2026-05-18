@@ -30,6 +30,14 @@ def editRecipe(ownerId, recipeId, changes):
                 'unit':     i.get('unit', ''),
                 'category': i.get('category', 'other')
             } for i in (update['ingredients'] or [])]
+        if 'steps' in update:
+            ns = []
+            for s in (update['steps'] or []):
+                if isinstance(s, str):
+                    ns.append({'title': '', 'text': s})
+                elif isinstance(s, dict):
+                    ns.append({'title': str(s.get('title','')), 'text': str(s.get('text',''))})
+            update['steps'] = ns
     except (ValueError, TypeError):
         return 103
 

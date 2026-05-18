@@ -36,15 +36,19 @@ function ingredientRow(i = { qty: '', unit: '', name: '' }) {
   `;
   return li;
 }
-function stepRow(text = '') {
+function stepRow(step = { title: '', text: '' }) {
+  // --- backward-compat: string-only step
+  if (typeof step === 'string') step = { title: '', text: step };
   const li = document.createElement('li');
-  li.className = 'row-item';
+  li.className = 'row-item step-row';
   li.draggable = true;
-  // --- step-num wird per CSS counter dynamisch über ol-counter gemacht; hier eine badge mit ::before
   li.innerHTML = `
     <span class="row-handle" aria-hidden="true">⋮⋮</span>
     <span class="step-num-badge" aria-hidden="true"></span>
-    <textarea class="row-input step-text" rows="2" placeholder="${t('editor.step.placeholder')}">${text}</textarea>
+    <div class="step-fields">
+      <input class="row-input step-title" type="text" value="${step.title || ''}" placeholder="${t('editor.step.titlePh') || 'Titel (optional)'}">
+      <textarea class="row-input step-text" rows="2" placeholder="${t('editor.step.placeholder')}">${step.text || ''}</textarea>
+    </div>
     <button class="row-remove" type="button" data-remove aria-label="entfernen">×</button>
   `;
   return li;
@@ -299,8 +303,11 @@ function collectForm() {
   })).filter(i => i.name.trim());
 
   const steps = [...stepList.querySelectorAll('.row-item')]
-    .map(li => li.querySelector('.step-text').value.trim())
-    .filter(Boolean);
+    .map(li => ({
+      title: li.querySelector('.step-title') ? li.querySelector('.step-title').value.trim() : '',
+      text:  li.querySelector('.step-text').value.trim()
+    }))
+    .filter(s => s.text);
 
   return {
     title:    form.title.value.trim(),

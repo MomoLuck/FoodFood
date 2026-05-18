@@ -42,10 +42,10 @@ rid = db.recipes.insert_one({
         {'name': 'Petersilie', 'amount': 10.0, 'unit': 'g', 'category': 'Kräuter'}
     ],
     'steps': [
-        'Spaghetti in Salzwasser al dente kochen.',
-        'Knoblauch in dünne Scheiben schneiden.',
-        'Olivenöl mit Knoblauch und Chili sanft anziehen.',
-        'Spaghetti abgießen, mit Öl mischen, Petersilie drüber.'
+        {'title': 'Pasta', 'text': 'Spaghetti in Salzwasser al dente kochen.'},
+        {'title': 'Knoblauch', 'text': 'Knoblauch in dünne Scheiben schneiden.'},
+        {'title': 'Öl anziehen', 'text': 'Olivenöl mit Knoblauch und Chili sanft anziehen.'},
+        {'title': 'Anrichten', 'text': 'Spaghetti abgießen, mit Öl mischen, Petersilie drüber.'}
     ],
     'tags': ['italienisch', 'schnell', 'vegetarisch'],
     'image_url': None,

@@ -93,12 +93,19 @@ function render(recipe) {
       <section class="steps">
         <h3>${t('recipe.steps')}</h3>
         <ol class="steps-list">
-          ${recipe.steps.map((s, i) => `
+          ${recipe.steps.map((s, i) => {
+            // --- backward-compat: string-step
+            const obj = (typeof s === 'string') ? { title: '', text: s } : s;
+            return `
             <li>
               <span class="step-num">${i + 1}</span>
-              <span class="step-text">${s}</span>
+              <div class="step-body">
+                ${obj.title ? `<div class="step-title">${obj.title}</div>` : ''}
+                <span class="step-text">${obj.text || ''}</span>
+              </div>
             </li>
-          `).join('')}
+          `;
+          }).join('')}
         </ol>
       </section>
     </div>
