@@ -21,8 +21,8 @@
         <header class="profile-header">
           <div class="avatar lg" id="profile-avatar">MB</div>
           <div>
-            <h1 class="serif page-title"><span id="profile-name">Moritz Böhmwalder</span><em>.</em></h1>
-            <p class="muted"><span id="profile-username">moritz</span> · <span data-i18n="profile.subtitle">seit 2026 dabei</span></p>
+            <h1 class="serif page-title"><span id="profile-name">—</span><em>.</em></h1>
+            <p><span id="profile-username">—</span></p>
           </div>
         </header>
 
@@ -31,50 +31,72 @@
           <button class="tab" type="button" data-pane="praef" data-i18n="profile.tab.prefs">Präferenzen</button>
           <button class="tab" type="button" data-pane="ki" data-i18n="profile.tab.ai">KI</button>
           <button class="tab" type="button" data-pane="daten" data-i18n="profile.tab.data">Daten</button>
-          <button class="tab" type="button" data-pane="info" data-i18n="profile.tab.info">Info</button>
         </nav>
 
+        <!-- Konto -->
         <section class="pane" data-pane="konto">
           <h3 data-i18n="profile.acc.title">Kontodaten</h3>
           <div class="grid cols-2">
-            <label class="field"><span class="label" data-i18n="profile.acc.username">Username</span><input class="input" id="acc-username" value="moritz"></label>
-            <label class="field"><span class="label" data-i18n="profile.acc.displayName">Anzeigename</span><input class="input" id="acc-name" value="Moritz Böhmwalder"></label>
-            <label class="field span-2"><span class="label" data-i18n="profile.acc.newPass">Neues Passwort</span><input class="input" type="password" placeholder="••••••••"></label>
+            <label class="field"><span class="label" data-i18n="profile.acc.username">Username</span><input class="input" id="acc-username"></label>
+            <label class="field"><span class="label" data-i18n="profile.acc.displayName">Anzeigename</span><input class="input" id="acc-name"></label>
           </div>
           <div class="row" style="margin-top:18px;gap:12px">
-            <button class="btn primary" data-i18n="common.save">Speichern</button>
+            <button class="btn primary" id="save-account-btn" data-i18n="common.save">Speichern</button>
             <button class="btn danger" type="button" id="logout-btn" data-i18n="profile.acc.logout">Abmelden</button>
+          </div>
+
+          <h3 style="margin-top:36px" data-i18n="profile.acc.changepw">Passwort ändern</h3>
+          <div class="grid cols-2">
+            <label class="field span-2"><span class="label" data-i18n="profile.acc.oldPw">Aktuelles Passwort</span><input class="input" type="password" id="old-pw" placeholder="••••••••"></label>
+            <label class="field span-2"><span class="label" data-i18n="profile.acc.newPw">Neues Passwort</span><input class="input" type="password" id="new-pw" placeholder="••••••••"></label>
+          </div>
+          <div class="row" style="margin-top:18px">
+            <button class="btn primary" id="save-pw-btn" data-i18n="profile.acc.savePw">Passwort speichern</button>
           </div>
         </section>
 
+        <!-- Praeferenzen -->
         <section class="pane" data-pane="praef" hidden>
           <h3 data-i18n="profile.prefs.title">Präferenzen</h3>
-          <label class="field"><span class="label" data-i18n="profile.prefs.servings">Standard-Portionen</span><input class="input" type="number" value="4" min="1"></label>
-          <label class="field">
-            <span class="label" data-i18n="profile.prefs.units">Einheitensystem</span>
-            <select class="input"><option data-i18n="profile.prefs.metric">metrisch</option><option data-i18n="profile.prefs.imperial">imperial</option></select>
-          </label>
-          <label class="checkbox-row" style="margin-top:14px">
-            <span class="checkbox is-checked" data-checkbox></span>
-            <span data-i18n="profile.prefs.veg">Vegetarische Rezepte hervorheben</span>
-          </label>
-
+          <div class="grid cols-2">
+            <label class="field"><span class="label" data-i18n="profile.prefs.servings">Standard-Portionen</span><input class="input" type="number" id="pref-servings" min="1" max="20" value="4"></label>
+            <label class="field">
+              <span class="label" data-i18n="profile.prefs.units">Einheitensystem</span>
+              <select class="input" id="pref-units">
+                <option value="metric" data-i18n="profile.prefs.metric">metrisch</option>
+                <option value="imperial" data-i18n="profile.prefs.imperial">imperial</option>
+              </select>
+            </label>
+          </div>
           <div class="field" style="margin-top:22px">
             <span class="label" data-i18n="profile.prefs.lang">Sprache</span>
             <div class="lang-switcher" id="lang-switcher"></div>
           </div>
+          <div class="row" style="margin-top:18px">
+            <button class="btn primary" id="save-prefs-btn" data-i18n="common.save">Speichern</button>
+          </div>
         </section>
 
+        <!-- KI -->
         <section class="pane" data-pane="ki" hidden>
           <h3 data-i18n="profile.ai.title">KI-Integration</h3>
-          <p class="muted" data-i18n="profile.ai.note">API-Key wird nur lokal gespeichert. Ohne Key sind KI-Features deaktiviert.</p>
+          <p data-i18n="profile.ai.note">API-Key wird im Backend gespeichert (unverschlüsselt im dev-mode). Ohne Key sind KI-Features deaktiviert.</p>
           <label class="field"><span class="label" data-i18n="profile.ai.provider">Provider</span>
-            <select class="input"><option>OpenAI</option><option>Gemini</option></select>
+            <select class="input" id="ai-provider">
+              <option value="">— wählen —</option>
+              <option value="openai">OpenAI</option>
+              <option value="claude">Anthropic Claude</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="grok">xAI Grok</option>
+            </select>
           </label>
-          <label class="field"><span class="label" data-i18n="profile.ai.key">API-Key</span><input class="input" type="password" placeholder="sk-…"></label>
-          <button class="btn primary" data-i18n="common.save">Speichern</button>
+          <label class="field"><span class="label" data-i18n="profile.ai.key">API-Key</span><input class="input" type="password" id="ai-key" placeholder="sk-… / AIz… / xai-… / etc."></label>
+          <div class="row" style="margin-top:18px">
+            <button class="btn primary" id="save-ai-btn" data-i18n="common.save">Speichern</button>
+          </div>
         </section>
 
+        <!-- Daten -->
         <section class="pane" data-pane="daten" hidden>
           <h3 data-i18n="profile.data.title">Daten</h3>
           <div class="row" style="gap:12px;flex-wrap:wrap">
@@ -82,15 +104,6 @@
             <button class="btn" data-i18n="profile.data.import">Daten importieren</button>
             <button class="btn" style="border-color:var(--danger);color:var(--danger)" data-i18n="profile.data.delete">Konto löschen</button>
           </div>
-        </section>
-
-        <section class="pane" data-pane="info" hidden>
-          <h3 data-i18n="profile.info.title">Über</h3>
-          <dl class="info-list">
-            <div><dt data-i18n="profile.info.version">Version</dt><dd>0.1 mockup</dd></div>
-            <div><dt data-i18n="profile.info.school">Schule</dt><dd>HTL Krems</dd></div>
-            <div><dt data-i18n="profile.info.team">Projektgruppe</dt><dd>FoodFood</dd></div>
-          </dl>
         </section>
       </div>
     </main>

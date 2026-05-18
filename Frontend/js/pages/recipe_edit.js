@@ -1,6 +1,6 @@
 import { renderSidebar } from '../common/sidebar.js';
 import { requireAuth } from '../common/auth.js';
-import { getRecipeById, createRecipe, updateRecipe, uploadImage } from '../common/api.js';
+import { getRecipeById, createRecipe, updateRecipe, uploadImage, aiImportFromUrl, aiImportFromImage } from '../common/api.js';
 import { t, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
 
@@ -172,25 +172,115 @@ document.getElementById('add-step').addEventListener('click',       () => { step
   });
 });
 
-// --- KI-Import modal
-const aiModal     = document.getElementById('ai-modal');
-const aiOpenBtn   = document.getElementById('ai-open-btn');
-const aiCloseBtn  = document.getElementById('ai-close-btn');
-const aiCancelBtn = document.getElementById('ai-cancel-btn');
-const aiImportBtn = document.getElementById('ai-import-btn');
-const aiUrlInput  = document.getElementById('ai-url-input');
+// --- KI-Import modal: tabs URL | Bild
+const aiModal      = document.getElementById('ai-modal');
+const aiOpenBtn    = document.getElementById('ai-open-btn');
+const aiCloseBtn   = document.getElementById('ai-close-btn');
+const aiCancelBtn  = document.getElementById('ai-cancel-btn');
+const aiImportBtn  = document.getElementById('ai-import-btn');
+const aiUrlInput   = document.getElementById('ai-url-input');
+const aiImageDrop  = document.getElementById('ai-image-drop');
+const aiImageInput = document.getElementById('ai-image-input');
+const aiImagePreview = aiImageDrop.querySelector('.image-drop-preview');
+const aiStatus     = document.getElementById('ai-status');
+
+let aiTab = 'url';          // 'url' oder 'image'
+let aiImageFile = null;
+
+function setAiTab(tab) {
+  aiTab = tab;
+  document.querySelectorAll('[data-ai-tab]').forEach(el => el.classList.toggle('is-active', el.dataset.aiTab === tab));
+  document.querySelectorAll('[data-ai-pane]').forEach(el => el.hidden = el.dataset.aiPane !== tab);
+}
+document.querySelectorAll('[data-ai-tab]').forEach(el => el.addEventListener('click', () => setAiTab(el.dataset.aiTab)));
 
 function openAiModal()  { aiModal.hidden = false; setTimeout(() => aiUrlInput.focus(), 50); }
-function closeAiModal() { aiModal.hidden = true; aiUrlInput.value = ''; }
+function closeAiModal() {
+  aiModal.hidden = true;
+  aiUrlInput.value = '';
+  aiImageInput.value = '';
+  aiImageFile = null;
+  aiImagePreview.hidden = true;
+  aiImagePreview.removeAttribute('src');
+  aiImageDrop.querySelector('.image-drop-hint').hidden = false;
+  aiStatus.hidden = true;
+  aiStatus.textContent = '';
+  setAiTab('url');
+}
 
 aiOpenBtn.addEventListener('click', openAiModal);
 aiCloseBtn.addEventListener('click', closeAiModal);
 aiCancelBtn.addEventListener('click', closeAiModal);
 aiModal.addEventListener('click', (e) => { if (e.target === aiModal) closeAiModal(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !aiModal.hidden) closeAiModal(); });
-aiImportBtn.addEventListener('click', () => {
-  // --- backend-endpoint kommt spaeter (deadline 28.05.). vorerst placeholder.
-  alert(t('editor.ai.notReady') || 'KI-Import ist noch nicht eingebaut. URL gemerkt: ' + aiUrlInput.value);
+
+// --- image-drop wiring fuer den AI-tab
+aiImageDrop.addEventListener('click', () => aiImageInput.click());
+aiImageDrop.addEventListener('dragover',  e => { e.preventDefault(); aiImageDrop.classList.add('is-drop'); });
+aiImageDrop.addEventListener('dragleave', () => aiImageDrop.classList.remove('is-drop'));
+aiImageDrop.addEventListener('drop', e => {
+  e.preventDefault();
+  aiImageDrop.classList.remove('is-drop');
+  const file = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (file) handleAiImage(file);
+});
+aiImageInput.addEventListener('change', () => {
+  const file = aiImageInput.files && aiImageInput.files[0];
+  if (file) handleAiImage(file);
+});
+function handleAiImage(file) {
+  aiImageFile = file;
+  aiImagePreview.src = URL.createObjectURL(file);
+  aiImagePreview.hidden = false;
+  aiImageDrop.querySelector('.image-drop-hint').hidden = true;
+}
+
+// --- recipe-json vom backend ins form uebernehmen
+function fillFromRecipe(r) {
+  if (r.title)       form.title.value    = r.title;
+  if (r.description) form.blurb.value    = r.description;
+  if (r.cookTime)    form.cookTime.value = r.cookTime;
+  if (r.servings)    form.portions.value = r.servings;
+  if (r.level && ['easy','medium','hard'].includes(r.level)) form.level.value = r.level;
+  if (Array.isArray(r.tags))        form.tags.value = r.tags.join(', ');
+
+  // --- ingredients + steps ersetzen
+  if (Array.isArray(r.ingredients)) {
+    ingList.innerHTML = '';
+    r.ingredients.forEach(i => ingList.appendChild(ingredientRow({
+      qty:  i.amount != null ? String(i.amount) : '',
+      unit: i.unit || '',
+      name: i.name || ''
+    })));
+  }
+  if (Array.isArray(r.steps)) {
+    stepList.innerHTML = '';
+    r.steps.forEach(s => stepList.appendChild(stepRow(typeof s === 'string' ? s : (s.text || ''))));
+    renumberSteps();
+  }
+}
+
+aiImportBtn.addEventListener('click', async () => {
+  aiImportBtn.disabled = true;
+  aiStatus.hidden = false;
+  aiStatus.textContent = t('editor.ai.loading') || 'Lade KI-Antwort…';
+
+  let res;
+  if (aiTab === 'url') {
+    const url = aiUrlInput.value.trim();
+    if (!url) { aiStatus.textContent = 'URL fehlt'; aiImportBtn.disabled = false; return; }
+    res = await aiImportFromUrl(url);
+  } else {
+    if (!aiImageFile) { aiStatus.textContent = 'Bild fehlt'; aiImportBtn.disabled = false; return; }
+    res = await aiImportFromImage(aiImageFile);
+  }
+
+  aiImportBtn.disabled = false;
+  if (!res.ok) { aiStatus.textContent = '❌ ' + (res.error || 'Fehler'); return; }
+
+  const recipe = res.data && res.data.recipe;
+  if (!recipe) { aiStatus.textContent = '❌ Keine Rezept-Daten erhalten'; return; }
+  fillFromRecipe(recipe);
   closeAiModal();
 });
 

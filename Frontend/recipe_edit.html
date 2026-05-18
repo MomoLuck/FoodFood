@@ -118,12 +118,30 @@
         <button type="button" class="modal-close" id="ai-close-btn">×</button>
       </div>
       <div class="modal-body">
-        <p class="muted" data-i18n="editor.ai.desc">Rezept aus URL importieren — Bild, Zutaten und Schritte werden ausgelesen.</p>
-        <label class="field" style="margin-top:14px">
-          <span class="label">URL</span>
-          <input class="input" name="ai-url" id="ai-url-input" type="url" placeholder="https://…">
-        </label>
-        <p class="muted small mt-12" data-i18n="editor.ai.note">Benötigt einen API-Key in den Einstellungen.</p>
+        <nav class="tabs" style="margin-bottom:14px">
+          <button class="tab is-active" type="button" data-ai-tab="url" data-i18n="editor.ai.tab.url">URL</button>
+          <button class="tab" type="button" data-ai-tab="image" data-i18n="editor.ai.tab.image">Bild</button>
+        </nav>
+
+        <div data-ai-pane="url">
+          <p data-i18n="editor.ai.desc">Rezept aus URL importieren — Bild, Zutaten und Schritte werden ausgelesen.</p>
+          <label class="field" style="margin-top:14px">
+            <span class="label">URL</span>
+            <input class="input" name="ai-url" id="ai-url-input" type="url" placeholder="https://…">
+          </label>
+        </div>
+
+        <div data-ai-pane="image" hidden>
+          <p data-i18n="editor.ai.descImage">Foto vom Rezept (Kochbuch, Notizzettel etc.) hochladen — KI erkennt Zutaten und Schritte.</p>
+          <div class="image-drop" id="ai-image-drop" tabindex="0" role="button" style="margin-top:14px">
+            <span class="image-drop-hint" data-i18n="editor.ai.imageDrop">Bild hierher ziehen oder klicken</span>
+            <img class="image-drop-preview" alt="" hidden>
+          </div>
+          <input id="ai-image-input" type="file" accept="image/*" hidden>
+        </div>
+
+        <p class="small mt-12" id="ai-note" data-i18n="editor.ai.note">Benötigt einen Provider + API-Key im Profil.</p>
+        <p class="small" id="ai-status" hidden></p>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn ghost" id="ai-cancel-btn" data-i18n="common.cancel">Abbrechen</button>

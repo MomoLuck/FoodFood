@@ -193,3 +193,108 @@ export async function getUserById(userId) {
   if (!r.ok) return r;
   return { ok: true, data: r.data.user || null };
 }
+
+// --- Me + profile-updates
+export async function getMe() {
+  const r = await postJson('/users/getme', {});
+  if (!r.ok) return r;
+  return { ok: true, data: r.data.user || null };
+}
+
+export async function updateProfile(changes) {
+  return postJson('/users/updateprofile', changes);
+}
+
+export async function updateUsername(username) {
+  return postJson('/users/updateusername', { username });
+}
+
+export async function changePassword(oldPassword, newPassword) {
+  return postJson('/auth/changepassword', { oldPassword, newPassword });
+}
+
+
+// --- Calendar
+export async function getCalendarWeek(startDate) {
+  const r = await postJson('/calendar/getweek', { start: startDate });
+  if (!r.ok) return r;
+  return { ok: true, data: r.data.week || [] };
+}
+
+export async function addCalendarMeal(date, recipeId, mealType = 'other') {
+  return postJson('/calendar/addmeal', { date, recipeId, mealType });
+}
+
+export async function removeCalendarMeal(date, recipeId, mealType = 'other') {
+  return postJson('/calendar/removemeal', { date, recipeId, mealType });
+}
+
+export async function moveCalendarMeal(fromDate, toDate, recipeId, mealType = 'other') {
+  return postJson('/calendar/movemeal', { fromDate, toDate, recipeId, mealType });
+}
+
+
+// --- Shopping
+export async function getShoppingLists() {
+  const r = await postJson('/shopping/getlists', {});
+  if (!r.ok) return r;
+  return { ok: true, data: r.data.lists || [] };
+}
+
+export async function generateShoppingForRecipe(recipeId, servings) {
+  return postJson('/shopping/generaterecipe', { recipeId, servings });
+}
+
+export async function generateShoppingForWeek(startDate) {
+  return postJson('/shopping/generateweek', { start: startDate });
+}
+
+export async function toggleShoppingItem(listId, itemIndex) {
+  return postJson('/shopping/toggleitem', { listId, itemIndex });
+}
+
+export async function deleteShoppingList(listId) {
+  return postJson('/shopping/deletelist', { listId });
+}
+
+export async function clearCheckedShopping() {
+  return postJson('/shopping/clearchecked', {});
+}
+
+export async function getShoppingExtras() {
+  const r = await postJson('/shopping/extras/get', {});
+  if (!r.ok) return r;
+  return { ok: true, data: r.data.extras || [] };
+}
+
+export async function addShoppingExtra(name) {
+  return postJson('/shopping/extras/add', { name });
+}
+
+export async function toggleShoppingExtra(extraId) {
+  return postJson('/shopping/extras/toggle', { extraId });
+}
+
+export async function removeShoppingExtra(extraId) {
+  return postJson('/shopping/extras/remove', { extraId });
+}
+
+
+// --- AI-Import (provider+key kommen aus user-profil im backend wenn nicht uebergeben)
+export async function aiImportFromUrl(url) {
+  return postJson('/ai/importurl', { url });
+}
+
+export async function aiImportFromImage(file) {
+  const fd = new FormData();
+  fd.append('file', file);
+  let res;
+  try {
+    res = await apiFetch('/ai/importimage', { method: 'POST', body: fd });
+  } catch (e) {
+    return { ok: false, error: 'Backend nicht erreichbar' };
+  }
+  const data = await res.json().catch(() => ({}));
+  if (res.ok) return { ok: true, data };
+  return { ok: false, error: data.message || 'AI-Import fehlgeschlagen' };
+}
