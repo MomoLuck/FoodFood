@@ -3,7 +3,7 @@ import { addDays, startOfWeek } from '../common/format.js';
 import { getUser, requireAuth } from '../common/auth.js';
 import { firstName } from '../common/name.js';
 import { weekPlan, getRecipe } from '../common/mockdata.js';
-import { listRecipes } from '../common/api.js';
+import { listRecipes, listFeed } from '../common/api.js';
 import { t, getLocaleTag, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
 
@@ -24,18 +24,14 @@ function setGreeting() {
   document.getElementById('greeting').textContent = greet;
 }
 
-// --- hero: rezept fuer heute aus weekplan, sonst erstes mit plan, sonst r1
-function todayRecipe() {
-  const day = new Date().getDay();        // 0=So .. 6=Sa
-  const idx = (day + 6) % 7;              // -> 0=Mo .. 6=So (gleich wie weekplan)
-  const id = weekPlan[idx] || weekPlan.find(Boolean) || 'r1';
-  return getRecipe(id);
-}
-function renderHero() {
+// --- hero: random public rezept (placeholder bis mealplan-backend da is)
+async function renderHero() {
   const slot = document.getElementById('hero-slot');
   if (!slot) return;
-  const r = todayRecipe();
-  if (!r) { slot.outerHTML = ''; return; }
+  const res = await listFeed();
+  const list = res.ok ? res.data : [];
+  if (!list.length) { slot.outerHTML = ''; return; }
+  const r = list[Math.floor(Math.random() * list.length)];
   slot.outerHTML = `
     <a class="panel hero-panel" href="recipe?id=${r.id}">
       <img class="hero-image" src="${r.imageUrl}" alt="${r.title}">
@@ -43,7 +39,7 @@ function renderHero() {
         <div>
           <div class="hero-eyebrow" data-i18n="dash.todayDinner">Heute · Abendessen</div>
           <h2 class="hero-title">${r.title}</h2>
-          <p class="muted">${r.blurb}</p>
+          <p>${r.blurb}</p>
         </div>
         <div>
           <div class="hero-meta">
