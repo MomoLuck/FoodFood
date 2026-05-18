@@ -162,11 +162,12 @@
   font-weight: 600;
 }
 
-/* --- hero (heute) — fixed height + width, clip overflowing text */
+/* --- hero (heute) — fuellt die row-hoehe vom dashboard-row (= so hoch wie das plan-panel daneben) */
 .hero-panel {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  height: 360px;
+  height: 100%;
+  min-height: 360px;
   overflow: hidden;
 }
 .hero-image {
