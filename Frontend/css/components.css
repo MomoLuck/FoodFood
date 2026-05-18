@@ -25,6 +25,7 @@
 }
 .btn.ghost { border-color: transparent; }
 .btn.ghost:hover { background: var(--paper-2); }
+.panel-head .btn.ghost:hover { background: transparent; color: var(--accent); }
 .btn.danger {
   background: var(--danger);
   color: var(--paper);
