@@ -934,10 +934,25 @@ a.author-chip:hover { color: var(--accent); }
   cursor: pointer;
   flex: 1;
 }
+.shop-item .name,
+.shop-item .qty {
+  transition: color 320ms ease, opacity 320ms ease;
+  position: relative;
+}
+.shop-item .name::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 100%;
+  top: 50%;
+  height: 1.5px;
+  background: currentColor;
+  transition: right 320ms ease;
+}
+.shop-item.is-done .name::after { right: 0; }
 .shop-item.is-done .name,
 .shop-item.is-done .qty {
-  text-decoration: line-through;
   color: var(--ink-3);
+  opacity: 0.6;
 }
 .shop-item .qty { font-family: var(--mono); color: var(--ink-2); }
 .shopping-extras { margin-top: 36px; }

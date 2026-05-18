@@ -70,9 +70,7 @@ function renderWeekStrip() {
     const isLast  = i === 6;
     const wd = d.toLocaleDateString(getLocaleTag(), { weekday: 'short' });
     const r  = weekPlan[i] ? getRecipe(weekPlan[i]) : null;
-    const content = r
-      ? `<div class="content">${r.title}</div>`
-      : `<div class="content muted">${t('dash.empty')}</div>`;
+    const content = r ? `<div class="content">${r.title}</div>` : `<div class="content content-empty"></div>`;
     html.push(`
       <a class="week-day ${isToday ? 'is-today' : ''} ${isLast ? 'is-last' : ''}" href="calendar">
         <div>

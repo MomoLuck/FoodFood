@@ -59,7 +59,8 @@ async function postJson(path, body) {
   }
   const data = await res.json().catch(() => ({}));
   if (res.ok) return { ok: true, data };
-  return { ok: false, error: data.message || 'Fehler' };
+  // --- data auch bei error mitliefern, damit frontend backend-details (z.b. detail-feld) anzeigen kann
+  return { ok: false, error: data.message || 'Fehler', data };
 }
 
 

@@ -276,7 +276,13 @@ aiImportBtn.addEventListener('click', async () => {
   }
 
   aiImportBtn.disabled = false;
-  if (!res.ok) { aiStatus.textContent = '❌ ' + (res.error || 'Fehler'); return; }
+  if (!res.ok) {
+    // --- backend gibt manchmal detail (provider/network error) mit. das anzeigen wenn vorhanden
+    const detail = res.data && res.data.detail;
+    const detailMsg = detail ? (typeof detail === 'string' ? detail : (detail.error || JSON.stringify(detail).slice(0, 200))) : '';
+    aiStatus.innerHTML = '❌ ' + (res.error || 'Fehler') + (detailMsg ? `<br><span style="opacity:0.7;font-size:13px">${detailMsg}</span>` : '');
+    return;
+  }
 
   const recipe = res.data && res.data.recipe;
   if (!recipe) { aiStatus.textContent = '❌ Keine Rezept-Daten erhalten'; return; }

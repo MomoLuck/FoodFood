@@ -76,8 +76,18 @@ body.loaded::before, body.loaded::after { opacity: 0; pointer-events: none; }
 @keyframes ff-spin { to { transform: rotate(360deg); } }
 
 /* --- content fade-in nach load */
-.main { opacity: 0; transition: opacity 320ms ease; }
-body.loaded .main { opacity: 1; }
+.main { opacity: 0; transform: translateY(6px); transition: opacity 360ms ease, transform 360ms ease; }
+body.loaded .main { opacity: 1; transform: none; }
+
+/* --- generische transitions auf interaktive elemente */
+.btn, .recipe-card, .week-day, .recipe-chip, .lang-pill, .tab, .pool-item,
+.shop-item label, .shop-item .checkbox {
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease,
+              opacity 180ms ease, transform 180ms ease;
+}
+.recipe-card:hover { transform: translateY(-2px); }
+.recipe-card .image { transition: transform 480ms ease; }
+.recipe-card:hover .image { transform: scale(1.04); }
 
 .row { display: flex; align-items: center; gap: 12px; }
 .spacer { flex: 1; }
