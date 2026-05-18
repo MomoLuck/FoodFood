@@ -175,8 +175,6 @@
   height: 100%;
   object-fit: cover;
   object-position: 50% 50%;
-  transform: scale(1.1);
-  transform-origin: center center;
   border-right: 1.5px solid var(--rule);
   display: block;
 }
@@ -258,8 +256,6 @@
   aspect-ratio: 4 / 3;
   object-fit: cover;
   object-position: 50% 50%;
-  transform: scale(1.12);
-  transform-origin: center center;
   border-bottom: 1.5px solid var(--rule);
 }
 .recipe-card .title {
@@ -394,8 +390,6 @@
   height: 100%;
   object-fit: cover;
   object-position: 50% 50%;
-  transform: scale(1.08);
-  transform-origin: center center;
   border-right: 1.5px solid var(--rule);
 }
 .recipe-hero-meta {
