@@ -175,6 +175,8 @@
   height: 100%;
   object-fit: cover;
   object-position: 50% 50%;
+  transform: scale(1.1);
+  transform-origin: center center;
   border-right: 1.5px solid var(--rule);
   display: block;
 }
@@ -247,6 +249,7 @@
   border: 1.5px solid var(--rule);
   background: var(--paper);
   color: var(--ink);
+  overflow: hidden;
 }
 .recipe-card:hover { background: var(--paper-2); }
 .recipe-card .image {
@@ -255,6 +258,8 @@
   aspect-ratio: 4 / 3;
   object-fit: cover;
   object-position: 50% 50%;
+  transform: scale(1.12);
+  transform-origin: center center;
   border-bottom: 1.5px solid var(--rule);
 }
 .recipe-card .title {
@@ -381,12 +386,16 @@
   border: 1.5px solid var(--rule);
   background: var(--paper);
   min-height: 420px;
+  overflow: hidden;
 }
 .recipe-hero-image {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 50%;
+  transform: scale(1.08);
+  transform-origin: center center;
   border-right: 1.5px solid var(--rule);
 }
 .recipe-hero-meta {
