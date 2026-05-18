@@ -2,6 +2,26 @@
 //     wrapped Bearer-Auth, mappt Backend-Felder <-> Frontend-Felder
 import { apiFetch, getUser } from './auth.js';
 
+// --- localStorage-cache mit TTL fuer GET-aehnliche fetches
+const CACHE_PREFIX = 'ff.cache.';
+function cacheGet(key, ttlMs) {
+  try {
+    const raw = localStorage.getItem(CACHE_PREFIX + key);
+    if (!raw) return null;
+    const { ts, data } = JSON.parse(raw);
+    if (Date.now() - ts > ttlMs) return null;
+    return data;
+  } catch { return null; }
+}
+function cacheSet(key, data) {
+  try { localStorage.setItem(CACHE_PREFIX + key, JSON.stringify({ ts: Date.now(), data })); } catch {}
+}
+function cacheInvalidate(prefix) {
+  for (const k of Object.keys(localStorage)) {
+    if (k.startsWith(CACHE_PREFIX + prefix)) localStorage.removeItem(k);
+  }
+}
+
 // --- backend -> frontend
 function mapIn(r) {
   if (!r) return null;
@@ -64,7 +84,7 @@ async function postJson(path, body) {
 }
 
 
-// --- Recipes
+// --- Recipes (mit 60s cache, invalidated bei mutations)
 export async function listRecipes(filters = {}) {
   const body = {};
   if (filters.tags && filters.tags.length) body.tags = filters.tags;
@@ -72,9 +92,14 @@ export async function listRecipes(filters = {}) {
   if (filters.cookTimeMax)                 body.cookTimeMax = filters.cookTimeMax;
   if (filters.q)                           body.q = filters.q;
   if (filters.offset)                      body.offset = filters.offset;
+  const key = 'listRecipes:' + JSON.stringify(body);
+  const cached = cacheGet(key, 60000);
+  if (cached) return { ok: true, data: cached };
   const r = await postJson('/recipes/getrecipes', body);
   if (!r.ok) return r;
-  return { ok: true, data: (r.data.payload || []).map(mapIn) };
+  const mapped = (r.data.payload || []).map(mapIn);
+  cacheSet(key, mapped);
+  return { ok: true, data: mapped };
 }
 
 export async function getRecipeById(id) {
@@ -86,22 +111,29 @@ export async function getRecipeById(id) {
 export async function createRecipe(form) {
   const r = await postJson('/recipes/addrecipe', mapOut(form));
   if (!r.ok) return r;
+  cacheInvalidate('listRecipes'); cacheInvalidate('listFeed');
   return { ok: true, data: { id: r.data.id } };
 }
 
 export async function updateRecipe(id, form) {
   const body = mapOut(form);
   body.recipeId = id;
-  return postJson('/recipes/editrecipe', body);
+  const r = await postJson('/recipes/editrecipe', body);
+  if (r.ok) { cacheInvalidate('listRecipes'); cacheInvalidate('listFeed'); }
+  return r;
 }
 
 // --- public/private toggle vom view-page-button
 export async function setRecipePublic(id, isPublic) {
-  return postJson('/recipes/editrecipe', { recipeId: id, is_public: !!isPublic });
+  const r = await postJson('/recipes/editrecipe', { recipeId: id, is_public: !!isPublic });
+  if (r.ok) { cacheInvalidate('listRecipes'); cacheInvalidate('listFeed'); }
+  return r;
 }
 
 export async function deleteRecipe(id) {
-  return postJson('/recipes/deleterecipe', { recipeId: id });
+  const r = await postJson('/recipes/deleterecipe', { recipeId: id });
+  if (r.ok) { cacheInvalidate('listRecipes'); cacheInvalidate('listFeed'); }
+  return r;
 }
 
 
@@ -169,7 +201,7 @@ export async function removeFavourite(id) {
 }
 
 
-// --- Feed + AOW
+// --- Feed + AOW (mit 60s cache)
 export async function listFeed(filters = {}) {
   const body = { offset: filters.offset || 0 };
   if (filters.tags && filters.tags.length) body.tags = filters.tags;
@@ -177,9 +209,14 @@ export async function listFeed(filters = {}) {
   if (filters.cookTimeMax)                 body.cookTimeMax = filters.cookTimeMax;
   if (filters.q)                           body.q = filters.q;
   if (filters.authorId)                    body.authorId = filters.authorId;
+  const key = 'listFeed:' + JSON.stringify(body);
+  const cached = cacheGet(key, 60000);
+  if (cached) return { ok: true, data: cached };
   const r = await postJson('/feed/getfeed', body);
   if (!r.ok) return r;
-  return { ok: true, data: (r.data.feed || []).map(mapIn) };
+  const mapped = (r.data.feed || []).map(mapIn);
+  cacheSet(key, mapped);
+  return { ok: true, data: mapped };
 }
 
 export async function getAuthorOfWeek() {
@@ -195,19 +232,27 @@ export async function getUserById(userId) {
   return { ok: true, data: r.data.user || null };
 }
 
-// --- Me + profile-updates
+// --- Me + profile-updates (30s cache, invalidated on update)
 export async function getMe() {
+  const cached = cacheGet('getMe', 30000);
+  if (cached) return { ok: true, data: cached };
   const r = await postJson('/users/getme', {});
   if (!r.ok) return r;
-  return { ok: true, data: r.data.user || null };
+  const u = r.data.user || null;
+  if (u) cacheSet('getMe', u);
+  return { ok: true, data: u };
 }
 
 export async function updateProfile(changes) {
-  return postJson('/users/updateprofile', changes);
+  const r = await postJson('/users/updateprofile', changes);
+  if (r.ok) cacheInvalidate('getMe');
+  return r;
 }
 
 export async function updateUsername(username) {
-  return postJson('/users/updateusername', { username });
+  const r = await postJson('/users/updateusername', { username });
+  if (r.ok) cacheInvalidate('getMe');
+  return r;
 }
 
 export async function changePassword(oldPassword, newPassword) {

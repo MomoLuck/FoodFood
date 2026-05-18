@@ -25,6 +25,10 @@ function setAuth(token, user) {
 function clearAuth() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
+  // --- alle api-caches wegputzen damit naechster user nicht meine daten sieht
+  for (const k of Object.keys(localStorage)) {
+    if (k.startsWith('ff.cache.')) localStorage.removeItem(k);
+  }
 }
 
 // --- POST /login -> bei erfolg token + user lokal merken
