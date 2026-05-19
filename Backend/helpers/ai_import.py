@@ -6,6 +6,7 @@ import re
 import uuid
 import requests
 from html.parser import HTMLParser
+from urllib.parse import urljoin
 from PIL import Image, ImageOps
 
 # --- prompt der das rezept-JSON zurueckverlangt
@@ -214,6 +215,64 @@ PROVIDERS = {
 # --- Public entry-points
 # ==========================================================================
 
+# --- hero-image aus html extrahieren: prioritaet JSON-LD Recipe.image > og:image > twitter:image
+def _extractStructuredImage(html, baseUrl):
+    if not html: return None
+
+    # --- JSON-LD: schema.org Recipe.image (string | list | {url})
+    def _digImage(node):
+        if not node: return None
+        if isinstance(node, str): return node
+        if isinstance(node, list):
+            for x in node:
+                u = _digImage(x)
+                if u: return u
+            return None
+        if isinstance(node, dict):
+            # --- ist's selbst eine recipe?
+            t = node.get('@type')
+            isRecipe = (t == 'Recipe') or (isinstance(t, list) and 'Recipe' in t)
+            if isRecipe and 'image' in node:
+                img = node['image']
+                if isinstance(img, str): return img
+                if isinstance(img, list) and img: return img[0] if isinstance(img[0], str) else img[0].get('url')
+                if isinstance(img, dict): return img.get('url') or img.get('@id')
+            # --- in @graph oder sonstigen children weitersuchen
+            for k in ('@graph', 'mainEntity', 'mainEntityOfPage'):
+                if k in node:
+                    u = _digImage(node[k])
+                    if u: return u
+        return None
+
+    for m in re.finditer(r'<script[^>]+type\s*=\s*["\']application/ld\+json["\'][^>]*>(.*?)</script>',
+                         html, re.DOTALL | re.IGNORECASE):
+        try:
+            data = json.loads(m.group(1).strip())
+        except Exception:
+            continue
+        img = _digImage(data)
+        if img:
+            return urljoin(baseUrl, img)
+
+    # --- og:image (most reliable fallback)
+    m = re.search(r'<meta[^>]+property\s*=\s*["\']og:image(:secure_url)?["\'][^>]*content\s*=\s*["\']([^"\']+)["\']',
+                  html, re.IGNORECASE)
+    if not m:
+        m = re.search(r'<meta[^>]+content\s*=\s*["\']([^"\']+)["\'][^>]*property\s*=\s*["\']og:image(:secure_url)?["\']',
+                      html, re.IGNORECASE)
+    if m:
+        url = m.group(2) if 'property' in m.group(0).split('content')[0] else m.group(1)
+        return urljoin(baseUrl, url)
+
+    # --- twitter:image
+    m = re.search(r'<meta[^>]+name\s*=\s*["\']twitter:image["\'][^>]*content\s*=\s*["\']([^"\']+)["\']',
+                  html, re.IGNORECASE)
+    if m:
+        return urljoin(baseUrl, m.group(1))
+
+    return None
+
+
 UPLOAD_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'Frontend', 'uploads'))
 MAX_IMG_EDGE = 1200
 MAX_IMG_BYTES = 8 * 1024 * 1024
@@ -265,9 +324,13 @@ def importFromUrl(provider, apiKey, url, model=None):
         r = requests.get(url, timeout=15, headers={'User-Agent': 'Mozilla/5.0 FoodFood/1.0'})
         if r.status_code != 200:
             return 102, {'error': f'URL fetch failed: {r.status_code}'}
-        text = htmlToText(r.text)
+        html = r.text
+        text = htmlToText(html)
     except Exception as e:
         return 102, {'error': f'URL fetch error: {e}'}
+
+    # --- HERO-IMAGE aus HTML extrahieren (JSON-LD Recipe / og:image) - das ist reliable, LLM raet sonst oft daneben
+    structuredImage = _extractStructuredImage(html, url)
 
     # --- LLM call
     raw, err = PROVIDERS[provider](apiKey, model, text=text)
@@ -279,14 +342,17 @@ def importFromUrl(provider, apiKey, url, model=None):
     # --- LLM sagt: kein rezept erkannt
     notRecipe = _checkLLMError(parsed)
     if notRecipe: return notRecipe
-    # --- wenn LLM eine image_url returned: downloaden + lokal speichern, durch die gleiche pipeline
-    if parsed.get('image_url'):
-        local = _downloadAndSaveImage(parsed['image_url'])
-        # --- bei erfolg: durch lokal-url ersetzen, sonst feld entfernen damit kein external-link bleibt
+
+    # --- bild-priorisierung: structured (og:image / JSON-LD) > LLM-guess
+    finalImageUrl = structuredImage or parsed.get('image_url')
+    if finalImageUrl:
+        local = _downloadAndSaveImage(finalImageUrl)
         if local:
             parsed['image_url'] = local
         else:
             parsed.pop('image_url', None)
+    else:
+        parsed.pop('image_url', None)
     return 0, parsed
 
 

@@ -859,7 +859,7 @@ a.author-chip:hover { color: var(--accent); }
 .row-input:focus { border-color: var(--accent); background: var(--paper-2); }
 .row-input::placeholder { color: var(--ink-4); }
 .row-input.qty-input  { width: 80px; text-align: right; font-family: var(--mono); font-size: 14px; }
-.row-input.unit-input { width: 90px;  font-family: var(--mono); font-size: 14px; }
+.row-input.unit-input { width: 110px; font-family: var(--mono); font-size: 14px; }
 .row-input.name-input { flex: 1; }
 .row-input.step-text  { flex: 1; font-family: inherit; min-height: 44px; resize: vertical; padding-top: 9px; }
 .row-remove {
