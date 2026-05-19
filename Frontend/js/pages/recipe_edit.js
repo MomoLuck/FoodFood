@@ -330,6 +330,7 @@ form.addEventListener('submit', async (e) => {
   if (!data.title) { alert('Titel fehlt'); return; }
   if (!data.ingredients.length) { alert('Mindestens eine Zutat'); return; }
   if (!data.cookTime || !data.portions) { alert('Zeit und Portionen ausfuellen'); return; }
+  if (data.steps.some(s => !s.title || !s.text)) { alert('Jeder Schritt braucht einen Titel UND einen Text'); return; }
 
   const res = editingId
     ? await updateRecipe(editingId, data)
@@ -339,13 +340,12 @@ form.addEventListener('submit', async (e) => {
   location.href = 'recipes';
 });
 
-// --- tag-dropdown: existing tags von eigenen + feed sammeln, dropdown unter dem input
+// --- tag-dropdown: filter haengt direkt am main-input (aktuelles "wort" nach letztem komma)
 let allTags = [];
-const tagWrap     = document.querySelector('.tag-input-wrap');
-const tagTrigger  = document.getElementById('tag-dd-trigger');
-const tagPanel    = document.getElementById('tag-dd-panel');
-const tagSearch   = document.getElementById('tag-dd-search');
-const tagListEl   = document.getElementById('tag-dd-list');
+const tagWrap    = document.querySelector('.tag-input-wrap');
+const tagTrigger = document.getElementById('tag-dd-trigger');
+const tagPanel   = document.getElementById('tag-dd-panel');
+const tagListEl  = document.getElementById('tag-dd-list');
 
 async function loadTags() {
   try {
@@ -362,61 +362,73 @@ async function loadTags() {
   } catch (e) { /* silent */ }
 }
 
-function getInputTags() {
-  return form.tags.value.split(',').map(s => s.trim()).filter(Boolean);
+// --- alle finalisierten tags (nach letztem komma) — current-typing nicht eingeschlossen
+function getCompletedTags() {
+  const v = form.tags.value;
+  const idx = v.lastIndexOf(',');
+  if (idx < 0) return [];
+  return v.slice(0, idx).split(',').map(s => s.trim()).filter(Boolean);
 }
-function setInputTags(arr) {
-  form.tags.value = arr.join(', ');
-  renderTagList();  // rerender damit selected-state matched
+// --- was der user grad tippt (nach letztem komma)
+function getCurrentTyping() {
+  const v = form.tags.value;
+  const idx = v.lastIndexOf(',');
+  return (idx < 0 ? v : v.slice(idx + 1)).trim();
 }
-function toggleTag(tag) {
-  const arr = getInputTags();
-  const idx = arr.findIndex(t => t.toLowerCase() === tag.toLowerCase());
-  if (idx >= 0) arr.splice(idx, 1);
-  else arr.push(tag);
-  setInputTags(arr);
+
+function pickTag(tag) {
+  const completed = getCompletedTags();
+  // --- wenn schon drin, nicht doppelt
+  if (completed.some(t => t.toLowerCase() === tag.toLowerCase())) {
+    // --- nur das current-typing zuruecksetzen
+    form.tags.value = completed.join(', ') + ', ';
+  } else {
+    form.tags.value = [...completed, tag].join(', ') + ', ';
+  }
+  form.tags.focus();
+  renderTagList();
 }
+
 function renderTagList() {
-  const filter = (tagSearch.value || '').toLowerCase();
-  const active = new Set(getInputTags().map(t => t.toLowerCase()));
-  const visible = allTags.filter(t => t.toLowerCase().includes(filter));
+  const filter = getCurrentTyping().toLowerCase();
+  const completed = new Set(getCompletedTags().map(t => t.toLowerCase()));
+  const visible = allTags.filter(t => {
+    if (completed.has(t.toLowerCase())) return false;  // schon ausgewaehlt -> nicht zeigen
+    if (!filter) return true;
+    return t.toLowerCase().includes(filter);
+  });
   if (!visible.length) {
-    tagListEl.innerHTML = `<li class="tag-dd-empty">${filter ? 'keine treffer' : 'noch keine tags'}</li>`;
+    tagListEl.innerHTML = `<li class="tag-dd-empty">${filter ? 'keine treffer' : 'alle ausgewählt'}</li>`;
     return;
   }
   tagListEl.innerHTML = visible.map(tag => {
-    const isSel = active.has(tag.toLowerCase());
-    return `<li data-tag="${tag.replace(/"/g, '&quot;')}" class="${isSel ? 'is-selected' : ''}"><span>${tag}</span></li>`;
+    return `<li data-tag="${tag.replace(/"/g, '&quot;')}"><span>${tag}</span></li>`;
   }).join('');
 }
 
-function openTagPanel() {
-  tagPanel.hidden = false;
-  tagWrap.classList.add('is-open');
-  renderTagList();
-  setTimeout(() => tagSearch.focus(), 50);
-}
-function closeTagPanel() {
-  tagPanel.hidden = true;
-  tagWrap.classList.remove('is-open');
-  tagSearch.value = '';
-}
+function openTagPanel()  { tagPanel.hidden = false; tagWrap.classList.add('is-open'); renderTagList(); }
+function closeTagPanel() { tagPanel.hidden = true;  tagWrap.classList.remove('is-open'); }
 
 tagTrigger.addEventListener('click', (e) => {
   e.preventDefault();
-  if (tagPanel.hidden) openTagPanel(); else closeTagPanel();
+  if (tagPanel.hidden) { form.tags.focus(); openTagPanel(); } else closeTagPanel();
 });
-tagSearch.addEventListener('input', renderTagList);
-tagListEl.addEventListener('click', (e) => {
+form.tags.addEventListener('focus', openTagPanel);
+form.tags.addEventListener('input', () => {
+  if (tagPanel.hidden) openTagPanel();
+  renderTagList();
+});
+tagListEl.addEventListener('mousedown', (e) => {
+  // --- mousedown statt click, damit's vor input-blur feuert
   const li = e.target.closest('li[data-tag]');
   if (!li) return;
-  toggleTag(li.dataset.tag);
+  e.preventDefault();
+  pickTag(li.dataset.tag);
 });
 // --- click outside schliesst
 document.addEventListener('click', (e) => {
   if (!tagPanel.hidden && !tagWrap.contains(e.target)) closeTagPanel();
 });
-form.tags.addEventListener('input', renderTagList);
 
 loadEditing();
 loadTags();

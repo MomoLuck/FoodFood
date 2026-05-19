@@ -49,10 +49,10 @@ db.createCollection("recipes", {
                     bsonType: "array",
                     items: {
                         bsonType: "object",
-                        required: ["text"],
+                        required: ["title", "text"],
                         properties: {
-                            title: { bsonType: "string" },
-                            text:  { bsonType: "string" }
+                            title: { bsonType: "string", minLength: 1 },
+                            text:  { bsonType: "string", minLength: 1 }
                             }
                         }
                     },
