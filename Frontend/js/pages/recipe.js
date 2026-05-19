@@ -4,6 +4,7 @@ import { getRecipeById, deleteRecipe, addFavourite, removeFavourite, isFavourite
 import { t, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
 import { convertIngredient } from '../common/units.js';
+import { showAlert, showConfirm, showToast } from '../common/dialog.js';
 
 if (!requireAuth()) throw new Error('redirecting');
 
@@ -129,7 +130,7 @@ function render(recipe) {
     favBtn.disabled = true;
     const res = isFav ? await removeFavourite(recipe.id) : await addFavourite(recipe.id);
     favBtn.disabled = false;
-    if (!res.ok) { alert(res.error); return; }
+    if (!res.ok) { await showAlert(res.error, 'Fehler'); return; }
     isFav = !isFav;
     favCount = res.data.favouriteCount ?? favCount;
     favPath.setAttribute('fill', isFav ? 'currentColor' : 'none');
@@ -143,7 +144,7 @@ function render(recipe) {
     publicBtn.disabled = true;
     const res = await setRecipePublic(recipe.id, !isPublic);
     publicBtn.disabled = false;
-    if (!res.ok) { alert(res.error); return; }
+    if (!res.ok) { await showAlert(res.error, 'Fehler'); return; }
     isPublic = !isPublic;
     publicBtn.classList.toggle('is-public', isPublic);
     document.getElementById('public-label').textContent = isPublic ? t('recipe.public') : t('recipe.private');
@@ -156,9 +157,9 @@ function render(recipe) {
   // --- delete mit confirm (nur eigener besitzer)
   const deleteBtn = document.getElementById('delete-btn');
   if (deleteBtn) deleteBtn.addEventListener('click', async () => {
-    if (!confirm(t('recipe.deleteConfirm'))) return;
+    if (!(await showConfirm(t('recipe.deleteConfirm'), { danger: true, confirmLabel: t('common.delete') || 'Löschen' }))) return;
     const res = await deleteRecipe(recipe.id);
-    if (!res.ok) { alert(res.error); return; }
+    if (!res.ok) { await showAlert(res.error, 'Fehler'); return; }
     location.href = 'recipes';
   });
 

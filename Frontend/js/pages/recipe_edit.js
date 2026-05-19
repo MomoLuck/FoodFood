@@ -1,6 +1,7 @@
 import { renderSidebar } from '../common/sidebar.js';
 import { requireAuth } from '../common/auth.js';
 import { getRecipeById, createRecipe, updateRecipe, uploadImage, aiImportFromUrl, aiImportFromImage, listRecipes, listFeed } from '../common/api.js';
+import { showAlert } from '../common/dialog.js';
 import { t, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
 
@@ -83,7 +84,7 @@ async function loadEditing() {
   }
   const res = await getRecipeById(editingId);
   if (!res.ok || !res.data) {
-    alert(res.error || 'Rezept nicht gefunden');
+    await showAlert(res.error || 'Rezept nicht gefunden', 'Fehler');
     location.href = 'recipes';
     return;
   }
@@ -132,7 +133,7 @@ async function handleFile(file) {
   const res = await uploadImage(file);
   uploading = false;
   imageDrop.classList.remove('is-uploading');
-  if (!res.ok) { alert(res.error); return; }
+  if (!res.ok) { await showAlert(res.error, 'Fehler'); return; }
   imageUrl = res.data.imageUrl;
   setImagePreview(imageUrl);
 }
@@ -379,16 +380,16 @@ function collectForm() {
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const data = collectForm();
-  if (!data.title) { alert('Titel fehlt'); return; }
-  if (!data.ingredients.length) { alert('Mindestens eine Zutat'); return; }
-  if (!data.cookTime || !data.portions) { alert('Zeit und Portionen ausfuellen'); return; }
-  if (data.steps.some(s => !s.title || !s.text)) { alert('Jeder Schritt braucht einen Titel UND einen Text'); return; }
+  if (!data.title) { await showAlert('Titel fehlt', 'Fehlende Eingabe'); return; }
+  if (!data.ingredients.length) { await showAlert('Mindestens eine Zutat erforderlich', 'Fehlende Eingabe'); return; }
+  if (!data.cookTime || !data.portions) { await showAlert('Zeit und Portionen ausfüllen', 'Fehlende Eingabe'); return; }
+  if (data.steps.some(s => !s.title || !s.text)) { await showAlert('Jeder Schritt braucht einen Titel UND einen Text', 'Fehlende Eingabe'); return; }
 
   const res = editingId
     ? await updateRecipe(editingId, data)
     : await createRecipe(data);
 
-  if (!res.ok) { alert(res.error); return; }
+  if (!res.ok) { await showAlert(res.error, 'Fehler'); return; }
   location.href = 'recipes';
 });
 

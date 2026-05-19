@@ -976,6 +976,28 @@ a.author-chip:hover { color: var(--accent); }
 }
 @keyframes ff-fade-in { from { opacity: 0; } to { opacity: 1; } }
 
+/* --- toast (rechts unten, slides in, auto-dismisses) */
+.ff-toast {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  z-index: 1100;
+  padding: 12px 18px;
+  background: var(--ink);
+  color: var(--paper);
+  border: 1.5px solid var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  max-width: 360px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 220ms ease, transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(26,24,20,0.18);
+}
+.ff-toast.is-visible { opacity: 1; transform: none; }
+.ff-toast[data-type="error"] { background: var(--danger); border-color: var(--danger); }
+
 /* --- kalender */
 .week-label {
   font-family: var(--serif);

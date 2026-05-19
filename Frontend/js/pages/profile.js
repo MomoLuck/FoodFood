@@ -4,6 +4,7 @@ import { initials } from '../common/name.js';
 import { applyI18n, getLang, setLang, LANGS, LANG_LABEL } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
 import { getMe, updateProfile, updateUsername, changePassword } from '../common/api.js';
+import { showAlert, showToast } from '../common/dialog.js';
 
 if (!requireAuth()) throw new Error('redirecting');
 renderSidebar(null);
@@ -104,15 +105,15 @@ document.getElementById('save-account-btn').addEventListener('click', async () =
 
   if (newName && newName !== currentUser.name) {
     const r = await updateProfile({ name: newName });
-    if (!r.ok) { alert(r.error); return; }
+    if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
   }
   if (newUsername && newUsername !== currentUser.username) {
     const r = await updateUsername(newUsername);
-    if (!r.ok) { alert(r.error); return; }
+    if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
   }
 
   await refreshLocalUser();
-  alert('Gespeichert');
+  showToast('Gespeichert');
 });
 
 // --- localStorage user-cache mit fresh-data ueberschreiben (inkl. unitSystem)
@@ -135,12 +136,12 @@ async function refreshLocalUser() {
 document.getElementById('save-pw-btn').addEventListener('click', async () => {
   const oldPw = document.getElementById('old-pw').value;
   const newPw = document.getElementById('new-pw').value;
-  if (!oldPw || !newPw) { alert('Beide Passwort-Felder ausfüllen'); return; }
+  if (!oldPw || !newPw) { await showAlert('Beide Passwort-Felder ausfüllen', 'Fehlende Eingabe'); return; }
   const r = await changePassword(oldPw, newPw);
-  if (!r.ok) { alert(r.error); return; }
+  if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
   document.getElementById('old-pw').value = '';
   document.getElementById('new-pw').value = '';
-  alert('Passwort geändert');
+  showToast('Passwort geändert');
 });
 
 // --- praeferenzen speichern (units, language)
@@ -150,9 +151,9 @@ document.getElementById('save-prefs-btn').addEventListener('click', async () => 
     language:   getLang()
   };
   const r = await updateProfile(changes);
-  if (!r.ok) { alert(r.error); return; }
+  if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
   await refreshLocalUser();
-  alert('Präferenzen gespeichert');
+  showToast('Präferenzen gespeichert');
 });
 
 // --- KI-Einstellungen speichern (provider + model + key, alle ins backend user-doc)
@@ -163,9 +164,9 @@ document.getElementById('save-ai-btn').addEventListener('click', async () => {
     aiApiKey:   document.getElementById('ai-key').value
   };
   const r = await updateProfile(changes);
-  if (!r.ok) { alert(r.error); return; }
+  if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
   await refreshLocalUser();
-  alert('KI-Einstellungen gespeichert');
+  showToast('KI-Einstellungen gespeichert');
 });
 
 // --- sprach-switcher (lokal + reload via setLang)

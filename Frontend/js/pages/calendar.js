@@ -4,6 +4,7 @@ import { addDays, startOfWeek } from '../common/format.js';
 import { listRecipes, listFeed, getCalendarWeek, addCalendarMeal, removeCalendarMeal, moveCalendarMeal } from '../common/api.js';
 import { t, getLocaleTag, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
+import { showAlert, showConfirm, showToast } from '../common/dialog.js';
 
 if (!requireAuth()) throw new Error('redirecting');
 renderSidebar('calendar');
@@ -108,10 +109,10 @@ function attachDayDnd() {
 
       if (fromDate) {
         const r = await moveCalendarMeal(fromDate, toDate, recipeId, fromMeal || 'other');
-        if (!r.ok) { alert(r.error); return; }
+        if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
       } else {
         const r = await addCalendarMeal(toDate, recipeId, 'other');
-        if (!r.ok && r.error !== 'Already planned for this slot') { alert(r.error); return; }
+        if (!r.ok && r.error !== 'Already planned for this slot') { await showAlert(r.error, 'Fehler'); return; }
       }
       await loadWeek();
     });
@@ -129,7 +130,7 @@ function attachDayDnd() {
     btn.addEventListener('click', async (e) => {
       const chip = btn.closest('.recipe-chip');
       const r = await removeCalendarMeal(chip.dataset.date, chip.dataset.recipe, chip.dataset.meal);
-      if (!r.ok) { alert(r.error); return; }
+      if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
       await loadWeek();
     });
   });

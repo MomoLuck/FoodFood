@@ -7,6 +7,7 @@ import {
 } from '../common/api.js';
 import { t, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
+import { showAlert, showConfirm, showToast } from '../common/dialog.js';
 
 if (!requireAuth()) throw new Error('redirecting');
 renderSidebar('shopping');
@@ -101,16 +102,16 @@ document.body.addEventListener('click', async (e) => {
     }
     updateStats();
     const r = await toggleShoppingItem(list.id, ii);
-    if (!r.ok) { alert(r.error); await loadAll(); }
+    if (!r.ok) { await showAlert(r.error, 'Fehler'); await loadAll(); }
     return;
   }
   // --- list komplett loeschen
   const del = e.target.closest('[data-delete-list]');
   if (del) {
     const gi = parseInt(del.dataset.deleteList, 10);
-    if (!confirm('Liste löschen?')) return;
+    if (!(await showConfirm('Liste löschen?', { danger: true }))) return;
     const r = await deleteShoppingList(lists[gi].id);
-    if (!r.ok) { alert(r.error); return; }
+    if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
     await loadAll();
     return;
   }
@@ -128,14 +129,14 @@ document.body.addEventListener('click', async (e) => {
     }
     updateStats();
     const r = await toggleShoppingExtra(id);
-    if (!r.ok) { alert(r.error); await loadAll(); }
+    if (!r.ok) { await showAlert(r.error, 'Fehler'); await loadAll(); }
     return;
   }
   // --- extras remove
   const rm = e.target.closest('[data-extra-remove]');
   if (rm) {
     const r = await removeShoppingExtra(rm.dataset.extraRemove);
-    if (!r.ok) { alert(r.error); return; }
+    if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
     await loadAll();
     return;
   }
@@ -147,7 +148,7 @@ extrasForm.addEventListener('submit', async (e) => {
   const txt = extrasForm.text.value.trim();
   if (!txt) return;
   const r = await addShoppingExtra(txt);
-  if (!r.ok) { alert(r.error); return; }
+  if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
   extrasForm.reset();
   await loadAll();
 });
@@ -156,15 +157,15 @@ extrasForm.addEventListener('submit', async (e) => {
 document.getElementById('regenerate').addEventListener('click', async () => {
   const monday = startOfWeek(new Date()).toISOString().slice(0, 10);
   const r = await generateShoppingForWeek(monday);
-  if (!r.ok) { alert(r.error); return; }
+  if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
   await loadAll();
 });
 
 // --- erledigte aufraeumen
 document.getElementById('clear-checked').addEventListener('click', async () => {
-  if (!confirm('Erledigte Einträge wirklich löschen?')) return;
+  if (!(await showConfirm('Erledigte Einträge wirklich löschen?', { danger: true }))) return;
   const r = await clearCheckedShopping();
-  if (!r.ok) { alert(r.error); return; }
+  if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
   await loadAll();
 });
 
