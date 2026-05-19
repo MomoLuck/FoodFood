@@ -24,17 +24,23 @@ let totalShown = 0;
 let loading = false;
 let qTimer = null;
 
-// --- AOW header laden + profile-link setzen
+// --- AOW header laden + profile-link + blurb dynamisch fuellen
 async function loadAOW() {
+  const blurbEl = document.getElementById('aow-blurb');
   const res = await getAuthorOfWeek();
   const aow = res.ok ? res.data : null;
   if (aow && aow.name) {
     authorEl.textContent = authorShort(aow.name);
     profileLink.href = `author?id=${aow.userId}`;
+    // --- "Beliebtestes Rezept: '...' — N× favorisiert diese Woche."
+    blurbEl.textContent = (t('com.authorBlurb') || '')
+      .replace('{recipe}', aow.recipeName || '—')
+      .replace('{count}',  aow.favouriteCount || 0);
   } else {
     authorEl.textContent = '—';
     profileLink.style.pointerEvents = 'none';
     profileLink.classList.add('disabled');
+    blurbEl.textContent = t('com.authorBlurbEmpty') || '';
   }
 }
 
