@@ -247,6 +247,11 @@ function fillFromRecipe(r) {
   if (r.servings)    form.portions.value = r.servings;
   if (r.level && ['easy','medium','hard'].includes(r.level)) form.level.value = r.level;
   if (Array.isArray(r.tags))        form.tags.value = r.tags.join(', ');
+  // --- AI-import kann image_url mitgeben (von der source-URL gepullt, im backend lokal gespeichert)
+  if (r.image_url) {
+    imageUrl = r.image_url;
+    setImagePreview(r.image_url);
+  }
 
   // --- ingredients + steps ersetzen
   if (Array.isArray(r.ingredients)) {

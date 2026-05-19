@@ -1,8 +1,12 @@
 import base64
+import io
 import json
+import os
 import re
+import uuid
 import requests
 from html.parser import HTMLParser
+from PIL import Image, ImageOps
 
 # --- prompt der das rezept-JSON zurueckverlangt
 SYSTEM_PROMPT = (
@@ -19,7 +23,9 @@ SYSTEM_PROMPT = (
     "Es sind eh alles rezepte, das wort ist redundant.), "
     "ingredients ([{name, amount (float), unit, category}]), "
     "steps ([{title (string, kurzer schritt-titel z.B. \"Vorbereitung\", \"Anbraten\", \"Servieren\" — max 3 worte), "
-    "text (string, der eigentliche schritt-beschreibung)}]). "
+    "text (string, der eigentliche schritt-beschreibung)}], "
+    "image_url (string, absolute URL des HAUPTBILDS vom rezept aus dem source-content — z.B. das hero-foto vom rezept-artikel. "
+    "Nur wenn ein eindeutiges rezept-bild erkennbar ist; sonst weglassen. Nicht stock-photos oder werbebanner!). "
     "Wenn EINZELNE felder nicht erkennbar sind, sinnvoll defaulten: servings=2, cookTime=30, level=\"medium\", tags=[]. "
     "ABER: Wenn der inhalt GAR KEIN kochrezept ist (z.b. nachrichtenartikel, blog-post ohne rezept, foto von einem hund, leere seite, etc.) "
     "ODER wenn du wirklich nicht genug erkennen kannst um ein nuetzliches rezept zurueckzugeben, "
@@ -208,6 +214,38 @@ PROVIDERS = {
 # --- Public entry-points
 # ==========================================================================
 
+UPLOAD_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'Frontend', 'uploads'))
+MAX_IMG_EDGE = 1200
+MAX_IMG_BYTES = 8 * 1024 * 1024
+
+# --- bild von externem URL downloaden, durch die gleiche pipeline wie /uploadimage jagen, lokalen pfad zurueck
+def _downloadAndSaveImage(imageUrl):
+    if not isinstance(imageUrl, str) or not imageUrl.startswith(('http://', 'https://')):
+        return None
+    try:
+        r = requests.get(imageUrl, timeout=20, stream=True,
+                         headers={'User-Agent': 'Mozilla/5.0 FoodFood/1.0'})
+        if r.status_code != 200:
+            return None
+        # --- size cap
+        cl = r.headers.get('Content-Length')
+        if cl and int(cl) > MAX_IMG_BYTES:
+            return None
+        data = r.content[:MAX_IMG_BYTES]
+        img = Image.open(io.BytesIO(data))
+        img = ImageOps.exif_transpose(img)
+        img.thumbnail((MAX_IMG_EDGE, MAX_IMG_EDGE))
+        if img.mode in ('P', 'RGBA'):
+            img = img.convert('RGB')
+        os.makedirs(UPLOAD_DIR, exist_ok=True)
+        filename = f'{uuid.uuid4().hex}.webp'
+        img.save(os.path.join(UPLOAD_DIR, filename), 'WEBP', quality=82, method=6)
+        return f'/uploads/{filename}'
+    except Exception as e:
+        print(f'ai-import image fetch failed: {e}')
+        return None
+
+
 def _checkLLMError(parsed):
     """LLM kann {"error": "..."} returnen wenn input kein rezept. -> raise als (106, detail)"""
     if isinstance(parsed, dict) and 'error' in parsed and 'title' not in parsed:
@@ -241,6 +279,14 @@ def importFromUrl(provider, apiKey, url, model=None):
     # --- LLM sagt: kein rezept erkannt
     notRecipe = _checkLLMError(parsed)
     if notRecipe: return notRecipe
+    # --- wenn LLM eine image_url returned: downloaden + lokal speichern, durch die gleiche pipeline
+    if parsed.get('image_url'):
+        local = _downloadAndSaveImage(parsed['image_url'])
+        # --- bei erfolg: durch lokal-url ersetzen, sonst feld entfernen damit kein external-link bleibt
+        if local:
+            parsed['image_url'] = local
+        else:
+            parsed.pop('image_url', None)
     return 0, parsed
 
 
