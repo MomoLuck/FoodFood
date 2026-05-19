@@ -35,21 +35,21 @@ def addRecipe(ownerId, title, description, isPublic, servings, cookTime, ingredi
             'unit':     i.get('unit', ''),
             'category': i.get('category', 'other')
         } for i in (ingredients or [])]
-        # --- steps als objekte normalisieren ({title, text}). beide felder required + non-empty
+        # --- steps als objekte normalisieren ({title, text}). beide felder required + non-empty.
+        # --- ACHTUNG: keine lokalen vars title/text die den outer-scope `title`-param schatten!
         normSteps = []
         for s in (steps or []):
             if isinstance(s, str):
-                # --- string-fallback: titel aus den ersten woertern ableiten
-                text = s.strip()
-                first = text.split('.')[0].strip()
-                title = ' '.join(first.split()[:4])[:30] or 'Schritt'
-                normSteps.append({'title': title, 'text': text})
+                stepText = s.strip()
+                firstSentence = stepText.split('.')[0].strip()
+                stepTitle = ' '.join(firstSentence.split()[:4])[:30] or 'Schritt'
+                normSteps.append({'title': stepTitle, 'text': stepText})
             elif isinstance(s, dict):
-                title = str(s.get('title','')).strip()
-                text  = str(s.get('text','')).strip()
-                if not title or not text:
+                stepTitle = str(s.get('title','')).strip()
+                stepText  = str(s.get('text','')).strip()
+                if not stepTitle or not stepText:
                     raise ValueError('step.title and step.text required')
-                normSteps.append({'title': title, 'text': text})
+                normSteps.append({'title': stepTitle, 'text': stepText})
         now = datetime.now(timezone.utc)
         doc = {'owner_id': ownerOid,
                'title': title,

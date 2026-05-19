@@ -34,16 +34,16 @@ def editRecipe(ownerId, recipeId, changes):
             ns = []
             for s in (update['steps'] or []):
                 if isinstance(s, str):
-                    text = s.strip()
-                    first = text.split('.')[0].strip()
-                    title = ' '.join(first.split()[:4])[:30] or 'Schritt'
-                    ns.append({'title': title, 'text': text})
+                    stepText = s.strip()
+                    firstSentence = stepText.split('.')[0].strip()
+                    stepTitle = ' '.join(firstSentence.split()[:4])[:30] or 'Schritt'
+                    ns.append({'title': stepTitle, 'text': stepText})
                 elif isinstance(s, dict):
-                    title = str(s.get('title','')).strip()
-                    text  = str(s.get('text','')).strip()
-                    if not title or not text:
+                    stepTitle = str(s.get('title','')).strip()
+                    stepText  = str(s.get('text','')).strip()
+                    if not stepTitle or not stepText:
                         raise ValueError('step.title and step.text required')
-                    ns.append({'title': title, 'text': text})
+                    ns.append({'title': stepTitle, 'text': stepText})
             update['steps'] = ns
     except (ValueError, TypeError):
         return 103
