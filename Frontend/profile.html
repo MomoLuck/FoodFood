@@ -58,16 +58,13 @@
         <!-- Praeferenzen -->
         <section class="pane" data-pane="praef" hidden>
           <h3 data-i18n="profile.prefs.title">Präferenzen</h3>
-          <div class="grid cols-2">
-            <label class="field"><span class="label" data-i18n="profile.prefs.servings">Standard-Portionen</span><input class="input" type="number" id="pref-servings" min="1" max="20" value="4"></label>
-            <label class="field">
-              <span class="label" data-i18n="profile.prefs.units">Einheitensystem</span>
-              <select class="input" id="pref-units">
-                <option value="metric" data-i18n="profile.prefs.metric">metrisch</option>
-                <option value="imperial" data-i18n="profile.prefs.imperial">imperial</option>
-              </select>
-            </label>
-          </div>
+          <label class="field" style="max-width:280px">
+            <span class="label" data-i18n="profile.prefs.units">Einheitensystem</span>
+            <select class="input" id="pref-units">
+              <option value="metric" data-i18n="profile.prefs.metric">metrisch</option>
+              <option value="imperial" data-i18n="profile.prefs.imperial">imperial</option>
+            </select>
+          </label>
           <div class="field" style="margin-top:22px">
             <span class="label" data-i18n="profile.prefs.lang">Sprache</span>
             <div class="lang-switcher" id="lang-switcher"></div>

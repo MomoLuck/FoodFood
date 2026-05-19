@@ -27,7 +27,6 @@ async function loadMe() {
   if (!res.ok || !res.data) return;
   currentUser = res.data;
   renderHeader(currentUser);
-  document.getElementById('pref-servings').value = currentUser.defaultServings || 4;
   document.getElementById('pref-units').value    = currentUser.unitSystem || 'metric';
   document.getElementById('ai-provider').value   = currentUser.aiProvider || '';
   document.getElementById('ai-key').value        = currentUser.aiApiKey || '';
@@ -60,18 +59,25 @@ document.getElementById('save-account-btn').addEventListener('click', async () =
     if (!r.ok) { alert(r.error); return; }
   }
 
-  // --- localStorage user-cache aktualisieren damit greeting/initials matched
-  const fresh = await getMe();
-  if (fresh.ok && fresh.data) {
-    localStorage.setItem('ff_user', JSON.stringify({
-      _id: fresh.data._id, username: fresh.data.username, name: fresh.data.name,
-      language: fresh.data.language || 'de'
-    }));
-    currentUser = fresh.data;
-    renderHeader(currentUser);
-  }
+  await refreshLocalUser();
   alert('Gespeichert');
 });
+
+// --- localStorage user-cache mit fresh-data ueberschreiben (inkl. unitSystem)
+async function refreshLocalUser() {
+  const fresh = await getMe();
+  if (!fresh.ok || !fresh.data) return;
+  const u = fresh.data;
+  localStorage.setItem('ff_user', JSON.stringify({
+    _id:        u._id,
+    username:   u.username,
+    name:       u.name,
+    language:   u.language   || 'de',
+    unitSystem: u.unitSystem || 'metric'
+  }));
+  currentUser = u;
+  renderHeader(currentUser);
+}
 
 // --- passwort aendern (mit verify des alten)
 document.getElementById('save-pw-btn').addEventListener('click', async () => {
@@ -85,15 +91,15 @@ document.getElementById('save-pw-btn').addEventListener('click', async () => {
   alert('Passwort geändert');
 });
 
-// --- praeferenzen speichern (servings, units, language)
+// --- praeferenzen speichern (units, language)
 document.getElementById('save-prefs-btn').addEventListener('click', async () => {
   const changes = {
-    defaultServings: parseInt(document.getElementById('pref-servings').value, 10),
-    unitSystem:      document.getElementById('pref-units').value,
-    language:        getLang()
+    unitSystem: document.getElementById('pref-units').value,
+    language:   getLang()
   };
   const r = await updateProfile(changes);
   if (!r.ok) { alert(r.error); return; }
+  await refreshLocalUser();
   alert('Präferenzen gespeichert');
 });
 

@@ -102,10 +102,6 @@ def generateForWeek(userId, startDateStr):
         return 103, 0
     end = start + timedelta(days=7)
 
-    # --- user-pref default servings (falls gesetzt)
-    user = db['users'].find_one({'_id': uoid}, {'defaultServings': 1})
-    defaultSrv = (user or {}).get('defaultServings')
-
     days = list(calendarDB.find({'user_id': uoid, 'date': {'$gte': start, '$lt': end}}))
     created = 0
     for d in days:
@@ -114,7 +110,7 @@ def generateForWeek(userId, startDateStr):
             recipe = recipeDB.find_one({'_id': rid})
             if not recipe:
                 continue
-            srv = defaultSrv or recipe.get('servings', 1)
+            srv = recipe.get('servings', 1)
             code, _ = generateForRecipe(userId, str(rid), srv)
             if code == 0:
                 created += 1

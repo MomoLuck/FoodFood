@@ -134,7 +134,7 @@ def _callGemini(apiKey, text=None, imageB64=None, mimeType=None):
         parts.append({'inline_data': {'mime_type': mimeType, 'data': imageB64}})
 
     r = requests.post(
-        f'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={apiKey}',
+        f'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={apiKey}',
         json={
             'contents': [{'parts': parts}],
             'generationConfig': {'response_mime_type': 'application/json', 'temperature': 0.3}

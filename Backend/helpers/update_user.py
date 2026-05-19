@@ -4,7 +4,7 @@ from helpers.db import db
 
 userDB = db['users']
 
-# --- name + language + preferences (defaultServings, unitSystem, aiProvider, aiApiKey)
+# --- name + language + preferences (unitSystem, aiProvider, aiApiKey)
 def updateUserProfile(userId, changes):
     try:
         uoid = ObjectId(userId)
@@ -17,13 +17,6 @@ def updateUserProfile(userId, changes):
         allowed['name'] = changes['name'].strip()
     if 'language' in changes and changes['language'] in ('de','en','fr','it','es'):
         allowed['language'] = changes['language']
-    if 'defaultServings' in changes:
-        try:
-            v = int(changes['defaultServings'])
-            if 1 <= v <= 99:
-                allowed['defaultServings'] = v
-        except (TypeError, ValueError):
-            pass
     if 'unitSystem' in changes and changes['unitSystem'] in ('metric','imperial'):
         allowed['unitSystem'] = changes['unitSystem']
     if 'aiProvider' in changes and changes['aiProvider'] in ('openai','gemini','claude','grok',''):
