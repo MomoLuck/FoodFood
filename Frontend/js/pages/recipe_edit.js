@@ -339,57 +339,86 @@ form.addEventListener('submit', async (e) => {
   location.href = 'recipes';
 });
 
-// --- existing tags fuer autocomplete sammeln (eigene + public-feed)
-async function loadTagSuggestions() {
-  const container = document.getElementById('tag-suggestions');
-  if (!container) return;
+// --- tag-dropdown: existing tags von eigenen + feed sammeln, dropdown unter dem input
+let allTags = [];
+const tagWrap     = document.querySelector('.tag-input-wrap');
+const tagTrigger  = document.getElementById('tag-dd-trigger');
+const tagPanel    = document.getElementById('tag-dd-panel');
+const tagSearch   = document.getElementById('tag-dd-search');
+const tagListEl   = document.getElementById('tag-dd-list');
+
+async function loadTags() {
   try {
     const [own, feed] = await Promise.all([listRecipes(), listFeed()]);
     const seen = new Set();
-    const tags = [];
     [...(own.data || []), ...(feed.data || [])].forEach(r => {
-      (r.tags || []).forEach(t => {
-        const k = t.trim().toLowerCase();
-        if (k && !seen.has(k)) { seen.add(k); tags.push(t.trim()); }
+      (r.tags || []).forEach(tag => {
+        const k = tag.trim().toLowerCase();
+        if (k && !seen.has(k)) { seen.add(k); allTags.push(tag.trim()); }
       });
     });
-    tags.sort((a, b) => a.localeCompare(b, 'de'));
-    if (!tags.length) return;
-    container.hidden = false;
-    tags.forEach(tag => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'tag-chip';
-      btn.textContent = tag;
-      btn.addEventListener('click', () => toggleTagInInput(tag, btn));
-      container.appendChild(btn);
-    });
-    syncTagChipsFromInput();
+    allTags.sort((a, b) => a.localeCompare(b, 'de'));
+    renderTagList();
   } catch (e) { /* silent */ }
 }
+
 function getInputTags() {
   return form.tags.value.split(',').map(s => s.trim()).filter(Boolean);
 }
 function setInputTags(arr) {
   form.tags.value = arr.join(', ');
-  syncTagChipsFromInput();
+  renderTagList();  // rerender damit selected-state matched
 }
-function toggleTagInInput(tag, chip) {
+function toggleTag(tag) {
   const arr = getInputTags();
   const idx = arr.findIndex(t => t.toLowerCase() === tag.toLowerCase());
   if (idx >= 0) arr.splice(idx, 1);
   else arr.push(tag);
   setInputTags(arr);
 }
-function syncTagChipsFromInput() {
+function renderTagList() {
+  const filter = (tagSearch.value || '').toLowerCase();
   const active = new Set(getInputTags().map(t => t.toLowerCase()));
-  document.querySelectorAll('#tag-suggestions .tag-chip').forEach(c => {
-    c.classList.toggle('is-selected', active.has(c.textContent.toLowerCase()));
-  });
+  const visible = allTags.filter(t => t.toLowerCase().includes(filter));
+  if (!visible.length) {
+    tagListEl.innerHTML = `<li class="tag-dd-empty">${filter ? 'keine treffer' : 'noch keine tags'}</li>`;
+    return;
+  }
+  tagListEl.innerHTML = visible.map(tag => {
+    const isSel = active.has(tag.toLowerCase());
+    return `<li data-tag="${tag.replace(/"/g, '&quot;')}" class="${isSel ? 'is-selected' : ''}"><span>${tag}</span></li>`;
+  }).join('');
 }
-form.tags.addEventListener('input', syncTagChipsFromInput);
+
+function openTagPanel() {
+  tagPanel.hidden = false;
+  tagWrap.classList.add('is-open');
+  renderTagList();
+  setTimeout(() => tagSearch.focus(), 50);
+}
+function closeTagPanel() {
+  tagPanel.hidden = true;
+  tagWrap.classList.remove('is-open');
+  tagSearch.value = '';
+}
+
+tagTrigger.addEventListener('click', (e) => {
+  e.preventDefault();
+  if (tagPanel.hidden) openTagPanel(); else closeTagPanel();
+});
+tagSearch.addEventListener('input', renderTagList);
+tagListEl.addEventListener('click', (e) => {
+  const li = e.target.closest('li[data-tag]');
+  if (!li) return;
+  toggleTag(li.dataset.tag);
+});
+// --- click outside schliesst
+document.addEventListener('click', (e) => {
+  if (!tagPanel.hidden && !tagWrap.contains(e.target)) closeTagPanel();
+});
+form.tags.addEventListener('input', renderTagList);
 
 loadEditing();
-loadTagSuggestions();
+loadTags();
 applyI18n();
 pageReady();

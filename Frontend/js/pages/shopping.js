@@ -72,7 +72,11 @@ function render() {
     </li>
   `).join('');
 
-  // --- summen
+  updateStats();
+}
+
+// --- nur die stats neu berechnen (ohne ganzes grid zu rerendern)
+function updateStats() {
   const allItems = lists.flatMap(g => g.items).concat(extras.map(e => ({ checked: e.checked })));
   const done = allItems.filter(x => x.checked).length;
   document.getElementById('stat-total').textContent = allItems.length;
@@ -82,14 +86,20 @@ function render() {
 
 // --- click-delegation
 document.body.addEventListener('click', async (e) => {
-  // --- recipe-list item toggle
+  // --- recipe-list item toggle: NICHT full-rerender, sondern targeted class-toggle damit CSS-transition laeuft
   const tog = e.target.closest('[data-toggle]');
   if (tog) {
     const [gi, ii] = tog.dataset.toggle.split(':').map(Number);
     const list = lists[gi];
-    // --- optimistic flip
-    list.items[ii].checked = !list.items[ii].checked;
-    render();
+    const newState = !list.items[ii].checked;
+    list.items[ii].checked = newState;
+    // --- nur den item + checkbox class-toggle (kein re-render -> CSS-transition laeuft)
+    const itemEl = tog.closest('.shop-item');
+    if (itemEl) {
+      itemEl.classList.toggle('is-done', newState);
+      tog.classList.toggle('is-checked', newState);
+    }
+    updateStats();
     const r = await toggleShoppingItem(list.id, ii);
     if (!r.ok) { alert(r.error); await loadAll(); }
     return;
@@ -104,13 +114,19 @@ document.body.addEventListener('click', async (e) => {
     await loadAll();
     return;
   }
-  // --- extras toggle
+  // --- extras toggle (gleiches pattern: targeted class-toggle, kein re-render)
   const ext = e.target.closest('[data-extra-toggle]');
   if (ext) {
     const id = ext.dataset.extraToggle;
     const itm = extras.find(x => x.id === id);
-    if (itm) itm.checked = !itm.checked;
-    render();
+    const newState = itm ? !itm.checked : true;
+    if (itm) itm.checked = newState;
+    const itemEl = ext.closest('.shop-item');
+    if (itemEl) {
+      itemEl.classList.toggle('is-done', newState);
+      ext.classList.toggle('is-checked', newState);
+    }
+    updateStats();
     const r = await toggleShoppingExtra(id);
     if (!r.ok) { alert(r.error); await loadAll(); }
     return;

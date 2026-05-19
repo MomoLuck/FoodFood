@@ -68,11 +68,17 @@
                 </label>
                 <label class="meta-cell meta-cell-grow">
                   <span class="meta-label" data-i18n="editor.field.tags">Tags</span>
-                  <input class="meta-input" name="tags" type="text" data-i18n-placeholder="editor.field.tagsPh" placeholder="italienisch, ofen" autocomplete="off">
+                  <div class="tag-input-wrap">
+                    <input class="meta-input tag-text-input" name="tags" type="text" data-i18n-placeholder="editor.field.tagsPh" placeholder="italienisch, ofen" autocomplete="off">
+                    <button type="button" class="tag-dd-trigger" id="tag-dd-trigger" aria-label="Vorhandene Tags öffnen">
+                      <svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 1.5l5 5 5-5"/></svg>
+                    </button>
+                    <div class="tag-dd-panel" id="tag-dd-panel" hidden>
+                      <input class="tag-dd-search" id="tag-dd-search" type="text" placeholder="suchen…">
+                      <ul class="tag-dd-list" id="tag-dd-list"></ul>
+                    </div>
+                  </div>
                 </label>
-              </div>
-              <div class="tag-suggestions" id="tag-suggestions" hidden>
-                <span class="tag-suggest-label" data-i18n="editor.field.tagsExisting">Vorhandene:</span>
               </div>
             </section>
 
