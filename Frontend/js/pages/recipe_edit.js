@@ -259,7 +259,11 @@ function fillFromRecipe(r) {
   }
   if (Array.isArray(r.steps)) {
     stepList.innerHTML = '';
-    r.steps.forEach(s => stepList.appendChild(stepRow(typeof s === 'string' ? s : (s.text || ''))));
+    r.steps.forEach(s => {
+      // --- step kann string (legacy) oder {title, text} (neu/AI) sein
+      const obj = (typeof s === 'string') ? { title: '', text: s } : { title: s.title || '', text: s.text || '' };
+      stepList.appendChild(stepRow(obj));
+    });
     renumberSteps();
   }
 }

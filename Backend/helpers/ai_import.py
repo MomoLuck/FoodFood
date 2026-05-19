@@ -8,9 +8,18 @@ from html.parser import HTMLParser
 SYSTEM_PROMPT = (
     "Du bist ein Rezept-Parser. Extrahiere aus dem gegebenen Inhalt ein Kochrezept. "
     "Antworte AUSSCHLIESSLICH mit einem reinen JSON-Objekt (kein Markdown, kein erklaerender Text). "
-    "Felder: title (string), description (kurze beschreibung string), servings (int), "
-    "cookTime (minuten, int), level (\"easy\"|\"medium\"|\"hard\"), tags (string[]), "
-    "ingredients ([{name, amount (float), unit, category}]), steps (string[]). "
+    "Felder: "
+    "title (string), "
+    "description (kurze beschreibung string), "
+    "servings (int), "
+    "cookTime (minuten, int), "
+    "level (\"easy\"|\"medium\"|\"hard\"), "
+    "tags (string[] — JEDES TAG IST EIN EINZELNES WORT, kein \"Rezept\"/\"Rezepte\" anhaengen. "
+    "Z.B. NICHT \"Pizzateig Rezept\" sondern \"Pizzateig\". Nicht \"Pasta Rezepte\" sondern \"Pasta\". "
+    "Es sind eh alles rezepte, das wort ist redundant.), "
+    "ingredients ([{name, amount (float), unit, category}]), "
+    "steps ([{title (string, kurzer schritt-titel z.B. \"Vorbereitung\", \"Anbraten\", \"Servieren\" — max 3 worte), "
+    "text (string, der eigentliche schritt-beschreibung)}]). "
     "Wenn ein feld nicht erkennbar ist, sinnvoll defaulten: title=\"Unbekannt\", servings=2, cookTime=30, level=\"medium\", tags=[]."
 )
 
