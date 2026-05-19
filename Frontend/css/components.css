@@ -771,6 +771,8 @@ a.author-chip:hover { color: var(--accent); }
 }
 .tag-dd-list .tag-dd-empty { color: var(--ink-3); cursor: default; font-style: italic; }
 .tag-dd-list .tag-dd-empty:hover { background: transparent; }
+.tag-dd-list .tag-dd-new { color: var(--accent); font-weight: 600; border-bottom: 1px solid var(--rule-soft); }
+.tag-dd-list .tag-dd-new:hover { background: var(--paper-2); }
 
 /* --- meta-cells (zeit / portionen / level / tags) — sharp inline-grid */
 .editor-meta-row {

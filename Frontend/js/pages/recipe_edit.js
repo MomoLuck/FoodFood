@@ -384,30 +384,43 @@ function pickTag(tag) {
   const completed = getCompletedTags();
   // --- wenn schon drin, nicht doppelt
   if (completed.some(t => t.toLowerCase() === tag.toLowerCase())) {
-    // --- nur das current-typing zuruecksetzen
     form.tags.value = completed.join(', ') + ', ';
   } else {
     form.tags.value = [...completed, tag].join(', ') + ', ';
+  }
+  // --- tag noch nicht in allTags? in-memory dazu, damit's beim weiter-tippen nicht nochmal als "+ Neu" auftaucht
+  if (!allTags.some(t => t.toLowerCase() === tag.toLowerCase())) {
+    allTags.push(tag);
+    allTags.sort((a, b) => a.localeCompare(b, 'de'));
   }
   form.tags.focus();
   renderTagList();
 }
 
 function renderTagList() {
-  const filter = getCurrentTyping().toLowerCase();
+  const filter = getCurrentTyping();
+  const filterLow = filter.toLowerCase();
   const completed = new Set(getCompletedTags().map(t => t.toLowerCase()));
   const visible = allTags.filter(t => {
-    if (completed.has(t.toLowerCase())) return false;  // schon ausgewaehlt -> nicht zeigen
-    if (!filter) return true;
-    return t.toLowerCase().includes(filter);
+    if (completed.has(t.toLowerCase())) return false;
+    if (!filterLow) return true;
+    return t.toLowerCase().includes(filterLow);
   });
-  if (!visible.length) {
-    tagListEl.innerHTML = `<li class="tag-dd-empty">${filter ? 'keine treffer' : 'alle ausgewählt'}</li>`;
-    return;
+
+  // --- wenn user tippt und kein exakter match existiert: "+ neu: X" als creatable-option oben
+  const exactMatch = allTags.some(t => t.toLowerCase() === filterLow);
+  const showNew = filter && !exactMatch && !completed.has(filterLow);
+
+  let html = '';
+  if (showNew) {
+    html += `<li data-tag="${filter.replace(/"/g, '&quot;')}" class="tag-dd-new"><span>+ Neu: ${filter}</span></li>`;
   }
-  tagListEl.innerHTML = visible.map(tag => {
-    return `<li data-tag="${tag.replace(/"/g, '&quot;')}"><span>${tag}</span></li>`;
-  }).join('');
+  if (visible.length) {
+    html += visible.map(tag => `<li data-tag="${tag.replace(/"/g, '&quot;')}"><span>${tag}</span></li>`).join('');
+  } else if (!showNew) {
+    html = `<li class="tag-dd-empty">${filter ? 'keine treffer' : 'alle ausgewählt'}</li>`;
+  }
+  tagListEl.innerHTML = html;
 }
 
 function openTagPanel()  { tagPanel.hidden = false; tagWrap.classList.add('is-open'); renderTagList(); }
