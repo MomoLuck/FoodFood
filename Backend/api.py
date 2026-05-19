@@ -694,15 +694,17 @@ def aiImportUrl():
     data = request.get_json(silent=True) or {}
     provider = data.get('provider')
     apiKey   = data.get('apiKey')
+    model    = data.get('model')
     url      = data.get('url')
 
-    # --- fallback: provider/key aus user-doc wenn nicht im body mitgeschickt
-    if not provider or not apiKey:
+    # --- fallback: provider/key/model aus user-doc wenn nicht im body
+    if not provider or not apiKey or not model:
         from helpers.db import db
         from bson import ObjectId
-        u = db['users'].find_one({'_id': ObjectId(user['_id'])}, {'aiProvider': 1, 'aiApiKey': 1})
+        u = db['users'].find_one({'_id': ObjectId(user['_id'])}, {'aiProvider': 1, 'aiApiKey': 1, 'aiModel': 1})
         provider = provider or (u or {}).get('aiProvider')
         apiKey   = apiKey   or (u or {}).get('aiApiKey')
+        model    = model    or (u or {}).get('aiModel')
 
     if not provider or provider not in ('openai','gemini','claude','grok'):
         return jsonify({'message': 'Provider not configured (openai/gemini/claude/grok)'}), 400
@@ -711,7 +713,7 @@ def aiImportUrl():
     if not url:
         return jsonify({'message': 'url required'}), 400
 
-    task, result = ai_import.importFromUrl(provider, apiKey, url)
+    task, result = ai_import.importFromUrl(provider, apiKey, url, model)
     if task == 0:
         return jsonify({'message': 'Imported', 'recipe': result}), 200
     elif task == 102:
@@ -733,13 +735,15 @@ def aiImportImage():
 
     provider = request.form.get('provider')
     apiKey   = request.form.get('apiKey')
+    model    = request.form.get('model')
 
-    if not provider or not apiKey:
+    if not provider or not apiKey or not model:
         from helpers.db import db
         from bson import ObjectId
-        u = db['users'].find_one({'_id': ObjectId(user['_id'])}, {'aiProvider': 1, 'aiApiKey': 1})
+        u = db['users'].find_one({'_id': ObjectId(user['_id'])}, {'aiProvider': 1, 'aiApiKey': 1, 'aiModel': 1})
         provider = provider or (u or {}).get('aiProvider')
         apiKey   = apiKey   or (u or {}).get('aiApiKey')
+        model    = model    or (u or {}).get('aiModel')
 
     if not provider or provider not in ('openai','gemini','claude','grok'):
         return jsonify({'message': 'Provider not configured (openai/gemini/claude/grok)'}), 400
@@ -752,7 +756,7 @@ def aiImportImage():
     fileBytes = file.read()
     mimeType  = file.mimetype or 'image/jpeg'
 
-    task, result = ai_import.importFromImage(provider, apiKey, fileBytes, mimeType)
+    task, result = ai_import.importFromImage(provider, apiKey, fileBytes, mimeType, model)
     if task == 0:
         return jsonify({'message': 'Imported', 'recipe': result}), 200
     elif task == 103:

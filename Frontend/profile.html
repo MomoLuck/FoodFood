@@ -78,15 +78,22 @@
         <section class="pane" data-pane="ki" hidden>
           <h3 data-i18n="profile.ai.title">KI-Integration</h3>
           <p data-i18n="profile.ai.note">API-Key wird im Backend gespeichert (unverschlüsselt im dev-mode). Ohne Key sind KI-Features deaktiviert.</p>
-          <label class="field"><span class="label" data-i18n="profile.ai.provider">Provider</span>
-            <select class="input" id="ai-provider">
-              <option value="">— wählen —</option>
-              <option value="openai">OpenAI</option>
-              <option value="claude">Anthropic Claude</option>
-              <option value="gemini">Google Gemini</option>
-              <option value="grok">xAI Grok</option>
-            </select>
-          </label>
+          <div class="grid cols-2">
+            <label class="field"><span class="label" data-i18n="profile.ai.provider">Provider</span>
+              <select class="input" id="ai-provider">
+                <option value="">— wählen —</option>
+                <option value="openai">OpenAI</option>
+                <option value="claude">Anthropic Claude</option>
+                <option value="gemini">Google Gemini</option>
+                <option value="grok">xAI Grok</option>
+              </select>
+            </label>
+            <label class="field"><span class="label" data-i18n="profile.ai.model">Modell</span>
+              <select class="input" id="ai-model" disabled>
+                <option value="">erst provider wählen</option>
+              </select>
+            </label>
+          </div>
           <label class="field"><span class="label" data-i18n="profile.ai.key">API-Key</span><input class="input" type="password" id="ai-key" placeholder="sk-… / AIz… / xai-… / etc."></label>
           <div class="row" style="margin-top:18px">
             <button class="btn primary" id="save-ai-btn" data-i18n="common.save">Speichern</button>

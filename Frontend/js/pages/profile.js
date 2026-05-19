@@ -30,7 +30,59 @@ async function loadMe() {
   document.getElementById('pref-units').value    = currentUser.unitSystem || 'metric';
   document.getElementById('ai-provider').value   = currentUser.aiProvider || '';
   document.getElementById('ai-key').value        = currentUser.aiApiKey || '';
+  populateModelOptions(currentUser.aiProvider, currentUser.aiModel);
 }
+
+// --- model-liste pro provider (vision-faehig wo image-import gebraucht)
+const AI_MODELS = {
+  openai: [
+    { v: 'gpt-4o',          label: 'gpt-4o (vision, default)' },
+    { v: 'gpt-4o-mini',     label: 'gpt-4o-mini (günstig, vision)' },
+    { v: 'gpt-4-turbo',     label: 'gpt-4-turbo' },
+    { v: 'o1-mini',         label: 'o1-mini (reasoning, kein vision)' }
+  ],
+  claude: [
+    { v: 'claude-sonnet-4-7',         label: 'Claude Sonnet 4.7 (default)' },
+    { v: 'claude-haiku-4-5',          label: 'Claude Haiku 4.5 (schnell)' },
+    { v: 'claude-opus-4-7',           label: 'Claude Opus 4.7' },
+    { v: 'claude-3-5-sonnet-20241022', label: 'Claude 3.5 Sonnet (älter)' }
+  ],
+  gemini: [
+    { v: 'gemini-2.0-flash',      label: 'Gemini 2.0 Flash (default)' },
+    { v: 'gemini-2.0-flash-lite', label: 'Gemini 2.0 Flash-Lite' },
+    { v: 'gemini-2.5-flash',      label: 'Gemini 2.5 Flash' },
+    { v: 'gemini-2.5-pro',        label: 'Gemini 2.5 Pro' },
+    { v: 'gemini-1.5-flash-002',  label: 'Gemini 1.5 Flash (legacy)' }
+  ],
+  grok: [
+    { v: 'grok-2-vision-1212', label: 'Grok 2 Vision (default für bild)' },
+    { v: 'grok-2-1212',        label: 'Grok 2 (text)' },
+    { v: 'grok-3',             label: 'Grok 3' }
+  ]
+};
+function populateModelOptions(provider, savedModel) {
+  const sel = document.getElementById('ai-model');
+  sel.innerHTML = '';
+  const models = AI_MODELS[provider];
+  if (!models) {
+    sel.disabled = true;
+    sel.innerHTML = '<option value="">erst provider wählen</option>';
+    return;
+  }
+  sel.disabled = false;
+  models.forEach((m, i) => {
+    const opt = document.createElement('option');
+    opt.value = m.v;
+    opt.textContent = m.label;
+    if (m.v === savedModel) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  // --- wenn nix saved: erstes als default
+  if (!savedModel) sel.selectedIndex = 0;
+}
+document.getElementById('ai-provider').addEventListener('change', (e) => {
+  populateModelOptions(e.target.value, null);
+});
 
 // --- abmelden
 document.getElementById('logout-btn').addEventListener('click', logout);
@@ -103,15 +155,17 @@ document.getElementById('save-prefs-btn').addEventListener('click', async () => 
   alert('Präferenzen gespeichert');
 });
 
-// --- AI-key speichern
+// --- KI-Einstellungen speichern (provider + model + key, alle ins backend user-doc)
 document.getElementById('save-ai-btn').addEventListener('click', async () => {
   const changes = {
     aiProvider: document.getElementById('ai-provider').value,
+    aiModel:    document.getElementById('ai-model').value,
     aiApiKey:   document.getElementById('ai-key').value
   };
   const r = await updateProfile(changes);
   if (!r.ok) { alert(r.error); return; }
-  alert('KI-Provider + Key gespeichert');
+  await refreshLocalUser();
+  alert('KI-Einstellungen gespeichert');
 });
 
 // --- sprach-switcher (lokal + reload via setLang)

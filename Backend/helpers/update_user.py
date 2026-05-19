@@ -21,6 +21,8 @@ def updateUserProfile(userId, changes):
         allowed['unitSystem'] = changes['unitSystem']
     if 'aiProvider' in changes and changes['aiProvider'] in ('openai','gemini','claude','grok',''):
         allowed['aiProvider'] = changes['aiProvider']
+    if 'aiModel' in changes and isinstance(changes['aiModel'], str):
+        allowed['aiModel'] = changes['aiModel'][:80]
     if 'aiApiKey' in changes and isinstance(changes['aiApiKey'], str):
         allowed['aiApiKey'] = changes['aiApiKey'][:512]
 

@@ -65,8 +65,15 @@ def parseJsonResponse(text):
 # --- Provider-spezifische API-calls
 # ==========================================================================
 
-def _callOpenAI(apiKey, text=None, imageB64=None, mimeType=None):
-    """OpenAI gpt-4o (mit optional vision-input)"""
+# --- default-modelle pro provider (fallback wenn kein user-model)
+DEFAULT_MODELS = {
+    'openai': 'gpt-4o',
+    'claude': 'claude-sonnet-4-7',
+    'gemini': 'gemini-2.0-flash',
+    'grok':   'grok-2-vision-1212'
+}
+
+def _callOpenAI(apiKey, model, text=None, imageB64=None, mimeType=None):
     content = []
     if text:
         content.append({'type': 'text', 'text': URL_HINT + text})
@@ -78,7 +85,7 @@ def _callOpenAI(apiKey, text=None, imageB64=None, mimeType=None):
         'https://api.openai.com/v1/chat/completions',
         headers={'Authorization': f'Bearer {apiKey}'},
         json={
-            'model': 'gpt-4o',
+            'model': model or DEFAULT_MODELS['openai'],
             'messages': [
                 {'role': 'system', 'content': SYSTEM_PROMPT},
                 {'role': 'user', 'content': content}
@@ -94,8 +101,7 @@ def _callOpenAI(apiKey, text=None, imageB64=None, mimeType=None):
     return body['choices'][0]['message']['content'], None
 
 
-def _callClaude(apiKey, text=None, imageB64=None, mimeType=None):
-    """Anthropic Claude Sonnet 4.7"""
+def _callClaude(apiKey, model, text=None, imageB64=None, mimeType=None):
     content = []
     if imageB64:
         content.append({'type': 'image', 'source': {'type': 'base64', 'media_type': mimeType, 'data': imageB64}})
@@ -111,7 +117,7 @@ def _callClaude(apiKey, text=None, imageB64=None, mimeType=None):
             'content-type': 'application/json'
         },
         json={
-            'model': 'claude-3-5-sonnet-20241022',
+            'model': model or DEFAULT_MODELS['claude'],
             'max_tokens': 4096,
             'system': SYSTEM_PROMPT,
             'messages': [{'role': 'user', 'content': content}]
@@ -124,8 +130,7 @@ def _callClaude(apiKey, text=None, imageB64=None, mimeType=None):
     return body['content'][0]['text'], None
 
 
-def _callGemini(apiKey, text=None, imageB64=None, mimeType=None):
-    """Google Gemini 1.5 Flash"""
+def _callGemini(apiKey, model, text=None, imageB64=None, mimeType=None):
     parts = [{'text': SYSTEM_PROMPT}]
     if text:
         parts.append({'text': URL_HINT + text})
@@ -133,8 +138,9 @@ def _callGemini(apiKey, text=None, imageB64=None, mimeType=None):
         parts.append({'text': IMG_HINT})
         parts.append({'inline_data': {'mime_type': mimeType, 'data': imageB64}})
 
+    m = model or DEFAULT_MODELS['gemini']
     r = requests.post(
-        f'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={apiKey}',
+        f'https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={apiKey}',
         json={
             'contents': [{'parts': parts}],
             'generationConfig': {'response_mime_type': 'application/json', 'temperature': 0.3}
@@ -150,8 +156,7 @@ def _callGemini(apiKey, text=None, imageB64=None, mimeType=None):
         return None, f'Gemini parse: {e}'
 
 
-def _callGrok(apiKey, text=None, imageB64=None, mimeType=None):
-    """xAI Grok (OpenAI-compatible)"""
+def _callGrok(apiKey, model, text=None, imageB64=None, mimeType=None):
     content = []
     if text:
         content.append({'type': 'text', 'text': URL_HINT + text})
@@ -163,7 +168,7 @@ def _callGrok(apiKey, text=None, imageB64=None, mimeType=None):
         'https://api.x.ai/v1/chat/completions',
         headers={'Authorization': f'Bearer {apiKey}'},
         json={
-            'model': 'grok-2-vision-1212' if imageB64 else 'grok-2-1212',
+            'model': model or DEFAULT_MODELS['grok'],
             'messages': [
                 {'role': 'system', 'content': SYSTEM_PROMPT},
                 {'role': 'user', 'content': content}
@@ -190,7 +195,7 @@ PROVIDERS = {
 # --- Public entry-points
 # ==========================================================================
 
-def importFromUrl(provider, apiKey, url):
+def importFromUrl(provider, apiKey, url, model=None):
     if provider not in PROVIDERS:
         return 103, None
     if not apiKey or not url:
@@ -206,7 +211,7 @@ def importFromUrl(provider, apiKey, url):
         return 102, {'error': f'URL fetch error: {e}'}
 
     # --- LLM call
-    raw, err = PROVIDERS[provider](apiKey, text=text)
+    raw, err = PROVIDERS[provider](apiKey, model, text=text)
     if err:
         return 105, {'error': err}
     parsed = parseJsonResponse(raw)
@@ -215,14 +220,14 @@ def importFromUrl(provider, apiKey, url):
     return 0, parsed
 
 
-def importFromImage(provider, apiKey, imageBytes, mimeType):
+def importFromImage(provider, apiKey, imageBytes, mimeType, model=None):
     if provider not in PROVIDERS:
         return 103, None
     if not apiKey or not imageBytes:
         return 103, None
 
     imageB64 = base64.b64encode(imageBytes).decode()
-    raw, err = PROVIDERS[provider](apiKey, imageB64=imageB64, mimeType=mimeType or 'image/jpeg')
+    raw, err = PROVIDERS[provider](apiKey, model, imageB64=imageB64, mimeType=mimeType or 'image/jpeg')
     if err:
         return 105, {'error': err}
     parsed = parseJsonResponse(raw)

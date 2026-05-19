@@ -326,7 +326,7 @@ export async function removeShoppingExtra(extraId) {
 }
 
 
-// --- AI-Import (provider+key kommen aus user-profil im backend wenn nicht uebergeben)
+// --- AI-Import (provider+model+key kommen aus user-profil im backend wenn nicht uebergeben)
 export async function aiImportFromUrl(url) {
   return postJson('/ai/importurl', { url });
 }
