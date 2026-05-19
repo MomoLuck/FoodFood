@@ -720,6 +720,8 @@ def aiImportUrl():
         return jsonify({'message': 'URL fetch failed', 'detail': result}), 502
     elif task == 103:
         return jsonify({'message': 'Invalid input'}), 400
+    elif task == 106:
+        return jsonify({'message': 'Kein Rezept erkannt', 'detail': result}), 422
     else:
         return jsonify({'message': 'AI import failed', 'detail': result}), 500
 
@@ -761,6 +763,8 @@ def aiImportImage():
         return jsonify({'message': 'Imported', 'recipe': result}), 200
     elif task == 103:
         return jsonify({'message': 'Invalid input'}), 400
+    elif task == 106:
+        return jsonify({'message': 'Kein Rezept erkannt', 'detail': result}), 422
     else:
         return jsonify({'message': 'AI import failed', 'detail': result}), 500
 

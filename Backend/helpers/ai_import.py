@@ -20,7 +20,11 @@ SYSTEM_PROMPT = (
     "ingredients ([{name, amount (float), unit, category}]), "
     "steps ([{title (string, kurzer schritt-titel z.B. \"Vorbereitung\", \"Anbraten\", \"Servieren\" — max 3 worte), "
     "text (string, der eigentliche schritt-beschreibung)}]). "
-    "Wenn ein feld nicht erkennbar ist, sinnvoll defaulten: title=\"Unbekannt\", servings=2, cookTime=30, level=\"medium\", tags=[]."
+    "Wenn EINZELNE felder nicht erkennbar sind, sinnvoll defaulten: servings=2, cookTime=30, level=\"medium\", tags=[]. "
+    "ABER: Wenn der inhalt GAR KEIN kochrezept ist (z.b. nachrichtenartikel, blog-post ohne rezept, foto von einem hund, leere seite, etc.) "
+    "ODER wenn du wirklich nicht genug erkennen kannst um ein nuetzliches rezept zurueckzugeben, "
+    "returne stattdessen AUSSCHLIESSLICH: {\"error\": \"Kein Rezept erkannt\"} mit optionalem detail-feld {\"error\":\"...\",\"detail\":\"<kurze begruendung>\"}. "
+    "Kein title=\"Unbekannt\"-fallback in dem fall."
 )
 
 URL_HINT = "Extrahiere das rezept aus folgendem text:\n\n"
@@ -204,6 +208,14 @@ PROVIDERS = {
 # --- Public entry-points
 # ==========================================================================
 
+def _checkLLMError(parsed):
+    """LLM kann {"error": "..."} returnen wenn input kein rezept. -> raise als (106, detail)"""
+    if isinstance(parsed, dict) and 'error' in parsed and 'title' not in parsed:
+        return 106, {'error': parsed.get('error', 'Kein Rezept erkannt'),
+                     'detail': parsed.get('detail', '')}
+    return None
+
+
 def importFromUrl(provider, apiKey, url, model=None):
     if provider not in PROVIDERS:
         return 103, None
@@ -226,6 +238,9 @@ def importFromUrl(provider, apiKey, url, model=None):
     parsed = parseJsonResponse(raw)
     if not parsed:
         return 105, {'error': 'Konnte LLM-Antwort nicht parsen', 'raw': raw[:500]}
+    # --- LLM sagt: kein rezept erkannt
+    notRecipe = _checkLLMError(parsed)
+    if notRecipe: return notRecipe
     return 0, parsed
 
 
@@ -242,4 +257,6 @@ def importFromImage(provider, apiKey, imageBytes, mimeType, model=None):
     parsed = parseJsonResponse(raw)
     if not parsed:
         return 105, {'error': 'Konnte LLM-Antwort nicht parsen', 'raw': raw[:500]}
+    notRecipe = _checkLLMError(parsed)
+    if notRecipe: return notRecipe
     return 0, parsed
