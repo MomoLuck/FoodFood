@@ -178,16 +178,24 @@ function render(recipe) {
 
   function renderIngredients() {
     const ratio = currentPortions / recipe.portions;
-    list.innerHTML = recipe.ingredients.map(i => {
+    let html = '';
+    let lastGroup = null;
+    recipe.ingredients.forEach(i => {
+      const g = (i.group || '').trim();
+      if (g !== lastGroup) {
+        if (g) html += `<li class="ing-group-head"><span>${g}</span></li>`;
+        lastGroup = g;
+      }
       const scaled = { ...i, qty: i.qty * ratio };
       const conv   = convertIngredient(scaled, system);
-      return `
-      <li>
-        <span class="qty"><span class="num">${fmtQty(conv.qty)}</span> ${conv.unit}</span>
-        <span class="name">${conv.name}</span>
-      </li>
-    `;
-    }).join('');
+      html += `
+        <li>
+          <span class="qty"><span class="num">${fmtQty(conv.qty)}</span> ${conv.unit}</span>
+          <span class="name">${conv.name}</span>
+        </li>
+      `;
+    });
+    list.innerHTML = html;
     countEl.textContent = currentPortions;
     statEl.textContent  = currentPortions;
   }

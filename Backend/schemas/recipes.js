@@ -41,7 +41,8 @@ db.createCollection("recipes", {
                             name: { bsonType: "string" },
                             amount: { bsonType: "double" },
                             unit: { bsonType: "string" },
-                            category : { bsonType : "string"}
+                            category : { bsonType : "string"},
+                            group: { bsonType: "string" }
                             }
                         }
                     },

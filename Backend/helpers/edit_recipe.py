@@ -28,7 +28,8 @@ def editRecipe(ownerId, recipeId, changes):
                 'name':     i.get('name', ''),
                 'amount':   float(i.get('amount', 0) or 0),
                 'unit':     i.get('unit', ''),
-                'category': i.get('category', 'other')
+                'category': i.get('category', 'other'),
+                'group':    str(i.get('group', '')).strip()
             } for i in (update['ingredients'] or [])]
         if 'steps' in update:
             ns = []

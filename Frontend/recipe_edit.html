@@ -85,7 +85,10 @@
             <section class="editor-section">
               <div class="editor-section-head-row">
                 <h3 data-i18n="editor.ing.title">Zutaten</h3>
-                <button class="btn sm" type="button" id="add-ingredient" data-i18n="editor.ing.add">+ Zutat</button>
+                <div class="row" style="gap:6px">
+                  <button class="btn sm" type="button" id="add-ingredient-group" data-i18n="editor.ing.addGroup">+ Gruppe</button>
+                  <button class="btn sm" type="button" id="add-ingredient" data-i18n="editor.ing.add">+ Zutat</button>
+                </div>
               </div>
               <ul id="ingredients" class="row-list"></ul>
               <datalist id="unit-suggestions">

@@ -35,9 +35,10 @@ function mapIn(r) {
     imageUrl:     r.image_url || '/uploads/default/stripes_diag_mint.webp',
     tags:         r.tags || [],
     ingredients:  (r.ingredients || []).map(i => ({
-      qty:  i.amount,
-      unit: i.unit,
-      name: i.name
+      qty:   i.amount,
+      unit:  i.unit,
+      name:  i.name,
+      group: i.group || ''
     })),
     steps:        r.steps || [],
     favouriteCount: r.favouriteCount || 0,
@@ -61,7 +62,8 @@ function mapOut(form) {
       name:     i.name,
       amount:   Number(i.qty) || 0,
       unit:     i.unit || '',
-      category: 'other'
+      category: 'other',
+      group:    i.group || ''
     })),
     steps:       form.steps || []
   };

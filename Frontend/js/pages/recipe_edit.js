@@ -36,6 +36,19 @@ function ingredientRow(i = { qty: '', unit: '', name: '' }) {
   `;
   return li;
 }
+
+function groupHeaderRow(label = '') {
+  const li = document.createElement('li');
+  li.className = 'row-item ing-group-header';
+  li.draggable = true;
+  li.innerHTML = `
+    <span class="row-handle" aria-hidden="true">⋮⋮</span>
+    <span class="group-marker" aria-hidden="true">↳</span>
+    <input class="row-input group-input" type="text" value="${label.replace(/"/g, '&quot;')}" placeholder="${t('editor.ing.groupPh') || 'z.B. für Soße'}">
+    <button class="row-remove" type="button" data-remove aria-label="entfernen">×</button>
+  `;
+  return li;
+}
 function stepRow(step = { title: '', text: '' }) {
   // --- backward-compat: string-only step
   if (typeof step === 'string') step = { title: '', text: step };
@@ -85,7 +98,16 @@ async function loadEditing() {
   currentIsPublic     = !!r.isPublic;
   imageUrl            = r.imageUrl;
   setImagePreview(r.imageUrl);
-  r.ingredients.forEach(i => ingList.appendChild(ingredientRow(i)));
+  // --- ingredients in reihenfolge: bei wechsel des groups einen header dazwischen einfuegen
+  let lastGroup = '';
+  r.ingredients.forEach(i => {
+    const g = (i.group || '').trim();
+    if (g !== lastGroup) {
+      if (g) ingList.appendChild(groupHeaderRow(g));
+      lastGroup = g;
+    }
+    ingList.appendChild(ingredientRow(i));
+  });
   r.steps.forEach(s => stepList.appendChild(stepRow(s)));
   renumberSteps();
 }
@@ -140,6 +162,7 @@ imageDrop.addEventListener('drop', async (e) => {
 
 // --- buttons + click-delegation
 document.getElementById('add-ingredient').addEventListener('click', () => ingList.appendChild(ingredientRow()));
+document.getElementById('add-ingredient-group').addEventListener('click', () => ingList.appendChild(groupHeaderRow()));
 document.getElementById('add-step').addEventListener('click',       () => { stepList.appendChild(stepRow()); renumberSteps(); });
 
 [ingList, stepList].forEach(list => {
@@ -253,14 +276,22 @@ function fillFromRecipe(r) {
     setImagePreview(r.image_url);
   }
 
-  // --- ingredients + steps ersetzen
+  // --- ingredients + steps ersetzen (mit group-headers)
   if (Array.isArray(r.ingredients)) {
     ingList.innerHTML = '';
-    r.ingredients.forEach(i => ingList.appendChild(ingredientRow({
-      qty:  i.amount != null ? String(i.amount) : '',
-      unit: i.unit || '',
-      name: i.name || ''
-    })));
+    let lastGroup = '';
+    r.ingredients.forEach(i => {
+      const g = (i.group || '').trim();
+      if (g !== lastGroup) {
+        if (g) ingList.appendChild(groupHeaderRow(g));
+        lastGroup = g;
+      }
+      ingList.appendChild(ingredientRow({
+        qty:  i.amount != null ? String(i.amount) : '',
+        unit: i.unit || '',
+        name: i.name || ''
+      }));
+    });
   }
   if (Array.isArray(r.steps)) {
     stepList.innerHTML = '';
@@ -303,13 +334,25 @@ aiImportBtn.addEventListener('click', async () => {
   closeAiModal();
 });
 
-// --- form-werte einsammeln
+// --- form-werte einsammeln: ingList enthaelt mix aus group-headers und ingredient-rows
+//     ingredients erben den group-label vom letzten gesehenen header
 function collectForm() {
-  const ingredients = [...ingList.querySelectorAll('.row-item')].map(li => ({
-    qty:  li.querySelector('.ing-qty').value,
-    unit: li.querySelector('.ing-unit').value,
-    name: li.querySelector('.ing-name').value
-  })).filter(i => i.name.trim());
+  const ingredients = [];
+  let currentGroup = '';
+  [...ingList.querySelectorAll('.row-item')].forEach(li => {
+    if (li.classList.contains('ing-group-header')) {
+      currentGroup = li.querySelector('.group-input').value.trim();
+      return;
+    }
+    const name = li.querySelector('.ing-name').value.trim();
+    if (!name) return;
+    ingredients.push({
+      qty:   li.querySelector('.ing-qty').value,
+      unit:  li.querySelector('.ing-unit').value,
+      name,
+      group: currentGroup
+    });
+  });
 
   const steps = [...stepList.querySelectorAll('.row-item')]
     .map(li => ({

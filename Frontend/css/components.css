@@ -877,6 +877,41 @@ a.author-chip:hover { color: var(--accent); }
 }
 .row-remove:hover { background: var(--paper-2); color: var(--danger); }
 
+/* --- ingredient group-header im edit-form */
+.row-item.ing-group-header {
+  background: var(--paper-2);
+  border-color: var(--rule);
+  font-family: var(--serif);
+}
+.row-item.ing-group-header .group-marker {
+  color: var(--accent);
+  font-weight: 700;
+  margin-left: 4px;
+  margin-right: 6px;
+}
+.row-item.ing-group-header .group-input {
+  flex: 1;
+  font-style: italic;
+  font-size: 16px;
+  font-weight: 500;
+  border-color: transparent;
+  background: transparent;
+}
+.row-item.ing-group-header .group-input:focus { border-color: var(--accent); background: var(--paper); }
+
+/* --- ingredient group-header in der recipe-view */
+.ingredients-list li.ing-group-head {
+  grid-template-columns: 1fr;
+  padding-top: 16px;
+  border-bottom: 1.5px solid var(--rule);
+  font-family: var(--serif);
+  font-size: 16px;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--accent);
+}
+.ingredients-list li.ing-group-head:first-child { padding-top: 0; }
+
 .step-row-list .row-item .step-num-badge {
   width: 30px;
   height: 30px;
