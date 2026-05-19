@@ -42,9 +42,9 @@ const AI_MODELS = {
     { v: 'o1-mini',         label: 'o1-mini (reasoning, kein vision)' }
   ],
   claude: [
-    { v: 'claude-sonnet-4-7',         label: 'Claude Sonnet 4.7 (default)' },
-    { v: 'claude-haiku-4-5',          label: 'Claude Haiku 4.5 (schnell)' },
-    { v: 'claude-opus-4-7',           label: 'Claude Opus 4.7' },
+    { v: 'claude-sonnet-4-6',          label: 'Claude Sonnet 4.6 (default)' },
+    { v: 'claude-haiku-4-5-20251001',  label: 'Claude Haiku 4.5 (schnell)' },
+    { v: 'claude-opus-4-7',            label: 'Claude Opus 4.7' },
     { v: 'claude-3-5-sonnet-20241022', label: 'Claude 3.5 Sonnet (älter)' }
   ],
   gemini: [

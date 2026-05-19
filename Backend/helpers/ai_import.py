@@ -87,7 +87,7 @@ def parseJsonResponse(text):
 # --- default-modelle pro provider (fallback wenn kein user-model)
 DEFAULT_MODELS = {
     'openai': 'gpt-4o',
-    'claude': 'claude-sonnet-4-7',
+    'claude': 'claude-sonnet-4-6',
     'gemini': 'gemini-2.0-flash',
     'grok':   'grok-2-vision-1212'
 }
