@@ -30,47 +30,71 @@
           <button class="tab is-active" type="button" data-pane="konto" data-i18n="profile.tab.account">Konto</button>
           <button class="tab" type="button" data-pane="praef" data-i18n="profile.tab.prefs">Präferenzen</button>
           <button class="tab" type="button" data-pane="ki" data-i18n="profile.tab.ai">KI</button>
-          <button class="tab" type="button" data-pane="daten" data-i18n="profile.tab.data">Daten</button>
+          <button class="tab" type="button" data-pane="daten" data-i18n="profile.tab.dataMgmt">Konto verwalten</button>
         </nav>
 
         <!-- Konto -->
         <section class="pane" data-pane="konto">
-          <h3 data-i18n="profile.acc.title">Kontodaten</h3>
-          <div class="grid cols-2">
-            <label class="field"><span class="label" data-i18n="profile.acc.username">Username</span><input class="input" id="acc-username"></label>
-            <label class="field"><span class="label" data-i18n="profile.acc.displayName">Anzeigename</span><input class="input" id="acc-name"></label>
-          </div>
-          <div class="row" style="margin-top:18px;gap:12px">
-            <button class="btn primary" id="save-account-btn" data-i18n="common.save">Speichern</button>
-            <button class="btn danger" type="button" id="logout-btn" data-i18n="profile.acc.logout">Abmelden</button>
+          <div class="profile-section">
+            <h3 data-i18n="profile.acc.title">Kontodaten</h3>
+            <div class="grid cols-2">
+              <label class="field"><span class="label" data-i18n="profile.acc.username">Username</span><input class="input" id="acc-username"></label>
+              <label class="field"><span class="label" data-i18n="profile.acc.displayName">Anzeigename</span><input class="input" id="acc-name"></label>
+            </div>
+            <div class="row profile-actions">
+              <button class="btn primary" id="save-account-btn" data-i18n="common.save">Speichern</button>
+            </div>
           </div>
 
-          <h3 style="margin-top:36px" data-i18n="profile.acc.changepw">Passwort ändern</h3>
-          <div class="grid cols-2">
-            <label class="field span-2"><span class="label" data-i18n="profile.acc.oldPw">Aktuelles Passwort</span><input class="input" type="password" id="old-pw" placeholder="••••••••"></label>
-            <label class="field span-2"><span class="label" data-i18n="profile.acc.newPw">Neues Passwort</span><input class="input" type="password" id="new-pw" placeholder="••••••••"></label>
+          <div class="profile-section">
+            <div class="profile-section-head">
+              <h3 data-i18n="profile.acc.changepw">Passwort ändern</h3>
+              <button class="btn ghost sm" type="button" id="toggle-pw-btn" data-i18n="profile.acc.toggleChangepw">Passwort ändern</button>
+            </div>
+            <div class="profile-collapse" id="pw-collapse" hidden>
+              <div class="grid cols-2">
+                <label class="field span-2"><span class="label" data-i18n="profile.acc.oldPw">Aktuelles Passwort</span><input class="input" type="password" id="old-pw" placeholder="••••••••"></label>
+                <label class="field span-2"><span class="label" data-i18n="profile.acc.newPw">Neues Passwort</span><input class="input" type="password" id="new-pw" placeholder="••••••••"></label>
+              </div>
+              <div class="row profile-actions">
+                <button class="btn primary" id="save-pw-btn" data-i18n="profile.acc.savePw">Passwort speichern</button>
+              </div>
+            </div>
           </div>
-          <div class="row" style="margin-top:18px">
-            <button class="btn primary" id="save-pw-btn" data-i18n="profile.acc.savePw">Passwort speichern</button>
+
+          <div class="profile-section profile-section-quiet">
+            <button class="btn ghost" type="button" id="logout-btn" data-i18n="profile.acc.logout">Abmelden</button>
           </div>
         </section>
 
         <!-- Praeferenzen -->
         <section class="pane" data-pane="praef" hidden>
-          <h3 data-i18n="profile.prefs.title">Präferenzen</h3>
-          <label class="field" style="max-width:280px">
-            <span class="label" data-i18n="profile.prefs.units">Einheitensystem</span>
-            <select class="input" id="pref-units">
-              <option value="metric" data-i18n="profile.prefs.metric">metrisch</option>
-              <option value="imperial" data-i18n="profile.prefs.imperial">imperial</option>
-            </select>
-          </label>
-          <div class="field" style="margin-top:22px">
-            <span class="label" data-i18n="profile.prefs.lang">Sprache</span>
-            <div class="lang-switcher" id="lang-switcher"></div>
-          </div>
-          <div class="row" style="margin-top:18px">
-            <button class="btn primary" id="save-prefs-btn" data-i18n="common.save">Speichern</button>
+          <div class="profile-section">
+            <h3 data-i18n="profile.prefs.title">Präferenzen</h3>
+            <p class="profile-section-hint" data-i18n="profile.prefs.hint">Werden auf alle deine Rezepte angewendet.</p>
+
+            <div class="pref-row">
+              <div class="pref-label">
+                <div class="pref-label-title" data-i18n="profile.prefs.units">Einheitensystem</div>
+                <div class="pref-label-desc" data-i18n="profile.prefs.unitsDesc">Wie deine Zutaten angezeigt werden (g/kg vs. oz/lb).</div>
+              </div>
+              <select class="input" id="pref-units" style="max-width:200px">
+                <option value="metric" data-i18n="profile.prefs.metric">metrisch</option>
+                <option value="imperial" data-i18n="profile.prefs.imperial">imperial</option>
+              </select>
+            </div>
+
+            <div class="pref-row">
+              <div class="pref-label">
+                <div class="pref-label-title" data-i18n="profile.prefs.lang">Sprache</div>
+                <div class="pref-label-desc" data-i18n="profile.prefs.langDesc">UI-sprache. Wechselt sofort beim Klick.</div>
+              </div>
+              <div class="lang-switcher" id="lang-switcher"></div>
+            </div>
+
+            <div class="row profile-actions">
+              <button class="btn primary" id="save-prefs-btn" data-i18n="common.save">Speichern</button>
+            </div>
           </div>
         </section>
 
@@ -100,13 +124,14 @@
           </div>
         </section>
 
-        <!-- Daten -->
+        <!-- Konto verwalten (Daten + Account-delete) -->
         <section class="pane" data-pane="daten" hidden>
-          <h3 data-i18n="profile.data.title">Daten</h3>
-          <div class="row" style="gap:12px;flex-wrap:wrap">
-            <button class="btn" data-i18n="profile.data.export">Rezepte exportieren (JSON)</button>
-            <button class="btn" data-i18n="profile.data.import">Daten importieren</button>
-            <button class="btn" style="border-color:var(--danger);color:var(--danger)" data-i18n="profile.data.delete">Konto löschen</button>
+          <div class="profile-section profile-section-danger">
+            <h3 data-i18n="profile.dataMgmt.title">Konto löschen</h3>
+            <p class="profile-section-hint" data-i18n="profile.dataMgmt.warn">Dein Konto und alle Rezepte, Favoriten, geplanten Mahlzeiten und Einkaufslisten werden unwiderruflich gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.</p>
+            <div class="row profile-actions">
+              <button class="btn danger" type="button" id="delete-account-btn" data-i18n="profile.dataMgmt.deleteBtn">Konto endgültig löschen</button>
+            </div>
           </div>
         </section>
       </div>

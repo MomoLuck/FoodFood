@@ -3,7 +3,7 @@ import uuid
 from PIL import Image, ImageOps
 from flask import Flask, request, jsonify
 from helpers import signin, add_recipe, get_owner_recipes, sessions, get_id_recipe, delete_recipe, edit_recipe, \
-    favourites, get_feed, get_author_of_week, get_user, update_user, change_password, calendar as cal_helper, shopping, ai_import
+    favourites, get_feed, get_author_of_week, get_user, update_user, change_password, calendar as cal_helper, shopping, ai_import, delete_user
 from helpers import register as register_helper
 
 app = Flask(__name__)
@@ -376,6 +376,21 @@ def updateProfile():
         return jsonify({'message': 'Nothing valid to update'}), 400
     else:
         return jsonify({'message': 'Failed to update profile'}), 500
+
+@app.route('/users/deleteme', methods=['POST'])
+def deleteMe():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+    task = delete_user.deleteUser(user['_id'])
+    if task == 0:
+        return jsonify({'message': 'Account deleted'}), 200
+    elif task == 102:
+        return jsonify({'message': 'User not found'}), 404
+    elif task == 103:
+        return jsonify({'message': 'Invalid user id'}), 400
+    else:
+        return jsonify({'message': 'Failed to delete account'}), 500
 
 @app.route('/users/updateusername', methods=['POST'])
 def updateUsername():

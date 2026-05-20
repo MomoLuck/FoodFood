@@ -261,6 +261,11 @@ export async function changePassword(oldPassword, newPassword) {
   return postJson('/auth/changepassword', { oldPassword, newPassword });
 }
 
+// --- konto wirklich loeschen: cascade alle eigenen daten weg, session weg
+export async function deleteAccount() {
+  return postJson('/users/deleteme', {});
+}
+
 
 // --- Calendar
 export async function getCalendarWeek(startDate) {

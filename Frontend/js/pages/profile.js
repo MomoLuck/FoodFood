@@ -1,10 +1,10 @@
 import { renderSidebar } from '../common/sidebar.js';
 import { logout, getUser, requireAuth } from '../common/auth.js';
 import { initials } from '../common/name.js';
-import { applyI18n, getLang, setLang, LANGS, LANG_LABEL } from '../common/i18n.js';
+import { t, applyI18n, getLang, setLang, LANGS, LANG_LABEL } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
 import { getMe, updateProfile, updateUsername, changePassword } from '../common/api.js';
-import { showAlert, showToast } from '../common/dialog.js';
+import { showAlert, showConfirm, showToast } from '../common/dialog.js';
 
 if (!requireAuth()) throw new Error('redirecting');
 renderSidebar(null);
@@ -87,6 +87,27 @@ document.getElementById('ai-provider').addEventListener('change', (e) => {
 
 // --- abmelden
 document.getElementById('logout-btn').addEventListener('click', logout);
+
+// --- passwort-change collapse toggle
+const pwCollapse = document.getElementById('pw-collapse');
+document.getElementById('toggle-pw-btn').addEventListener('click', () => {
+  pwCollapse.hidden = !pwCollapse.hidden;
+  if (!pwCollapse.hidden) setTimeout(() => document.getElementById('old-pw').focus(), 80);
+});
+
+// --- konto wirklich loeschen (zwei-stufige bestaetigung)
+document.getElementById('delete-account-btn').addEventListener('click', async () => {
+  const ok1 = await showConfirm(t('profile.dataMgmt.confirm') || 'Wirklich? Alle Daten werden gelöscht.', { danger: true, confirmLabel: t('common.delete') || 'Löschen' });
+  if (!ok1) return;
+  const ok2 = await showConfirm(t('profile.dataMgmt.confirmFinal') || 'Endgültig?', { danger: true, confirmLabel: t('common.delete') || 'Löschen' });
+  if (!ok2) return;
+  const { deleteAccount } = await import('../common/api.js');
+  const r = await deleteAccount();
+  if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
+  // --- localStorage komplett wegputzen + login
+  Object.keys(localStorage).forEach(k => { if (k.startsWith('ff_') || k.startsWith('ff.')) localStorage.removeItem(k); });
+  location.href = '/';
+});
 
 // --- tab-switch
 const tabs  = document.querySelectorAll('.profile-tabs .tab');

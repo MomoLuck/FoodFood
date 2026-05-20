@@ -2,8 +2,7 @@ import { renderSidebar } from '../common/sidebar.js';
 import { addDays, startOfWeek } from '../common/format.js';
 import { getUser, requireAuth } from '../common/auth.js';
 import { firstName } from '../common/name.js';
-import { weekPlan, getRecipe } from '../common/mockdata.js';
-import { listRecipes, listFeed } from '../common/api.js';
+import { listRecipes, listFeed, getCalendarWeek } from '../common/api.js';
 import { t, getLocaleTag, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
 
@@ -55,13 +54,19 @@ async function renderHero() {
   `;
 }
 
-// --- aktuelle woche -> mo-so chips mit datum
-function renderWeekStrip() {
+// --- aktuelle woche aus backend (calendar/getweek) -> mo-so chips mit datum + tatsaechlich-geplanten rezepten
+async function renderWeekStrip() {
   const root = document.getElementById('week-strip');
   if (!root) return;
   const today = new Date();
   const todayKey = today.toDateString();
   const monday = startOfWeek(today);
+  const startIso = monday.toISOString().slice(0, 10);
+
+  const res = await getCalendarWeek(startIso);
+  const week = res.ok ? res.data : [];
+  const byDate = {};
+  week.forEach(day => { byDate[day.date] = day.planned_recipes || []; });
 
   const html = [];
   for (let i = 0; i < 7; i++) {
@@ -69,8 +74,12 @@ function renderWeekStrip() {
     const isToday = d.toDateString() === todayKey;
     const isLast  = i === 6;
     const wd = d.toLocaleDateString(getLocaleTag(), { weekday: 'short' });
-    const r  = weekPlan[i] ? getRecipe(weekPlan[i]) : null;
-    const content = r ? `<div class="content">${r.title}</div>` : `<div class="content content-empty"></div>`;
+    const planned = byDate[d.toISOString().slice(0, 10)] || [];
+    const first = planned[0];  // wenn mehrere meals: ersten anzeigen, rest mit "+N"
+    const more  = planned.length > 1 ? `<span class="more-meals">+${planned.length - 1}</span>` : '';
+    const content = first
+      ? `<div class="content">${first.title}${more}</div>`
+      : `<div class="content content-empty"></div>`;
     html.push(`
       <a class="week-day ${isToday ? 'is-today' : ''} ${isLast ? 'is-last' : ''}" href="calendar">
         <div>
@@ -91,7 +100,12 @@ async function renderRecent() {
   const res = await listRecipes();
   const list = res.ok ? res.data.slice(0, 4) : [];
   if (!list.length) {
-    grid.innerHTML = `<div class="empty-state muted">${t('dash.noRecent') || 'Noch keine Rezepte'}</div>`;
+    grid.innerHTML = `
+      <div class="empty-state-card span-all">
+        <div class="empty-icon">🍳</div>
+        <div class="empty-title">${t('dash.noRecent')}</div>
+        <a class="btn primary" href="recipe_edit" data-i18n="dash.newRecipe">Neues Rezept</a>
+      </div>`;
     return;
   }
   grid.innerHTML = list.map(r => `
