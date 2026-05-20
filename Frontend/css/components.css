@@ -1219,36 +1219,34 @@ a.author-chip:hover { color: var(--accent); }
   font-weight: 500;
 }
 
-/* --- section-wrapper im profil-tab */
-.profile-section {
+/* --- profile-card: ein einheitliches container-style fuer ALLE tabs, fixed height damit tab-wechsel nicht springt */
+.pane { min-height: 460px; }
+.profile-card {
   background: var(--paper);
   border: 1.5px solid var(--rule-soft);
-  padding: 22px 26px;
-  margin-bottom: 18px;
-}
-.profile-section-head {
+  padding: 28px 32px;
+  max-width: 760px;
+  min-height: 380px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 14px;
+  flex-direction: column;
 }
-.profile-section-head h3 { margin: 0; }
+.profile-card h3 {
+  margin: 0 0 6px;
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 500;
+}
 .profile-section-hint {
-  margin: -8px 0 16px;
+  margin: 0 0 14px;
   font-size: 14px;
   color: var(--ink-2);
 }
-.profile-section-quiet { border-color: transparent; padding: 12px 26px; background: transparent; }
-.profile-section-danger {
+.profile-card-danger {
   border-color: var(--danger);
-  background: transparent;
 }
-.profile-section-danger h3 { color: var(--danger); }
-.profile-section-danger .profile-section-hint { color: var(--ink); }
-.profile-actions { margin-top: 18px; gap: 10px; }
-.profile-collapse { animation: ff-fade-up 220ms ease; }
+.profile-card-danger h3 { color: var(--danger); }
+.profile-card-danger .profile-section-hint { color: var(--ink); }
+.profile-actions { margin-top: auto; padding-top: 18px; gap: 10px; flex-wrap: wrap; }
 
 /* --- praeferenzen-rows: label links / control rechts */
 .pref-row {
@@ -1256,7 +1254,7 @@ a.author-chip:hover { color: var(--accent); }
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 14px 0;
+  padding: 16px 0;
   border-bottom: 1px solid var(--rule-soft);
 }
 .pref-row:last-of-type { border-bottom: none; }
@@ -1269,6 +1267,30 @@ a.author-chip:hover { color: var(--accent); }
 .pref-label-desc {
   font-size: 13px;
   color: var(--ink-2);
+}
+
+/* --- segmented control (metric/imperial toggle) */
+.segmented {
+  display: inline-flex;
+  border: 1.5px solid var(--rule);
+  background: var(--paper);
+  padding: 2px;
+  gap: 2px;
+}
+.segmented .seg-btn {
+  padding: 6px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  background: transparent;
+  color: var(--ink-2);
+  border: none;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease;
+}
+.segmented .seg-btn:hover { color: var(--ink); }
+.segmented .seg-btn.is-active {
+  background: var(--ink);
+  color: var(--paper);
 }
 .info-list { margin: 0; }
 .info-list > div {

@@ -28,7 +28,7 @@ async function loadMe() {
   if (!res.ok || !res.data) return;
   currentUser = res.data;
   renderHeader(currentUser);
-  document.getElementById('pref-units').value    = currentUser.unitSystem || 'metric';
+  setUnitsSegmented(currentUser.unitSystem || 'metric');
   document.getElementById('ai-provider').value   = currentUser.aiProvider || '';
   document.getElementById('ai-key').value        = currentUser.aiApiKey || '';
   populateModelOptions(currentUser.aiProvider, currentUser.aiModel);
@@ -88,12 +88,19 @@ document.getElementById('ai-provider').addEventListener('change', (e) => {
 // --- abmelden
 document.getElementById('logout-btn').addEventListener('click', logout);
 
-// --- passwort-change collapse toggle
-const pwCollapse = document.getElementById('pw-collapse');
-document.getElementById('toggle-pw-btn').addEventListener('click', () => {
-  pwCollapse.hidden = !pwCollapse.hidden;
-  if (!pwCollapse.hidden) setTimeout(() => document.getElementById('old-pw').focus(), 80);
-});
+// --- passwort-change modal (statt collapse-card)
+const pwModal = document.getElementById('pw-modal');
+function openPwModal()  { pwModal.hidden = false; setTimeout(() => document.getElementById('old-pw').focus(), 60); }
+function closePwModal() {
+  pwModal.hidden = true;
+  document.getElementById('old-pw').value = '';
+  document.getElementById('new-pw').value = '';
+}
+document.getElementById('open-pw-btn').addEventListener('click', openPwModal);
+document.getElementById('pw-close-btn').addEventListener('click', closePwModal);
+document.getElementById('pw-cancel-btn').addEventListener('click', closePwModal);
+pwModal.addEventListener('click', (e) => { if (e.target === pwModal) closePwModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pwModal.hidden) closePwModal(); });
 
 // --- konto wirklich loeschen (zwei-stufige bestaetigung)
 document.getElementById('delete-account-btn').addEventListener('click', async () => {
@@ -109,15 +116,18 @@ document.getElementById('delete-account-btn').addEventListener('click', async ()
   location.href = '/';
 });
 
-// --- tab-switch
+// --- tab-switch mit url-hash (damit sprach-reload nicht auf Konto zurueckspringt)
 const tabs  = document.querySelectorAll('.profile-tabs .tab');
 const panes = document.querySelectorAll('.pane');
-tabs.forEach(tab => {
-  tab.addEventListener('click', () => {
-    tabs.forEach(x => x.classList.toggle('is-active', x === tab));
-    panes.forEach(p => p.hidden = p.dataset.pane !== tab.dataset.pane);
-  });
-});
+function activateTab(name) {
+  if (!name) return;
+  tabs.forEach(x => x.classList.toggle('is-active', x.dataset.pane === name));
+  panes.forEach(p => p.hidden = p.dataset.pane !== name);
+  if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+}
+tabs.forEach(tab => tab.addEventListener('click', () => activateTab(tab.dataset.pane)));
+// --- initial-tab aus url-hash, sonst default 'konto'
+activateTab((location.hash || '#konto').slice(1));
 
 // --- konto speichern (name + username); username separat weil unique-index
 document.getElementById('save-account-btn').addEventListener('click', async () => {
@@ -153,22 +163,35 @@ async function refreshLocalUser() {
   renderHeader(currentUser);
 }
 
-// --- passwort aendern (mit verify des alten)
+// --- passwort aendern (mit verify des alten) — im modal
 document.getElementById('save-pw-btn').addEventListener('click', async () => {
   const oldPw = document.getElementById('old-pw').value;
   const newPw = document.getElementById('new-pw').value;
   if (!oldPw || !newPw) { await showAlert('Beide Passwort-Felder ausfüllen', 'Fehlende Eingabe'); return; }
   const r = await changePassword(oldPw, newPw);
   if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
-  document.getElementById('old-pw').value = '';
-  document.getElementById('new-pw').value = '';
+  closePwModal();
   showToast('Passwort geändert');
+});
+
+// --- segmented control fuer metric/imperial
+const unitsSeg = document.getElementById('pref-units-segmented');
+function setUnitsSegmented(value) {
+  unitsSeg.querySelectorAll('[data-value]').forEach(b => b.classList.toggle('is-active', b.dataset.value === value));
+}
+function getUnitsSegmented() {
+  const active = unitsSeg.querySelector('.is-active');
+  return active ? active.dataset.value : 'metric';
+}
+unitsSeg.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-value]');
+  if (btn) setUnitsSegmented(btn.dataset.value);
 });
 
 // --- praeferenzen speichern (units, language)
 document.getElementById('save-prefs-btn').addEventListener('click', async () => {
   const changes = {
-    unitSystem: document.getElementById('pref-units').value,
+    unitSystem: getUnitsSegmented(),
     language:   getLang()
   };
   const r = await updateProfile(changes);
@@ -201,7 +224,10 @@ switcher.innerHTML = LANGS.map(l => `
 `).join('');
 switcher.addEventListener('click', e => {
   const btn = e.target.closest('[data-lang]');
-  if (btn) setLang(btn.dataset.lang);
+  if (!btn) return;
+  // --- hash setzen damit nach dem reload wieder die Praeferenzen-tab aktiv ist
+  history.replaceState(null, '', '#praef');
+  setLang(btn.dataset.lang);
 });
 
 loadMe();

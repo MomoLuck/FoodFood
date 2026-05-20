@@ -35,59 +35,45 @@
 
         <!-- Konto -->
         <section class="pane" data-pane="konto">
-          <div class="profile-section">
+          <div class="profile-card">
             <h3 data-i18n="profile.acc.title">Kontodaten</h3>
-            <div class="grid cols-2">
+            <p class="profile-section-hint" data-i18n="profile.acc.hint">Wie du in FoodFood angezeigt wirst.</p>
+
+            <div class="grid cols-2" style="margin-top:8px">
               <label class="field"><span class="label" data-i18n="profile.acc.username">Username</span><input class="input" id="acc-username"></label>
               <label class="field"><span class="label" data-i18n="profile.acc.displayName">Anzeigename</span><input class="input" id="acc-name"></label>
             </div>
+
             <div class="row profile-actions">
               <button class="btn primary" id="save-account-btn" data-i18n="common.save">Speichern</button>
+              <button class="btn ghost" type="button" id="open-pw-btn" data-i18n="profile.acc.toggleChangepw">Passwort ändern</button>
+              <div class="spacer"></div>
+              <button class="btn danger" type="button" id="logout-btn" data-i18n="profile.acc.logout">Abmelden</button>
             </div>
-          </div>
-
-          <div class="profile-section">
-            <div class="profile-section-head">
-              <h3 data-i18n="profile.acc.changepw">Passwort ändern</h3>
-              <button class="btn ghost sm" type="button" id="toggle-pw-btn" data-i18n="profile.acc.toggleChangepw">Passwort ändern</button>
-            </div>
-            <div class="profile-collapse" id="pw-collapse" hidden>
-              <div class="grid cols-2">
-                <label class="field span-2"><span class="label" data-i18n="profile.acc.oldPw">Aktuelles Passwort</span><input class="input" type="password" id="old-pw" placeholder="••••••••"></label>
-                <label class="field span-2"><span class="label" data-i18n="profile.acc.newPw">Neues Passwort</span><input class="input" type="password" id="new-pw" placeholder="••••••••"></label>
-              </div>
-              <div class="row profile-actions">
-                <button class="btn primary" id="save-pw-btn" data-i18n="profile.acc.savePw">Passwort speichern</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="profile-section profile-section-quiet">
-            <button class="btn ghost" type="button" id="logout-btn" data-i18n="profile.acc.logout">Abmelden</button>
           </div>
         </section>
 
         <!-- Praeferenzen -->
         <section class="pane" data-pane="praef" hidden>
-          <div class="profile-section">
+          <div class="profile-card">
             <h3 data-i18n="profile.prefs.title">Präferenzen</h3>
             <p class="profile-section-hint" data-i18n="profile.prefs.hint">Werden auf alle deine Rezepte angewendet.</p>
 
             <div class="pref-row">
               <div class="pref-label">
                 <div class="pref-label-title" data-i18n="profile.prefs.units">Einheitensystem</div>
-                <div class="pref-label-desc" data-i18n="profile.prefs.unitsDesc">Wie deine Zutaten angezeigt werden (g/kg vs. oz/lb).</div>
+                <div class="pref-label-desc" data-i18n="profile.prefs.unitsDesc">Wie Zutaten angezeigt werden (g/kg vs. oz/lb).</div>
               </div>
-              <select class="input" id="pref-units" style="max-width:200px">
-                <option value="metric" data-i18n="profile.prefs.metric">metrisch</option>
-                <option value="imperial" data-i18n="profile.prefs.imperial">imperial</option>
-              </select>
+              <div class="segmented" id="pref-units-segmented" role="tablist">
+                <button class="seg-btn is-active" type="button" data-value="metric" data-i18n="profile.prefs.metric">metrisch</button>
+                <button class="seg-btn" type="button" data-value="imperial" data-i18n="profile.prefs.imperial">imperial</button>
+              </div>
             </div>
 
             <div class="pref-row">
               <div class="pref-label">
                 <div class="pref-label-title" data-i18n="profile.prefs.lang">Sprache</div>
-                <div class="pref-label-desc" data-i18n="profile.prefs.langDesc">UI-sprache. Wechselt sofort beim Klick.</div>
+                <div class="pref-label-desc" data-i18n="profile.prefs.langDesc">UI-Sprache. Wechselt sofort beim Klick.</div>
               </div>
               <div class="lang-switcher" id="lang-switcher"></div>
             </div>
@@ -100,33 +86,35 @@
 
         <!-- KI -->
         <section class="pane" data-pane="ki" hidden>
-          <h3 data-i18n="profile.ai.title">KI-Integration</h3>
-          <p data-i18n="profile.ai.note">API-Key wird im Backend gespeichert (unverschlüsselt im dev-mode). Ohne Key sind KI-Features deaktiviert.</p>
-          <div class="grid cols-2">
-            <label class="field"><span class="label" data-i18n="profile.ai.provider">Provider</span>
-              <select class="input" id="ai-provider">
-                <option value="">— wählen —</option>
-                <option value="openai">OpenAI</option>
-                <option value="claude">Anthropic Claude</option>
-                <option value="gemini">Google Gemini</option>
-                <option value="grok">xAI Grok</option>
-              </select>
-            </label>
-            <label class="field"><span class="label" data-i18n="profile.ai.model">Modell</span>
-              <select class="input" id="ai-model" disabled>
-                <option value="">erst provider wählen</option>
-              </select>
-            </label>
-          </div>
-          <label class="field"><span class="label" data-i18n="profile.ai.key">API-Key</span><input class="input" type="password" id="ai-key" placeholder="sk-… / AIz… / xai-… / etc."></label>
-          <div class="row" style="margin-top:18px">
-            <button class="btn primary" id="save-ai-btn" data-i18n="common.save">Speichern</button>
+          <div class="profile-card">
+            <h3 data-i18n="profile.ai.title">KI-Integration</h3>
+            <p class="profile-section-hint" data-i18n="profile.ai.note">API-Key wird im Backend gespeichert (unverschlüsselt im dev-mode). Ohne Key sind KI-Features deaktiviert.</p>
+            <div class="grid cols-2" style="margin-top:8px">
+              <label class="field"><span class="label" data-i18n="profile.ai.provider">Provider</span>
+                <select class="input" id="ai-provider">
+                  <option value="">— wählen —</option>
+                  <option value="openai">OpenAI</option>
+                  <option value="claude">Anthropic Claude</option>
+                  <option value="gemini">Google Gemini</option>
+                  <option value="grok">xAI Grok</option>
+                </select>
+              </label>
+              <label class="field"><span class="label" data-i18n="profile.ai.model">Modell</span>
+                <select class="input" id="ai-model" disabled>
+                  <option value="">erst provider wählen</option>
+                </select>
+              </label>
+            </div>
+            <label class="field" style="margin-top:14px"><span class="label" data-i18n="profile.ai.key">API-Key</span><input class="input" type="password" id="ai-key" placeholder="sk-… / AIz… / xai-… / etc."></label>
+            <div class="row profile-actions">
+              <button class="btn primary" id="save-ai-btn" data-i18n="common.save">Speichern</button>
+            </div>
           </div>
         </section>
 
         <!-- Konto verwalten (Daten + Account-delete) -->
         <section class="pane" data-pane="daten" hidden>
-          <div class="profile-section profile-section-danger">
+          <div class="profile-card profile-card-danger">
             <h3 data-i18n="profile.dataMgmt.title">Konto löschen</h3>
             <p class="profile-section-hint" data-i18n="profile.dataMgmt.warn">Dein Konto und alle Rezepte, Favoriten, geplanten Mahlzeiten und Einkaufslisten werden unwiderruflich gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.</p>
             <div class="row profile-actions">
@@ -136,6 +124,24 @@
         </section>
       </div>
     </main>
+  </div>
+
+  <!-- Passwort-aendern Modal -->
+  <div class="modal-overlay" id="pw-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="serif" data-i18n="profile.acc.changepw">Passwort ändern</h2>
+        <button type="button" class="modal-close" id="pw-close-btn">×</button>
+      </div>
+      <div class="modal-body">
+        <label class="field" style="margin-bottom:14px"><span class="label" data-i18n="profile.acc.oldPw">Aktuelles Passwort</span><input class="input" type="password" id="old-pw" placeholder="••••••••"></label>
+        <label class="field"><span class="label" data-i18n="profile.acc.newPw">Neues Passwort</span><input class="input" type="password" id="new-pw" placeholder="••••••••"></label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="pw-cancel-btn" data-i18n="common.cancel">Abbrechen</button>
+        <button type="button" class="btn primary" id="save-pw-btn" data-i18n="profile.acc.savePw">Passwort speichern</button>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="js/pages/profile.js"></script>
