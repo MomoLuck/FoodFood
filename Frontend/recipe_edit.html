@@ -22,9 +22,9 @@
           <h1 class="serif page-title" id="editor-title"><span data-i18n="editor.newTitle">Neues Rezept</span><em>.</em></h1>
           <div class="row" style="gap:10px">
             <a class="btn ghost" href="recipes" data-i18n="common.cancel">Abbrechen</a>
-            <button class="btn" type="button" id="ai-open-btn" data-i18n="editor.ai.btn">
+            <button class="btn" type="button" id="ai-open-btn" disabled title="Provider + API-Key im Profil hinterlegen, um KI-Import zu nutzen">
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 1l2 4 4 0.6-3 2.8 0.7 4-3.7-2-3.7 2 0.7-4-3-2.8 4-0.6z"/></svg>
-              <span>KI-Import</span>
+              <span data-i18n="editor.ai.btn">KI-Import</span>
             </button>
             <button class="btn primary lg" type="submit" form="editor-form" data-i18n="common.save">Speichern</button>
           </div>
@@ -151,7 +151,6 @@
           <input id="ai-image-input" type="file" accept="image/*" hidden>
         </div>
 
-        <p class="small mt-12" id="ai-note" data-i18n="editor.ai.note">Benötigt einen Provider + API-Key im Profil.</p>
         <p class="small" id="ai-status" hidden></p>
       </div>
       <div class="modal-actions">

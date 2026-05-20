@@ -39,6 +39,21 @@
 .btn.sm { padding: 6px 12px; font-size: 14px; }
 .btn.is-public { color: var(--ok); border-color: var(--ok); }
 .btn.is-public:hover { background: rgba(63,107,58,0.08); }
+
+/* --- disabled buttons: ausgegraut + nicht klickbar */
+.btn:disabled, .btn[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: auto;
+}
+.btn:disabled:hover, .btn[disabled]:hover { background: var(--paper); }
+
+/* --- AI-import-button: zusaetzlich durchgestrichen wenn kein key */
+.btn.is-disabled-ai span,
+.btn.is-disabled-ai {
+  text-decoration: line-through;
+}
+.btn.is-disabled-ai svg { opacity: 0.5; }
 .btn.block { width: 100%; }
 
 /* --- tabs */

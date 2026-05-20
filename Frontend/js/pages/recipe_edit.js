@@ -1,6 +1,6 @@
 import { renderSidebar } from '../common/sidebar.js';
 import { requireAuth } from '../common/auth.js';
-import { getRecipeById, createRecipe, updateRecipe, uploadImage, aiImportFromUrl, aiImportFromImage, listRecipes, listFeed } from '../common/api.js';
+import { getRecipeById, createRecipe, updateRecipe, uploadImage, aiImportFromUrl, aiImportFromImage, listRecipes, listFeed, getMe } from '../common/api.js';
 import { showAlert } from '../common/dialog.js';
 import { t, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
@@ -496,7 +496,17 @@ document.addEventListener('click', (e) => {
   if (!tagPanel.hidden && !tagWrap.contains(e.target)) closeTagPanel();
 });
 
+// --- KI-button nur aktiv wenn provider+key im profil gesetzt sind
+async function checkAiAvailable() {
+  const r = await getMe();
+  const u = r.ok ? r.data : null;
+  const ready = !!(u && u.aiProvider && u.aiApiKey);
+  aiOpenBtn.disabled = !ready;
+  aiOpenBtn.classList.toggle('is-disabled-ai', !ready);
+}
+
 loadEditing();
 loadTags();
+checkAiAvailable();
 applyI18n();
 pageReady();
