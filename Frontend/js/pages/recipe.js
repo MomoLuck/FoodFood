@@ -1,29 +1,12 @@
-import { renderSidebar } from '../common/sidebar.js';
-import { isAuthed, getUser } from '../common/auth.js';
+import { anonymous, mountShell } from '../common/anon.js';
+import { getUser } from '../common/auth.js';
 import { getRecipeById, getPublicRecipeById, deleteRecipe, addFavourite, removeFavourite, isFavourite, listFavourites, setRecipePublic } from '../common/api.js';
 import { t, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
 import { convertIngredient } from '../common/units.js';
 import { showAlert, showConfirm, showToast } from '../common/dialog.js';
 
-const anonymous = !isAuthed();
-
-// --- sidebar nur fuer eingeloggte user. anonyme sehen einen schmalen anmelden-banner
-if (anonymous) {
-  document.getElementById('sidebar').remove();
-  document.body.classList.add('is-anonymous');
-  // --- top-banner einfuegen
-  const banner = document.createElement('div');
-  banner.className = 'anon-topbar';
-  banner.innerHTML = `
-    <span class="serif anon-brand">FoodFood<em>.</em></span>
-    <span class="spacer"></span>
-    <a class="btn primary sm" href="/">Anmelden</a>
-  `;
-  document.body.prepend(banner);
-} else {
-  renderSidebar('recipes');
-}
+mountShell('recipes');
 
 const root = document.getElementById('recipe-page');
 const params = new URLSearchParams(location.search);

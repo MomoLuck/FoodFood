@@ -252,13 +252,9 @@ def editRecipe():
         return jsonify({'message': 'Recipe could not be updated'}), 500
 
 
-# --- Feed (Rudi)
+# --- Feed (Rudi) — public, kein auth-check (feed enthaelt nur public recipes)
 @app.route('/feed/getfeed', methods=['POST'])
 def getFeed():
-    user = bearerUser()
-    if user is None:
-        return jsonify({'message': 'Unauthorized'}), 401
-
     data = request.get_json(silent=True) or {}
     try:
         offset = max(0, int(data.get('offset') or 0))
@@ -296,10 +292,7 @@ def getFeed():
 
 @app.route('/feed/getaow', methods=['POST'])
 def getAOW():
-    user = bearerUser()
-    if user is None:
-        return jsonify({'message': 'Unauthorized'}), 401
-
+    # --- public, kein auth-check (community-info)
     task, aow = get_author_of_week.get_author_of_week()
 
     if task == 0:
@@ -356,9 +349,7 @@ def uploadImage():
 # --- Users (public profile lookup + profile-update)
 @app.route('/users/getuser', methods=['POST'])
 def getUserById():
-    if bearerUser() is None:
-        return jsonify({'message': 'Unauthorized'}), 401
-
+    # --- public, kein auth-check (autor-profil ist public-only stats)
     data = request.get_json(silent=True) or {}
     userId = data.get('userId')
     if not userId:

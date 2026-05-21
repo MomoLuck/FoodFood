@@ -1,13 +1,10 @@
-import { renderSidebar } from '../common/sidebar.js';
-import { requireAuth } from '../common/auth.js';
+import { mountShell } from '../common/anon.js';
 import { getUserById, listFeed } from '../common/api.js';
 import { initials } from '../common/name.js';
 import { t, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
 
-if (!requireAuth()) throw new Error('redirecting');
-
-renderSidebar('community');
+mountShell('community');
 
 const params = new URLSearchParams(location.search);
 const authorId = params.get('id');
