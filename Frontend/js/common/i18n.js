@@ -55,7 +55,7 @@ const dict = {
   },
   en: {
     'nav.home':'Home','nav.recipes':'Recipes','nav.favourites':'Favourites','nav.calendar':'Meal Plan','nav.shopping':'Shopping','nav.community':'Community','nav.profile':'Profile',
-    'common.save':'Save','common.cancel':'Cancel','common.back':'Back','common.edit':'Edit','common.delete':'Delete','common.minutes':'min','common.portions':'servings','common.author':'Author','common.level':'Level','level.easy':'einfach','level.medium':'mittel','level.hard':'schwer','common.time':'Time',
+    'common.save':'Save','common.cancel':'Cancel','common.back':'Back','common.edit':'Edit','common.delete':'Delete','common.minutes':'min','common.portions':'servings','common.author':'Author','common.level':'Level','level.easy':'easy','level.medium':'medium','level.hard':'hard','common.time':'Time',
     'login.title':'FoodFood — Sign in','login.tab.login':'Sign in','login.tab.register':'Sign up',
     'login.field.name':'Name','login.field.username':'Username','login.field.password':'Password',
     'login.stayLoggedIn':'Keep me signed in','login.forgot':'Forgot password?',

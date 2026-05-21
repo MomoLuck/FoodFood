@@ -173,6 +173,37 @@ def getRecipes():
         else:
             return jsonify({'message': 'Failed to load recipe'}), 500
 
+@app.route('/recipes/getpublic', methods=['POST'])
+def getPublicRecipe():
+    """Public recipe-lookup ohne auth. Nur recipes mit is_public=True werden zurueckgegeben."""
+    from helpers.db import db
+    from bson import ObjectId
+    data = request.get_json(silent=True) or {}
+    rid = data.get('recipeId')
+    if not rid:
+        return jsonify({'message': 'recipeId required'}), 400
+    try:
+        roid = ObjectId(rid)
+    except Exception:
+        return jsonify({'message': 'Invalid recipe id'}), 400
+    recipe = db['recipes'].find_one({'_id': roid, 'is_public': True})
+    if not recipe:
+        return jsonify({'message': 'Recipe not found or not public'}), 404
+    author = db['users'].find_one({'_id': recipe['owner_id']}, {'name': 1})
+    recipe['_id'] = str(recipe['_id'])
+    recipe['owner_id'] = str(recipe['owner_id'])
+    recipe['favouriteCount'] = recipe.get('favouriteCount', 0)
+    recipe['author'] = {
+        'id':   str(author['_id']) if author else None,
+        'name': author['name'] if author else ''
+    }
+    if 'created_at' in recipe and hasattr(recipe['created_at'], 'isoformat'):
+        recipe['created_at'] = recipe['created_at'].isoformat()
+    if 'updated_at' in recipe and hasattr(recipe['updated_at'], 'isoformat'):
+        recipe['updated_at'] = recipe['updated_at'].isoformat()
+    return jsonify({'message': 'Recipe retrieved', 'payload': recipe}), 200
+
+
 @app.route('/recipes/deleterecipe', methods=['POST'])
 def deleteRecipe():
     user = bearerUser()

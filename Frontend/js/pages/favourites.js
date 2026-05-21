@@ -29,7 +29,7 @@ async function load() {
         <div class="card-meta">
           <span>${r.cookTime} ${t('common.minutes')}</span>
           <span>·</span>
-          <span>${r.level}</span>
+          <span>${t('level.' + r.level) || r.level}</span>
         </div>
       </div>
     </a>

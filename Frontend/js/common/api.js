@@ -110,6 +110,23 @@ export async function getRecipeById(id) {
   return { ok: true, data: mapIn(r.data.payload) };
 }
 
+// --- public-fetch ohne auth (fuer link-sharing zu ausgeloggten besuchern)
+export async function getPublicRecipeById(id) {
+  let res;
+  try {
+    res = await fetch('/api/recipes/getpublic', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ recipeId: id })
+    });
+  } catch (e) {
+    return { ok: false, error: 'Backend nicht erreichbar' };
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) return { ok: false, error: data.message || 'Fehler' };
+  return { ok: true, data: mapIn(data.payload) };
+}
+
 export async function createRecipe(form) {
   const r = await postJson('/recipes/addrecipe', mapOut(form));
   if (!r.ok) return r;

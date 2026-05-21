@@ -1,14 +1,29 @@
 import { renderSidebar } from '../common/sidebar.js';
-import { requireAuth, getUser } from '../common/auth.js';
-import { getRecipeById, deleteRecipe, addFavourite, removeFavourite, isFavourite, listFavourites, setRecipePublic } from '../common/api.js';
+import { isAuthed, getUser } from '../common/auth.js';
+import { getRecipeById, getPublicRecipeById, deleteRecipe, addFavourite, removeFavourite, isFavourite, listFavourites, setRecipePublic } from '../common/api.js';
 import { t, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
 import { convertIngredient } from '../common/units.js';
 import { showAlert, showConfirm, showToast } from '../common/dialog.js';
 
-if (!requireAuth()) throw new Error('redirecting');
+const anonymous = !isAuthed();
 
-renderSidebar('recipes');
+// --- sidebar nur fuer eingeloggte user. anonyme sehen einen schmalen anmelden-banner
+if (anonymous) {
+  document.getElementById('sidebar').remove();
+  document.body.classList.add('is-anonymous');
+  // --- top-banner einfuegen
+  const banner = document.createElement('div');
+  banner.className = 'anon-topbar';
+  banner.innerHTML = `
+    <span class="serif anon-brand">FoodFood<em>.</em></span>
+    <span class="spacer"></span>
+    <a class="btn primary sm" href="/">Anmelden</a>
+  `;
+  document.body.prepend(banner);
+} else {
+  renderSidebar('recipes');
+}
 
 const root = document.getElementById('recipe-page');
 const params = new URLSearchParams(location.search);
@@ -21,9 +36,18 @@ async function init() {
     return;
   }
 
-  // --- favs einmal vom server holen, damit der herzbutton den richtigen state hat
-  await listFavourites();
+  // --- anonyme: nur via public-endpoint; eingeloggte: regulaer + favs cachen
+  if (anonymous) {
+    const res = await getPublicRecipeById(recipeId);
+    if (!res.ok || !res.data) {
+      root.innerHTML = `<div class="empty-state">${res.error || t('recipe.notFound')}</div>`;
+      return;
+    }
+    render(res.data);
+    return;
+  }
 
+  await listFavourites();
   const res = await getRecipeById(recipeId);
   if (!res.ok || !res.data) {
     root.innerHTML = `<div class="empty-state">${res.error || t('recipe.notFound')}</div>`;
@@ -40,16 +64,16 @@ function render(recipe) {
 
   root.innerHTML = `
     <div class="action-bar">
-      <a class="btn ghost" href="recipes">
+      <a class="btn ghost" href="${anonymous ? '/' : 'recipes'}">
         <svg width="14" height="14" viewBox="0 0 16 16"><path d="M14 8H2M6 4 2 8l4 4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
         ${t('common.back')}
       </a>
       <div class="row" style="gap:8px">
-        <button class="btn" type="button" id="fav-btn">
+        ${anonymous ? '' : `<button class="btn" type="button" id="fav-btn">
           <svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 13s-5-3.2-5-7a2.8 2.8 0 0 1 5-1.8A2.8 2.8 0 0 1 13 6c0 3.8-5 7-5 7z" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8"/></svg>
           <span id="fav-label">${isFav ? t('recipe.fav') : t('recipe.favSet')}</span>
           <span class="muted" id="fav-count">(${favCount})</span>
-        </button>
+        </button>`}
         ${isOwner ? `<button class="btn ${isPublic ? 'is-public' : ''}" type="button" id="public-btn" title="${t('recipe.publicToggleHint')}">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
             ${isPublic
@@ -120,13 +144,13 @@ function render(recipe) {
     </div>
   `;
 
-  // --- favoriten-toggle (echter backend-call)
+  // --- favoriten-toggle (echter backend-call) — nur fuer eingeloggte
   const favBtn   = document.getElementById('fav-btn');
-  const favLabel = document.getElementById('fav-label');
-  const favCountEl = document.getElementById('fav-count');
-  const favPath  = favBtn.querySelector('path');
+  const favLabel = favBtn && document.getElementById('fav-label');
+  const favCountEl = favBtn && document.getElementById('fav-count');
+  const favPath  = favBtn && favBtn.querySelector('path');
 
-  favBtn.addEventListener('click', async () => {
+  if (favBtn) favBtn.addEventListener('click', async () => {
     favBtn.disabled = true;
     const res = isFav ? await removeFavourite(recipe.id) : await addFavourite(recipe.id);
     favBtn.disabled = false;
