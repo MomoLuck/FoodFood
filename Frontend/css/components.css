@@ -125,6 +125,20 @@
   justify-content: space-between;
   margin: 6px 0 22px;
 }
+
+/* --- login-peek: anonymous shortcut zu community */
+.login-peek {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--rule-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.login-peek .link { color: var(--accent); }
+.login-peek .link:hover { text-decoration: underline; }
 .checkbox-row {
   display: inline-flex;
   align-items: center;
