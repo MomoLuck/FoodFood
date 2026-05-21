@@ -48,15 +48,21 @@ function render() {
           <button class="btn ghost sm" type="button" data-delete-list="${gi}" title="Liste löschen">×</button>
         </header>
         <ul class="shop-list">
-          ${g.items.map((it, ii) => `
+          ${g.items.map((it, ii) => {
+            // --- qty=0 -> nur unit (z.b. "nach geschmack pfeffer")
+            const qtyHtml = it.amount > 0
+              ? `<span class="qty"><span class="num">${fmtQty(it.amount)}</span> ${it.unit}</span>`
+              : (it.unit ? `<span class="qty">${it.unit}</span>` : '');
+            return `
             <li class="shop-item ${it.checked ? 'is-done' : ''}">
               <label>
                 <span class="checkbox ${it.checked ? 'is-checked' : ''}" data-toggle="${gi}:${ii}"></span>
-                <span class="qty"><span class="num">${fmtQty(it.amount)}</span> ${it.unit}</span>
+                ${qtyHtml}
                 <span class="name">${it.name}</span>
               </label>
             </li>
-          `).join('')}
+          `;
+          }).join('')}
         </ul>
       </article>
     `).join('');

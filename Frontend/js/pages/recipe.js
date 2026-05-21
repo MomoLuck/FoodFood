@@ -196,9 +196,13 @@ function render(recipe) {
       }
       const scaled = { ...i, qty: i.qty * ratio };
       const conv   = convertIngredient(scaled, system);
+      // --- qty=0 -> nur unit (z.b. "nach geschmack pfeffer") statt "0 nach geschmack pfeffer"
+      const qtyHtml = conv.qty > 0
+        ? `<span class="qty"><span class="num">${fmtQty(conv.qty)}</span> ${conv.unit}</span>`
+        : (conv.unit ? `<span class="qty">${conv.unit}</span>` : '');
       html += `
         <li>
-          <span class="qty"><span class="num">${fmtQty(conv.qty)}</span> ${conv.unit}</span>
+          ${qtyHtml}
           <span class="name">${conv.name}</span>
         </li>
       `;
