@@ -1239,34 +1239,44 @@ a.author-chip:hover { color: var(--accent); }
 }
 
 /* --- AOW-card im tiktok-creator-style: profile-header + thumb-row.
-   bg: gleiches dot-pattern wie body, aber an den raendern dichter (overlay-mask) -> dot-gradient nach innen */
+   kein border, kein eigener bg -> body-dots scheinen durch.
+   ::before overlay legt dichteres dot-pattern nur an raendern drauf -> "punkt-gradient" als abgrenzung */
 .aow-card {
   position: relative;
   isolation: isolate;
-  background:
-    radial-gradient(circle at 1px 1px, rgba(26, 24, 20, 0.14) 1px, transparent 1.5px) 0 0 / 20px 20px,
-    var(--paper);
-  border: 1.5px solid var(--rule);
-  padding: 24px;
-  margin-bottom: 40px;
+  background: transparent;
+  padding: 32px 28px;
+  margin-bottom: 48px;
 }
 .aow-card::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: -8px;
   z-index: -1;
   background:
-    radial-gradient(circle at 1px 1px, rgba(26, 24, 20, 0.20) 1px, transparent 1.5px) 0 0 / 10px 10px;
-  -webkit-mask-image: radial-gradient(ellipse 75% 75% at center, transparent 0%, transparent 35%, #000 100%);
-          mask-image: radial-gradient(ellipse 75% 75% at center, transparent 0%, transparent 35%, #000 100%);
+    radial-gradient(circle at 1px 1px, rgba(26, 24, 20, 0.22) 1px, transparent 1.5px) 0 0 / 10px 10px;
+  -webkit-mask-image: radial-gradient(ellipse 72% 72% at center, transparent 0%, transparent 35%, #000 100%);
+          mask-image: radial-gradient(ellipse 72% 72% at center, transparent 0%, transparent 35%, #000 100%);
   pointer-events: none;
+}
+/* --- prominent "Autor der Woche" heading wie ein section-titel */
+.aow-heading {
+  margin: 0 0 24px;
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.aow-heading em { font-style: normal; color: var(--accent); }
+@media (max-width: 700px) {
+  .aow-heading { font-size: 32px; }
 }
 .aow-card-head {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 18px;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 .aow-avatar {
   width: 56px;
@@ -1279,14 +1289,6 @@ a.author-chip:hover { color: var(--accent); }
   font-family: var(--serif);
   font-size: 22px;
   font-weight: 500;
-}
-.aow-label {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--ink-2);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  margin-bottom: 2px;
 }
 .aow-name {
   font-family: var(--serif);

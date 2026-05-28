@@ -87,10 +87,6 @@
 html { scroll-behavior: smooth; }
 .landing-community {
   padding: 64px 0 96px;
-  border-top: 1.5px solid var(--rule);
-  background:
-    radial-gradient(circle at 1px 1px, rgba(26, 24, 20, 0.10) 1px, transparent 1.5px) 0 0 / 20px 20px,
-    var(--paper);
 }
 .landing-inner {
   max-width: 1600px;
