@@ -1238,71 +1238,67 @@ a.author-chip:hover { color: var(--accent); }
   border-right: 1.5px solid var(--rule);
 }
 
-/* --- AOW-card im tiktok-creator-style: profile-header + thumb-row in einem panel */
+/* --- AOW-card im tiktok-creator-style: profile-header + thumb-row, dichteres dot-pattern als visuelle abgrenzung */
 .aow-card {
-  background: linear-gradient(135deg, #F4D9B0 0%, #ECB778 100%);
+  background:
+    radial-gradient(circle at 1px 1px, rgba(26, 24, 20, 0.28) 1px, transparent 1.5px) 0 0 / 10px 10px,
+    var(--paper);
   border: 1.5px solid var(--rule);
-  padding: 32px;
-  margin-bottom: 56px;
+  padding: 24px;
+  margin-bottom: 40px;
 }
 .aow-card-head {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 24px;
-  margin-bottom: 28px;
+  gap: 18px;
+  margin-bottom: 20px;
 }
 .aow-avatar {
-  width: 80px;
-  height: 80px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   background: var(--paper);
   border: 1.5px solid var(--rule);
   display: grid;
   place-items: center;
   font-family: var(--serif);
-  font-size: 32px;
+  font-size: 22px;
   font-weight: 500;
 }
 .aow-label {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--ink-2);
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 .aow-name {
   font-family: var(--serif);
-  font-size: 36px;
-  line-height: 1.05;
+  font-size: 26px;
+  line-height: 1.1;
   letter-spacing: -0.015em;
   font-weight: 500;
 }
 .aow-blurb {
   color: var(--ink-2);
-  margin-top: 6px;
-  font-size: 16px;
+  margin-top: 2px;
+  font-size: 14px;
 }
 .aow-recipes {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
 }
-.aow-recipes .recipe-card {
-  background: var(--paper);
-}
-@media (max-width: 1100px) {
-  .aow-recipes { grid-template-columns: repeat(3, 1fr); }
-}
-@media (max-width: 800px) {
-  .aow-recipes { grid-template-columns: repeat(2, 1fr); }
+.aow-recipes .recipe-card { background: var(--paper); }
+@media (max-width: 700px) {
   .aow-card-head {
     grid-template-columns: auto 1fr;
-    row-gap: 16px;
+    row-gap: 12px;
   }
   .aow-card-head .btn { grid-column: 1 / -1; justify-self: start; }
-  .aow-name { font-size: 28px; }
+  .aow-name { font-size: 22px; }
 }
 
 /* --- profil */

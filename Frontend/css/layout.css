@@ -23,8 +23,8 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%) rotate(20deg);
-  width: clamp(460px, 44vw, 680px);
-  height: clamp(460px, 44vw, 680px);
+  width: clamp(320px, 28vw, 460px);
+  height: clamp(320px, 28vw, 460px);
   z-index: -1;
   pointer-events: none;
   opacity: 0.92;
@@ -61,11 +61,11 @@
   margin: 0;
   font-family: var(--serif);
   font-weight: 400;
-  font-size: 160px;
-  line-height: 0.88;
+  font-size: 112px;
+  line-height: 0.92;
   letter-spacing: -0.03em;
   text-wrap: balance;
-  -webkit-text-stroke: 4px currentColor;
+  -webkit-text-stroke: 3px currentColor;
   paint-order: stroke fill;
 }
 .auth-headline em {
@@ -74,13 +74,13 @@
 }
 
 @media (max-width: 1200px) {
-  .auth-headline { font-size: 128px; }
+  .auth-headline { font-size: 92px; }
 }
 @media (max-width: 900px) {
   .auth-grid { grid-template-columns: 1fr; }
   .auth-left { padding: 32px 28px 28px; }
   .auth-right { padding: 28px; }
-  .auth-headline { font-size: 80px; -webkit-text-stroke-width: 3px; }
+  .auth-headline { font-size: 64px; -webkit-text-stroke-width: 2px; }
 }
 
 /* --- landing-community: feed-section unter dem auth-split, scroll-zugaenglich */
@@ -95,10 +95,11 @@ html { scroll-behavior: smooth; }
 .landing-inner {
   max-width: 1600px;
   margin: 0 auto;
-  padding: 0 64px;
+  padding: 0 56px;
 }
-@media (max-width: 900px) {
-  .landing-inner { padding: 0 32px; }
+/* --- community-feed: auto-fill, damit rezepte gleichgross bleiben und mehr in einer reihe passen wenn der viewport breiter ist */
+#community-feed.recipe-grid {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
 }
 @media (max-width: 700px) {
   .landing-inner { padding: 0 20px; }
