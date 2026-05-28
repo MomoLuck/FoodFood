@@ -1,10 +1,16 @@
 import { validateName, validateUsername, validatePassword } from '../common/validate.js';
 import { login as loginUser, register as registerUser, isAuthed } from '../common/auth.js';
-import { t, getLang } from '../common/i18n.js';
+import { t, getLang, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
+import { initCommunityFeed } from '../common/community-feed.js';
 
-// --- schon eingeloggt? direkt durch zum dashboard
-if (isAuthed()) location.href = 'dashboard';
+// --- schon eingeloggt? direkt durch zum dashboard, sonst landing + community-feed mounten
+if (isAuthed()) {
+  location.href = 'dashboard';
+} else {
+  initCommunityFeed();
+  applyI18n();
+}
 
 // --- 3d-avocado folgt dem mauszeiger horizontal
 const viewer = document.querySelector('.auth-3d');

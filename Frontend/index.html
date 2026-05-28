@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="css/components.css">
 </head>
 <body>
-  <div class="auth-grid">
+  <div class="auth-grid" id="top">
     <model-viewer
       class="auth-3d"
       src="assets/models/avocado/food_avocado_01_1k.gltf"
@@ -80,11 +80,64 @@
 
         <div class="login-peek">
           <span class="muted" data-i18n="login.peek.hint">Erst stoebern?</span>
-          <a class="link" href="community" data-i18n="login.peek.link">Community-Rezepte ansehen →</a>
+          <a class="link" href="#community" data-i18n="login.peek.link">Community-Rezepte ansehen ↓</a>
         </div>
       </div>
     </section>
   </div>
+
+  <section id="community" class="landing-community">
+    <div class="landing-inner">
+      <header class="landing-community-head">
+        <h2 class="serif page-title"><span data-i18n="com.title">Community</span><em>.</em></h2>
+        <a class="btn ghost sm" href="#top">
+          <svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 2v12M4 6l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span data-i18n="landing.backToTop">Zum Anmelden</span>
+        </a>
+      </header>
+
+      <section class="community-hero panel">
+        <div class="hero-image image-tone-warm pattern-waves"></div>
+        <div class="hero-body">
+          <div>
+            <div class="hero-eyebrow" data-i18n="com.authorWeek">Autor der Woche</div>
+            <h2 class="hero-title" id="author-week-name">—</h2>
+            <p id="aow-blurb">—</p>
+          </div>
+          <div class="hero-cta"><a class="btn primary" id="aow-profile-link" href="#" data-i18n="com.viewProfile">Profil ansehen</a></div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="serif section-title" data-i18n="com.shared">Geteilte Rezepte</h2>
+
+        <div class="search-bar">
+          <label class="search-input-wrap">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>
+            <input id="search" class="search-input" type="search" data-i18n-placeholder="recipes.search" placeholder="Titel oder Zutat suchen…">
+          </label>
+          <select id="filter-time" class="select">
+            <option value="" data-i18n="recipes.filterTime.all">Zeit · alle</option>
+            <option value="30" data-i18n="recipes.filterTime.30">≤ 30 Min</option>
+            <option value="60" data-i18n="recipes.filterTime.60">≤ 60 Min</option>
+            <option value="120" data-i18n="recipes.filterTime.120">≤ 2 Std</option>
+          </select>
+          <select id="filter-level" class="select">
+            <option value="" data-i18n="recipes.filterLevel.all">Level · alle</option>
+            <option value="easy" data-i18n="level.easy">einfach</option>
+            <option value="medium" data-i18n="level.medium">mittel</option>
+            <option value="hard" data-i18n="level.hard">schwer</option>
+          </select>
+        </div>
+
+        <div id="community-feed" class="grid cols-3 recipe-grid"></div>
+        <div id="community-empty" class="empty-state" hidden data-i18n="com.empty">Noch keine geteilten Rezepte.</div>
+        <div class="row" style="justify-content:center; margin-top:24px">
+          <button id="load-more" class="btn" type="button" hidden data-i18n="recipes.loadMore">Weitere laden</button>
+        </div>
+      </section>
+    </div>
+  </section>
 
   <script type="module" src="js/pages/login.js"></script>
 </body>

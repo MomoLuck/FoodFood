@@ -83,6 +83,33 @@
   .auth-headline { font-size: 80px; -webkit-text-stroke-width: 3px; }
 }
 
+/* --- landing-community: feed-section unter dem auth-split, scroll-zugaenglich */
+html { scroll-behavior: smooth; }
+.landing-community {
+  padding: 64px 0 96px;
+  border-top: 1.5px solid var(--rule);
+  background:
+    radial-gradient(circle at 1px 1px, rgba(26, 24, 20, 0.10) 1px, transparent 1.5px) 0 0 / 20px 20px,
+    var(--paper);
+}
+.landing-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 48px;
+}
+.landing-community-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 32px;
+}
+.landing-community-head .page-title { font-size: 56px; line-height: 1; margin: 0; }
+.landing-community-head .page-title em { font-style: normal; color: var(--accent); }
+@media (max-width: 700px) {
+  .landing-inner { padding: 0 20px; }
+  .landing-community-head .page-title { font-size: 40px; }
+}
+
 /* --- shell + sidebar */
 .app-grid {
   display: grid;
