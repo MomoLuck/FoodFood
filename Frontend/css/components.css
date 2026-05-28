@@ -1302,12 +1302,78 @@ a.author-chip:hover { color: var(--accent); }
   margin-top: 2px;
   font-size: 14px;
 }
+/* --- mini-stats badge-row unter dem namen */
+.aow-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.aow-stat {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink-2);
+}
+/* --- aow-recipes default grid (kein featured-layout) */
 .aow-recipes {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 14px;
 }
 .aow-recipes .recipe-card { background: var(--paper); }
+
+/* --- featured layout: top-1 gross (2x2), top-2..5 als 4 mini-tiles im 2x2 raster rechts */
+.aow-recipes-featured {
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: 1fr 1fr;
+  gap: 14px;
+  min-height: 480px;
+}
+.aow-recipes-featured .aow-card-featured {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+.aow-recipes-featured .aow-card-featured .image { min-height: 320px; }
+.aow-recipes-featured .aow-card-featured .title { font-size: 22px; }
+.aow-recipes-featured .aow-card-mini .image { min-height: 140px; }
+.aow-recipes-featured .aow-card-mini .title { font-size: 14px; }
+.aow-recipes-featured .aow-card-mini .card-meta { font-size: 11px; }
+@media (max-width: 800px) {
+  .aow-recipes-featured {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+    min-height: auto;
+  }
+  .aow-recipes-featured .aow-card-featured {
+    grid-column: span 2;
+    grid-row: auto;
+  }
+  .aow-recipes-featured .aow-card-featured .image { min-height: 200px; }
+}
+
+/* --- animationen: avatar-pulse + fade-up beim scroll-in */
+@keyframes aow-avatar-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(193, 69, 43, 0.35); }
+  50%      { box-shadow: 0 0 0 10px rgba(193, 69, 43, 0); }
+}
+.aow-avatar { animation: aow-avatar-pulse 2.6s ease-in-out infinite; }
+
+.aow-card { opacity: 0; transform: translateY(16px); transition: opacity 600ms ease, transform 600ms ease; }
+.aow-card.is-visible { opacity: 1; transform: none; }
+
+.aow-recipes-featured .recipe-card { transition: transform 220ms ease, box-shadow 220ms ease; }
+.aow-recipes-featured .recipe-card:hover {
+  transform: translateY(-4px) rotate(-0.4deg);
+  box-shadow: 0 10px 28px rgba(26, 24, 20, 0.10);
+}
+.aow-recipes-featured .aow-card-featured:hover {
+  transform: translateY(-5px) rotate(-0.3deg);
+}
 @media (max-width: 700px) {
   .aow-card-head {
     grid-template-columns: auto 1fr;

@@ -13,8 +13,10 @@ def getUser(userId):
     if not user:
         return 102, None
     publicCount = recipeDB.count_documents({'owner_id': uoid, 'is_public': True})
+    created = user.get('created_at')
     return 0, {
         'id':           str(user['_id']),
         'name':          user.get('name', ''),
-        'publicCount':   publicCount
+        'publicCount':   publicCount,
+        'createdAt':     created.isoformat() if created else None
     }

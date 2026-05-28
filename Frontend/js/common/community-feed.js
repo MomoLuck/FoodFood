@@ -1,8 +1,8 @@
 // --- community-feed init: AOW header + filter + paginierter feed
 // --- wiederverwendbar von /community und dem landing-scroll-bereich auf /
-import { listFeed, getAuthorOfWeek } from './api.js';
+import { listFeed, getAuthorOfWeek, getUserById } from './api.js';
 import { authorShort, initials } from './name.js';
-import { t } from './i18n.js';
+import { t, getLocaleTag } from './i18n.js';
 
 const PAGE_SIZE = 20;
 
@@ -25,6 +25,7 @@ export function initCommunityFeed() {
 
   async function loadAOW() {
     const avatarEl = document.getElementById('aow-avatar');
+    const statsEl  = document.getElementById('aow-stats');
     const res = await getAuthorOfWeek();
     const aow = res.ok ? res.data : null;
     if (aow && aow.name) {
@@ -34,16 +35,40 @@ export function initCommunityFeed() {
       blurbEl.textContent = (t('com.authorBlurb') || '')
         .replace('{recipe}', aow.recipeName || '—')
         .replace('{count}',  aow.favouriteCount || 0);
-      // --- nur auf der landing: rezepte vom AOW im selben card rendern (tiktok-creator-style)
+
+      // --- rezepte vom AOW + stats parallel laden
       const aowGrid = document.getElementById('aow-recipes');
-      if (aowGrid && aow.userId) {
-        const r = await listFeed({ authorId: aow.userId });
-        const recipes = r.ok ? r.data : [];
+      const [feedRes, userRes] = await Promise.all([
+        aow.userId ? listFeed({ authorId: aow.userId }) : Promise.resolve({ ok: true, data: [] }),
+        aow.userId ? getUserById(aow.userId)            : Promise.resolve({ ok: true, data: null })
+      ]);
+      const recipes = feedRes.ok ? feedRes.data : [];
+      const userInfo = userRes.ok ? userRes.data : null;
+
+      // --- stats-row: rezepte-count + favoriten gesamt + seit monat-jahr
+      if (statsEl) {
+        const totalFavs = recipes.reduce((s, r) => s + (r.favouriteCount || 0), 0);
+        const parts = [
+          `${recipes.length} ${recipes.length === 1 ? t('com.stats.recipeOne') : t('com.stats.recipes')}`,
+          `${totalFavs} ${t('com.stats.favs')}`
+        ];
+        if (userInfo && userInfo.createdAt) {
+          const d = new Date(userInfo.createdAt);
+          const mo = d.toLocaleDateString(getLocaleTag(), { month: 'short', year: 'numeric' });
+          parts.push(`${t('com.stats.since')} ${mo}`);
+        }
+        statsEl.innerHTML = parts.map(p => `<span class="aow-stat">${p}</span>`).join('');
+      }
+
+      // --- featured-layout: top-1 gross, danach top-2..5 als kleine sidekicks
+      if (aowGrid) {
         const top = recipes
           .slice()
           .sort((a, b) => (b.favouriteCount || 0) - (a.favouriteCount || 0))
-          .slice(0, 4);
-        aowGrid.innerHTML = top.map(card).join('');
+          .slice(0, 5);
+        aowGrid.innerHTML = top
+          .map((r, i) => i === 0 ? card(r, 'aow-card-featured') : card(r, 'aow-card-mini'))
+          .join('');
       }
     } else {
       authorEl.textContent = '—';
@@ -63,9 +88,9 @@ export function initCommunityFeed() {
     return f;
   }
 
-  function card(r) {
+  function card(r, extraClass = '') {
     return `
-      <a class="recipe-card" href="recipe?id=${r.id}">
+      <a class="recipe-card ${extraClass}" href="recipe?id=${r.id}">
         <img class="image" src="${r.imageUrl}" alt="${r.title}">
         <div class="card-body">
           <div class="title">${r.title}</div>
@@ -117,6 +142,22 @@ export function initCommunityFeed() {
     currentOffset += 1;
     fetchPage(true);
   });
+
+  // --- fade-up sobald die AOW-card in den viewport scrollt
+  const aowCard = document.querySelector('.aow-card');
+  if (aowCard && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('is-visible');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    io.observe(aowCard);
+  } else if (aowCard) {
+    aowCard.classList.add('is-visible');
+  }
 
   loadAOW();
   fetchPage(false);
