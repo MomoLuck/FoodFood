@@ -97,17 +97,8 @@ html { scroll-behavior: smooth; }
   margin: 0 auto;
   padding: 0 48px;
 }
-.landing-community-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 32px;
-}
-.landing-community-head .page-title { font-size: 56px; line-height: 1; margin: 0; }
-.landing-community-head .page-title em { font-style: normal; color: var(--accent); }
 @media (max-width: 700px) {
   .landing-inner { padding: 0 20px; }
-  .landing-community-head .page-title { font-size: 40px; }
 }
 
 /* --- shell + sidebar */

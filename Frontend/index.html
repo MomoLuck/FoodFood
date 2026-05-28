@@ -79,7 +79,6 @@
         </form>
 
         <div class="login-peek">
-          <span class="muted" data-i18n="login.peek.hint">Erst stoebern?</span>
           <a class="link" href="#community" data-i18n="login.peek.link">Community-Rezepte ansehen ↓</a>
         </div>
       </div>
@@ -88,28 +87,24 @@
 
   <section id="community" class="landing-community">
     <div class="landing-inner">
-      <header class="landing-community-head">
-        <h2 class="serif page-title"><span data-i18n="com.title">Community</span><em>.</em></h2>
-        <a class="btn ghost sm" href="#top">
-          <svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 2v12M4 6l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-          <span data-i18n="landing.backToTop">Zum Anmelden</span>
-        </a>
-      </header>
-
-      <section class="community-hero panel">
-        <div class="hero-image image-tone-warm pattern-waves"></div>
-        <div class="hero-body">
-          <div>
-            <div class="hero-eyebrow" data-i18n="com.authorWeek">Autor der Woche</div>
-            <h2 class="hero-title" id="author-week-name">—</h2>
-            <p id="aow-blurb">—</p>
+      <section class="aow-section">
+        <div class="community-hero panel community-hero-tinted">
+          <div class="hero-image image-tone-warm pattern-waves"></div>
+          <div class="hero-body">
+            <div>
+              <div class="hero-eyebrow" data-i18n="com.authorWeek">Autor der Woche</div>
+              <h2 class="hero-title" id="author-week-name">—</h2>
+              <p id="aow-blurb">—</p>
+            </div>
+            <div class="hero-cta"><a class="btn primary" id="aow-profile-link" href="#" data-i18n="com.viewProfile">Profil ansehen</a></div>
           </div>
-          <div class="hero-cta"><a class="btn primary" id="aow-profile-link" href="#" data-i18n="com.viewProfile">Profil ansehen</a></div>
         </div>
+        <h3 class="serif aow-subtitle" data-i18n="com.aowTopRecipes">Top-Rezepte</h3>
+        <div id="aow-recipes" class="grid cols-3 recipe-grid"></div>
       </section>
 
-      <section>
-        <h2 class="serif section-title" data-i18n="com.shared">Geteilte Rezepte</h2>
+      <section class="rezepte-section">
+        <h2 class="serif section-title" data-i18n="com.shared">Rezepte</h2>
 
         <div class="search-bar">
           <label class="search-input-wrap">

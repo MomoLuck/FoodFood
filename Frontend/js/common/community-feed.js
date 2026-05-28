@@ -32,6 +32,17 @@ export function initCommunityFeed() {
       blurbEl.textContent = (t('com.authorBlurb') || '')
         .replace('{recipe}', aow.recipeName || '—')
         .replace('{count}',  aow.favouriteCount || 0);
+      // --- nur auf der landing: top-3 rezepte vom AOW unter den hero rendern
+      const aowGrid = document.getElementById('aow-recipes');
+      if (aowGrid && aow.userId) {
+        const r = await listFeed({ authorId: aow.userId });
+        const recipes = r.ok ? r.data : [];
+        const top = recipes
+          .slice()
+          .sort((a, b) => (b.favouriteCount || 0) - (a.favouriteCount || 0))
+          .slice(0, 3);
+        aowGrid.innerHTML = top.map(card).join('');
+      }
     } else {
       authorEl.textContent = '—';
       profileLink.style.pointerEvents = 'none';
