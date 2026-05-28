@@ -1238,14 +1238,28 @@ a.author-chip:hover { color: var(--accent); }
   border-right: 1.5px solid var(--rule);
 }
 
-/* --- AOW-card im tiktok-creator-style: profile-header + thumb-row, dichteres dot-pattern als visuelle abgrenzung */
+/* --- AOW-card im tiktok-creator-style: profile-header + thumb-row.
+   bg: gleiches dot-pattern wie body, aber an den raendern dichter (overlay-mask) -> dot-gradient nach innen */
 .aow-card {
+  position: relative;
+  isolation: isolate;
   background:
-    radial-gradient(circle at 1px 1px, rgba(26, 24, 20, 0.28) 1px, transparent 1.5px) 0 0 / 10px 10px,
+    radial-gradient(circle at 1px 1px, rgba(26, 24, 20, 0.14) 1px, transparent 1.5px) 0 0 / 20px 20px,
     var(--paper);
   border: 1.5px solid var(--rule);
   padding: 24px;
   margin-bottom: 40px;
+}
+.aow-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(26, 24, 20, 0.20) 1px, transparent 1.5px) 0 0 / 10px 10px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 75% at center, transparent 0%, transparent 35%, #000 100%);
+          mask-image: radial-gradient(ellipse 75% 75% at center, transparent 0%, transparent 35%, #000 100%);
+  pointer-events: none;
 }
 .aow-card-head {
   display: grid;
