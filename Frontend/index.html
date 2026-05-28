@@ -78,29 +78,23 @@
           </button>
         </form>
 
-        <div class="login-peek">
-          <a class="link" href="#community" data-i18n="login.peek.link">Community-Rezepte ansehen ↓</a>
-        </div>
       </div>
     </section>
   </div>
 
   <section id="community" class="landing-community">
     <div class="landing-inner">
-      <section class="aow-section">
-        <div class="community-hero panel community-hero-tinted">
-          <div class="hero-image image-tone-warm pattern-waves"></div>
-          <div class="hero-body">
-            <div>
-              <div class="hero-eyebrow" data-i18n="com.authorWeek">Autor der Woche</div>
-              <h2 class="hero-title" id="author-week-name">—</h2>
-              <p id="aow-blurb">—</p>
-            </div>
-            <div class="hero-cta"><a class="btn primary" id="aow-profile-link" href="#" data-i18n="com.viewProfile">Profil ansehen</a></div>
+      <section class="aow-card">
+        <header class="aow-card-head">
+          <div class="aow-avatar" id="aow-avatar">?</div>
+          <div class="aow-meta">
+            <div class="aow-label" data-i18n="com.authorWeek">Autor der Woche</div>
+            <div class="aow-name" id="author-week-name">—</div>
+            <div class="aow-blurb" id="aow-blurb">—</div>
           </div>
-        </div>
-        <h3 class="serif aow-subtitle" data-i18n="com.aowTopRecipes">Top-Rezepte</h3>
-        <div id="aow-recipes" class="grid cols-3 recipe-grid"></div>
+          <a class="btn primary" id="aow-profile-link" href="#" data-i18n="com.viewProfile">Profil ansehen</a>
+        </header>
+        <div id="aow-recipes" class="aow-recipes"></div>
       </section>
 
       <section class="rezepte-section">

@@ -93,9 +93,12 @@ html { scroll-behavior: smooth; }
     var(--paper);
 }
 .landing-inner {
-  max-width: 1200px;
+  max-width: 1600px;
   margin: 0 auto;
-  padding: 0 48px;
+  padding: 0 64px;
+}
+@media (max-width: 900px) {
+  .landing-inner { padding: 0 32px; }
 }
 @media (max-width: 700px) {
   .landing-inner { padding: 0 20px; }

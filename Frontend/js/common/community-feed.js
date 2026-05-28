@@ -1,7 +1,7 @@
 // --- community-feed init: AOW header + filter + paginierter feed
 // --- wiederverwendbar von /community und dem landing-scroll-bereich auf /
 import { listFeed, getAuthorOfWeek } from './api.js';
-import { authorShort } from './name.js';
+import { authorShort, initials } from './name.js';
 import { t } from './i18n.js';
 
 const PAGE_SIZE = 20;
@@ -24,15 +24,17 @@ export function initCommunityFeed() {
   let qTimer = null;
 
   async function loadAOW() {
+    const avatarEl = document.getElementById('aow-avatar');
     const res = await getAuthorOfWeek();
     const aow = res.ok ? res.data : null;
     if (aow && aow.name) {
       authorEl.textContent = authorShort(aow.name);
+      if (avatarEl) avatarEl.textContent = initials(aow.name);
       profileLink.href = `author?id=${aow.userId}`;
       blurbEl.textContent = (t('com.authorBlurb') || '')
         .replace('{recipe}', aow.recipeName || '—')
         .replace('{count}',  aow.favouriteCount || 0);
-      // --- nur auf der landing: top-3 rezepte vom AOW unter den hero rendern
+      // --- nur auf der landing: rezepte vom AOW im selben card rendern (tiktok-creator-style)
       const aowGrid = document.getElementById('aow-recipes');
       if (aowGrid && aow.userId) {
         const r = await listFeed({ authorId: aow.userId });
@@ -40,11 +42,12 @@ export function initCommunityFeed() {
         const top = recipes
           .slice()
           .sort((a, b) => (b.favouriteCount || 0) - (a.favouriteCount || 0))
-          .slice(0, 3);
+          .slice(0, 4);
         aowGrid.innerHTML = top.map(card).join('');
       }
     } else {
       authorEl.textContent = '—';
+      if (avatarEl) avatarEl.textContent = '?';
       profileLink.style.pointerEvents = 'none';
       profileLink.classList.add('disabled');
       blurbEl.textContent = t('com.authorBlurbEmpty') || '';
