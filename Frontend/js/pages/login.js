@@ -10,6 +10,13 @@ if (isAuthed()) {
 } else {
   initCommunityFeed();
   applyI18n();
+  // --- scroll-hint chevron fadet weg sobald user > 8px gescrollt hat
+  const scrollHint = document.querySelector('.scroll-hint');
+  if (scrollHint) {
+    window.addEventListener('scroll', () => {
+      scrollHint.classList.toggle('is-hidden', window.scrollY > 8);
+    }, { passive: true });
+  }
 }
 
 // --- 3d-avocado folgt dem mauszeiger horizontal

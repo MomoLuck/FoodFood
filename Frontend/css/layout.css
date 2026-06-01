@@ -111,8 +111,10 @@ html { scroll-behavior: smooth; }
   color: var(--ink-2);
   z-index: 2;
   animation: scroll-hint-bounce 1.8s ease-in-out infinite;
-  transition: background 200ms ease, color 200ms ease;
+  transition: background 200ms ease, color 200ms ease, opacity 280ms ease;
 }
+/* --- weg sobald user gescrollt hat (mehr als 8px buffer) */
+.scroll-hint.is-hidden { opacity: 0; pointer-events: none; }
 .scroll-hint:hover {
   background: var(--paper);
   color: var(--accent);
