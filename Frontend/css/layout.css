@@ -2,7 +2,8 @@
 .auth-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  min-height: 100vh;
+  /* --- peek-strip: auth-grid 110px kuerzer als viewport so dass die community-section unten reinlugt */
+  min-height: calc(100vh - 110px);
   position: relative;
   isolation: isolate;
 }
@@ -81,7 +82,8 @@
   .auth-headline { font-size: 128px; }
 }
 @media (max-width: 900px) {
-  .auth-grid { grid-template-columns: 1fr; }
+  /* --- auf mobile: peek-strip raus, login darf volle hoehe nehmen */
+  .auth-grid { grid-template-columns: 1fr; min-height: 100vh; }
   .auth-left { padding: 32px 28px 28px; }
   .auth-right { padding: 28px; }
   .auth-headline { font-size: 80px; -webkit-text-stroke-width: 3px; }
