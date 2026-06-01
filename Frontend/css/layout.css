@@ -2,8 +2,8 @@
 .auth-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  /* --- peek-strip: auth-grid 110px kuerzer als viewport so dass die community-section unten reinlugt */
-  min-height: calc(100vh - 110px);
+  /* --- peek-strip: auth-grid 180px kuerzer als viewport so dass die AOW-card unten klar reinlugt */
+  min-height: calc(100vh - 180px);
   position: relative;
   isolation: isolate;
 }
@@ -92,7 +92,7 @@
 /* --- landing-community: feed-section unter dem auth-split, scroll-zugaenglich */
 html { scroll-behavior: smooth; }
 .landing-community {
-  padding: 64px 0 96px;
+  padding: 24px 0 96px;
 }
 
 .landing-inner {
