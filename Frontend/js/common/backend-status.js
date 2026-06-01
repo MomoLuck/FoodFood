@@ -42,15 +42,10 @@ function buildOverlay() {
 }
 
 // --- overlay zeigen. status = gateway-code (502/503/504) oder null bei netzfehler
+//     error-text erscheint NICHT beim ersten zeigen, erst beim fehlgeschlagenen retry
 export function showBackendDown(status) {
   if (!overlay) overlay = buildOverlay();
   lastStatus = (typeof status === 'number') ? status : lastStatus;
-  const errEl = overlay.querySelector('#backend-down-error');
-  if (errEl) {
-    errEl.textContent = lastStatus
-      ? `Error (${lastStatus}) – Server nicht erreichbar`
-      : 'Error – Server nicht erreichbar';
-  }
   overlay.classList.add('is-visible');
   shown = true;
 }
@@ -60,7 +55,19 @@ export function hideBackendDown() {
   shown = false;
 }
 
-// --- /health pingen. bei erfolg overlay weg + reload, sonst error stehen lassen
+// --- error-text rein-spawnen + animation neu triggern
+function flashError() {
+  const errEl = overlay && overlay.querySelector('#backend-down-error');
+  if (!errEl) return;
+  errEl.textContent = lastStatus
+    ? `Error (${lastStatus}) – Server nicht erreichbar`
+    : 'Error – Server nicht erreichbar';
+  errEl.classList.remove('is-shown');
+  void errEl.offsetWidth;   // reflow -> animation re-trigger
+  errEl.classList.add('is-shown');
+}
+
+// --- /health pingen. bei erfolg overlay weg + reload, sonst error rein-spawnen
 async function pingHealth() {
   if (pinging) return;
   pinging = true;
@@ -71,13 +78,14 @@ async function pingHealth() {
       // --- kurz warten, dann reload damit alle daten frisch geladen werden
       setTimeout(() => location.reload(), 400);
     } else if (isBackendDownStatus(res.status)) {
-      showBackendDown(res.status);
+      lastStatus = res.status;
+      flashError();
     } else {
       // --- andere stati: backend laeuft offenbar -> overlay weg
       hideBackendDown();
     }
   } catch {
-    showBackendDown(null);
+    flashError();
   } finally {
     pinging = false;
   }
