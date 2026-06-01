@@ -10,6 +10,16 @@ if (isAuthed()) {
 } else {
   initCommunityFeed();
   applyI18n();
+  // --- page-nudge: kurz nach load 90px runter peek'en und zurueck -> suggeriert "geht unten weiter"
+  // --- nur wenn user noch nicht selbst gescrollt hat + prefers-reduced-motion off
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduced) {
+    setTimeout(() => {
+      if (window.scrollY > 4) return;
+      window.scrollTo({ top: 90, behavior: 'smooth' });
+      setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 700);
+    }, 900);
+  }
 }
 
 // --- 3d-avocado folgt dem mauszeiger horizontal
