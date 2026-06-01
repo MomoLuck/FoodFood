@@ -1508,3 +1508,42 @@ a.author-chip:hover { color: var(--accent); }
   font-style: italic;
   font-size: 16px;
 }
+
+/* --- backend-down overlay: zeigt an wenn die api nicht erreichbar ist */
+.backend-down-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(26, 24, 20, 0.55);
+  -webkit-backdrop-filter: blur(4px);
+          backdrop-filter: blur(4px);
+}
+.backend-down-overlay.is-visible { display: flex; animation: ff-fade-in 200ms ease; }
+.backend-down-card {
+  background: var(--paper);
+  border: 1.5px solid var(--rule);
+  max-width: 460px;
+  width: 100%;
+  padding: 36px 32px;
+  text-align: center;
+  box-shadow: 0 12px 48px rgba(26, 24, 20, 0.25);
+}
+.backend-down-icon { color: var(--ink-2); display: flex; justify-content: center; margin-bottom: 14px; }
+.backend-down-title { font-size: 28px; margin: 0 0 12px; font-weight: 500; }
+.backend-down-text { color: var(--ink-2); margin: 0 0 18px; font-size: 16px; line-height: 1.5; }
+.backend-down-hint {
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  padding: 10px 14px;
+  text-align: left;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.backend-down-actions { display: flex; justify-content: center; gap: 12px; }
+.backend-down-status { margin-top: 14px; font-size: 12px; color: var(--ink-3); min-height: 16px; }

@@ -1,6 +1,7 @@
 // --- API-Wrapper fuer alle Recipe/Favourite/Feed-Calls
 //     wrapped Bearer-Auth, mappt Backend-Felder <-> Frontend-Felder
 import { apiFetch, getUser } from './auth.js';
+import { reportResponse, reportNetworkError } from './backend-status.js';
 
 // --- localStorage-cache mit TTL fuer GET-aehnliche fetches
 const CACHE_PREFIX = 'ff.cache.';
@@ -120,8 +121,10 @@ export async function getPublicRecipeById(id) {
       body: JSON.stringify({ recipeId: id })
     });
   } catch (e) {
+    reportNetworkError();
     return { ok: false, error: 'Backend nicht erreichbar' };
   }
+  reportResponse(res);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) return { ok: false, error: data.message || 'Fehler' };
   return { ok: true, data: mapIn(data.payload) };

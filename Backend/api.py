@@ -20,6 +20,12 @@ def addCorsHeaders(response):
     return response
 
 
+# --- Health-check (kein auth) — frontend pingt das um zu unterscheiden ob api laeuft oder down ist
+@app.route('/health', methods=['GET'])
+def health():
+    return jsonify({'status': 'ok'}), 200
+
+
 # --- Authorization
 def bearerUser():
     authHeader = request.headers.get('Authorization', '')

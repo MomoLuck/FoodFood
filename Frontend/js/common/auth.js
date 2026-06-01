@@ -1,4 +1,6 @@
 // --- API-Base: gleicher origin wie die seite, nginx proxied /api/ -> backend
+import { reportResponse, reportNetworkError } from './backend-status.js';
+
 const API_BASE = '/api';
 const TOKEN_KEY = 'ff_token';
 const USER_KEY = 'ff_user';
@@ -41,8 +43,10 @@ export async function login(username, password) {
       body: JSON.stringify({ username, password })
     });
   } catch (e) {
+    reportNetworkError();
     return { ok: false, error: 'Backend nicht erreichbar' };
   }
+  reportResponse(res);
   const data = await res.json().catch(() => ({}));
   if (res.ok) {
     setAuth(data.token, data.user);
@@ -61,8 +65,10 @@ export async function register(name, username, password, language) {
       body: JSON.stringify({ name, username, password, language })
     });
   } catch (e) {
+    reportNetworkError();
     return { ok: false, error: 'Backend nicht erreichbar' };
   }
+  reportResponse(res);
   const data = await res.json().catch(() => ({}));
   if (res.ok) {
     setAuth(data.token, data.user);
@@ -106,5 +112,15 @@ export async function apiFetch(path, options = {}) {
     headers['Content-Type'] = 'application/json';
     body = JSON.stringify(body);
   }
-  return fetch(`${API_BASE}${path}`, { ...options, headers, body });
+  let res;
+  try {
+    res = await fetch(`${API_BASE}${path}`, { ...options, headers, body });
+  } catch (e) {
+    // --- fetch komplett geworfen -> server/nginx weg -> overlay
+    reportNetworkError();
+    throw e;
+  }
+  // --- 502/503/504 -> flask-backend dahinter down -> overlay
+  reportResponse(res);
+  return res;
 }
