@@ -30,10 +30,8 @@ function buildOverlay() {
       </div>
       <h2 class="serif backend-down-title">Server nicht erreichbar</h2>
       <p class="backend-down-text" id="backend-down-detail">
-        Die API antwortet gerade nicht. Entweder wurde das Backend noch nicht gestartet
-        oder es ist abgestürzt.
+        Unsere Server sind gerade nicht erreichbar. Bitte versuch es in einem Moment nochmal.
       </p>
-      <div class="backend-down-hint mono" id="backend-down-hint"></div>
       <div class="backend-down-actions">
         <button class="btn primary" type="button" id="backend-retry-btn">Erneut versuchen</button>
       </div>
@@ -45,18 +43,9 @@ function buildOverlay() {
   return el;
 }
 
-// --- overlay zeigen. kind: 'network' (server ganz weg) | 'gateway' (flask down)
+// --- overlay zeigen. kind: 'network' (server ganz weg) | 'gateway' (flask down) - text fuer beide gleich
 export function showBackendDown(kind) {
   if (!overlay) overlay = buildOverlay();
-  const detail = overlay.querySelector('#backend-down-detail');
-  const hint   = overlay.querySelector('#backend-down-hint');
-  if (kind === 'gateway') {
-    detail.textContent = 'Der Webserver läuft, aber das API-Backend dahinter antwortet nicht (502/503/504). Vermutlich ist es abgestürzt oder noch nicht gestartet.';
-    hint.textContent = '$ cd Backend && python3 api.py';
-  } else {
-    detail.textContent = 'Die API ist nicht erreichbar. Entweder wurde das Backend noch nicht gestartet oder der Server ist down.';
-    hint.textContent = '$ cd Backend && python3 api.py';
-  }
   overlay.classList.add('is-visible');
   shown = true;
 }
