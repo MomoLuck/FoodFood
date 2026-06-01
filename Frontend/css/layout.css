@@ -94,58 +94,35 @@ html { scroll-behavior: smooth; }
   padding: 64px 0 96px;
 }
 
-/* --- side-mounted scroll-hint: schmaler vertikaler text+pfeil am rechten rand des auth-grid */
-.side-hint {
+/* --- scroll-hint: huepfender chevron am unteren rand des auth-grid, suggeriert "es geht weiter" */
+.scroll-hint {
   position: absolute;
-  right: 28px;
-  bottom: 36px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-  z-index: 2;
-  transition: color 200ms ease;
-}
-.side-hint:hover { color: var(--accent); }
-.side-hint-text {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-}
-.side-hint-arrow {
-  width: 1px;
-  height: 36px;
-  background: currentColor;
-  position: relative;
-}
-.side-hint-arrow::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
+  bottom: 32px;
   left: 50%;
-  width: 8px;
-  height: 8px;
-  border-right: 1px solid currentColor;
-  border-bottom: 1px solid currentColor;
-  transform: translate(-50%, 50%) rotate(45deg);
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid var(--rule);
+  border-radius: 50%;
+  background: rgba(242, 238, 228, 0.65);
+  -webkit-backdrop-filter: blur(6px);
+          backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+  z-index: 2;
+  animation: scroll-hint-bounce 1.8s ease-in-out infinite;
+  transition: background 200ms ease, color 200ms ease;
 }
-.side-hint-arrow {
-  animation: side-hint-pulse 2s ease-in-out infinite;
+.scroll-hint:hover {
+  background: var(--paper);
+  color: var(--accent);
 }
-@keyframes side-hint-pulse {
-  0%, 100% { transform: translateY(0); opacity: 0.7; }
-  50%      { transform: translateY(6px); opacity: 1; }
+@keyframes scroll-hint-bounce {
+  0%, 100% { transform: translate(-50%, 0); }
+  50%      { transform: translate(-50%, -10px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .side-hint-arrow { animation: none; }
-}
-@media (max-width: 900px) {
-  .side-hint { display: none; }
+  .scroll-hint { animation: none; transform: translateX(-50%); }
 }
 
 .landing-inner {
