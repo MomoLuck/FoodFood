@@ -8,6 +8,7 @@ const API_BASE = '/api';
 let overlay = null;
 let shown = false;
 let pinging = false;
+let lastStatus = null;   // letzter gateway-status (502/503/504) oder null bei netzfehler
 
 // --- gateway-stati die "backend dahinter ist down" bedeuten
 export function isBackendDownStatus(status) {
@@ -35,7 +36,7 @@ function buildOverlay() {
       <div class="backend-down-actions">
         <button class="btn primary" type="button" id="backend-retry-btn">Erneut versuchen</button>
       </div>
-      <div class="backend-down-status mono" id="backend-down-status"></div>
+      <div class="backend-down-error" id="backend-down-error"></div>
     </div>
   `;
   document.body.appendChild(el);
@@ -43,9 +44,16 @@ function buildOverlay() {
   return el;
 }
 
-// --- overlay zeigen. kind: 'network' (server ganz weg) | 'gateway' (flask down) - text fuer beide gleich
-export function showBackendDown(kind) {
+// --- overlay zeigen. status = gateway-code (502/503/504) oder null bei netzfehler
+export function showBackendDown(status) {
   if (!overlay) overlay = buildOverlay();
+  lastStatus = (typeof status === 'number') ? status : lastStatus;
+  const errEl = overlay.querySelector('#backend-down-error');
+  if (errEl) {
+    errEl.textContent = lastStatus
+      ? `Error (${lastStatus}) – Server nicht erreichbar`
+      : 'Error – Server nicht erreichbar';
+  }
   overlay.classList.add('is-visible');
   shown = true;
 }
@@ -55,29 +63,24 @@ export function hideBackendDown() {
   shown = false;
 }
 
-// --- /health pingen. fromButton=true -> status-feedback im overlay
-async function pingHealth(fromButton = false) {
+// --- /health pingen. bei erfolg overlay weg + reload, sonst error stehen lassen
+async function pingHealth() {
   if (pinging) return;
   pinging = true;
-  const statusEl = overlay && overlay.querySelector('#backend-down-status');
-  if (fromButton && statusEl) statusEl.textContent = 'Prüfe Verbindung…';
   try {
     const res = await fetch(`${API_BASE}/health`, { method: 'GET', cache: 'no-store' });
     if (res.ok) {
-      if (statusEl) statusEl.textContent = 'Verbunden — lade neu…';
       hideBackendDown();
       // --- kurz warten, dann reload damit alle daten frisch geladen werden
       setTimeout(() => location.reload(), 400);
     } else if (isBackendDownStatus(res.status)) {
-      showBackendDown('gateway');
-      if (statusEl) statusEl.textContent = `Noch nicht erreichbar (${res.status})`;
+      showBackendDown(res.status);
     } else {
       // --- andere stati: backend laeuft offenbar -> overlay weg
       hideBackendDown();
     }
   } catch {
-    showBackendDown('network');
-    if (statusEl) statusEl.textContent = 'Noch nicht erreichbar';
+    showBackendDown(null);
   } finally {
     pinging = false;
   }
@@ -86,7 +89,7 @@ async function pingHealth(fromButton = false) {
 // --- von api-callern aufrufen: response-status pruefen
 export function reportResponse(res) {
   if (res && isBackendDownStatus(res.status)) {
-    showBackendDown('gateway');
+    showBackendDown(res.status);
     return true;
   }
   if (shown) hideBackendDown();
@@ -95,5 +98,5 @@ export function reportResponse(res) {
 
 // --- von api-callern aufrufen wenn fetch komplett geworfen hat
 export function reportNetworkError() {
-  showBackendDown('network');
+  showBackendDown(null);
 }

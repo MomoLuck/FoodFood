@@ -1536,4 +1536,10 @@ a.author-chip:hover { color: var(--accent); }
 .backend-down-title { font-size: 28px; margin: 0 0 12px; font-weight: 500; }
 .backend-down-text { color: var(--ink-2); margin: 0 0 22px; font-size: 16px; line-height: 1.5; }
 .backend-down-actions { display: flex; justify-content: center; gap: 12px; }
-.backend-down-status { margin-top: 14px; font-size: 12px; color: var(--ink-3); min-height: 16px; }
+.backend-down-error {
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--danger);
+  min-height: 18px;
+}
