@@ -2,8 +2,7 @@
 .auth-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  /* --- peek-strip: auth-grid 180px kuerzer als viewport so dass die AOW-card unten klar reinlugt */
-  min-height: calc(100vh - 180px);
+  min-height: 100vh;
   position: relative;
   isolation: isolate;
 }
@@ -92,7 +91,61 @@
 /* --- landing-community: feed-section unter dem auth-split, scroll-zugaenglich */
 html { scroll-behavior: smooth; }
 .landing-community {
-  padding: 24px 0 96px;
+  padding: 64px 0 96px;
+}
+
+/* --- side-mounted scroll-hint: schmaler vertikaler text+pfeil am rechten rand des auth-grid */
+.side-hint {
+  position: absolute;
+  right: 28px;
+  bottom: 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  z-index: 2;
+  transition: color 200ms ease;
+}
+.side-hint:hover { color: var(--accent); }
+.side-hint-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.side-hint-arrow {
+  width: 1px;
+  height: 36px;
+  background: currentColor;
+  position: relative;
+}
+.side-hint-arrow::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: translate(-50%, 50%) rotate(45deg);
+}
+.side-hint-arrow {
+  animation: side-hint-pulse 2s ease-in-out infinite;
+}
+@keyframes side-hint-pulse {
+  0%, 100% { transform: translateY(0); opacity: 0.7; }
+  50%      { transform: translateY(6px); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .side-hint-arrow { animation: none; }
+}
+@media (max-width: 900px) {
+  .side-hint { display: none; }
 }
 
 .landing-inner {
