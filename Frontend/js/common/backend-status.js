@@ -1,8 +1,5 @@
-// --- backend-status overlay: zeigt an wenn die API nicht erreichbar ist,
-//     damit man weiss ob die api erst gestartet werden muss / gecrashed ist (vs. ein client-fehler)
-//     unterscheidung:
-//       fetch wirft TypeError      -> nginx/server komplett weg (oder netz weg)
-//       response 502/503/504       -> nginx laeuft, flask-backend dahinter ist down/gecrashed
+// --- backend-down overlay
+//     fetch wirft -> server/netz weg. 502/503/504 -> flask dahinter down
 
 const API_BASE = '/api';
 let overlay = null;

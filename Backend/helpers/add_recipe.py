@@ -28,7 +28,7 @@ def addRecipe(ownerId, title, description, isPublic, servings, cookTime, ingredi
             imageUrl = randomDefaultImage()
         if nutrients is None:
             nutrients = {}
-        # --- ingredient.amount muss laut schema double sein, category required; group optional
+        # --- amount -> double, category required, group optional
         normIngredients = [{
             'name':     i.get('name', ''),
             'amount':   float(i.get('amount', 0) or 0),
@@ -36,8 +36,7 @@ def addRecipe(ownerId, title, description, isPublic, servings, cookTime, ingredi
             'category': i.get('category', 'other'),
             'group':    str(i.get('group', '')).strip()
         } for i in (ingredients or [])]
-        # --- steps als objekte normalisieren ({title, text}). beide felder required + non-empty.
-        # --- ACHTUNG: keine lokalen vars title/text die den outer-scope `title`-param schatten!
+        # --- steps -> {title, text}, beide non-empty
         normSteps = []
         for s in (steps or []):
             if isinstance(s, str):

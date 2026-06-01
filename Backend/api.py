@@ -181,7 +181,7 @@ def getRecipes():
 
 @app.route('/recipes/getpublic', methods=['POST'])
 def getPublicRecipe():
-    """Public recipe-lookup ohne auth. Nur recipes mit is_public=True werden zurueckgegeben."""
+    # --- public lookup, nur is_public=True
     from helpers.db import db
     from bson import ObjectId
     data = request.get_json(silent=True) or {}

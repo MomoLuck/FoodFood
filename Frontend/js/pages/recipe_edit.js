@@ -335,8 +335,7 @@ aiImportBtn.addEventListener('click', async () => {
   closeAiModal();
 });
 
-// --- form-werte einsammeln: ingList enthaelt mix aus group-headers und ingredient-rows
-//     ingredients erben den group-label vom letzten gesehenen header
+// --- form-werte einsammeln; ingredients erben group vom letzten header
 function collectForm() {
   const ingredients = [];
   let currentGroup = '';

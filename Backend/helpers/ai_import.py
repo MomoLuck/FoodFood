@@ -83,9 +83,7 @@ def parseJsonResponse(text):
         return None
 
 
-# ==========================================================================
 # --- Provider-spezifische API-calls
-# ==========================================================================
 
 # --- default-modelle pro provider (fallback wenn kein user-model)
 DEFAULT_MODELS = {
@@ -213,11 +211,9 @@ PROVIDERS = {
 }
 
 
-# ==========================================================================
 # --- Public entry-points
-# ==========================================================================
 
-# --- hero-image aus html extrahieren: prioritaet JSON-LD Recipe.image > og:image > twitter:image
+# --- hero-image aus html: JSON-LD Recipe.image > og:image > twitter:image
 def _extractStructuredImage(html, baseUrl):
     if not html: return None
 
@@ -308,7 +304,7 @@ def _downloadAndSaveImage(imageUrl):
 
 
 def _checkLLMError(parsed):
-    """LLM kann {"error": "..."} returnen wenn input kein rezept. -> raise als (106, detail)"""
+    # --- LLM-{"error":...} -> (106, detail)
     if isinstance(parsed, dict) and 'error' in parsed and 'title' not in parsed:
         return 106, {'error': parsed.get('error', 'Kein Rezept erkannt'),
                      'detail': parsed.get('detail', '')}
@@ -331,7 +327,7 @@ def importFromUrl(provider, apiKey, url, model=None):
     except Exception as e:
         return 102, {'error': f'URL fetch error: {e}'}
 
-    # --- HERO-IMAGE aus HTML extrahieren (JSON-LD Recipe / og:image) - das ist reliable, LLM raet sonst oft daneben
+    # --- hero-image aus HTML (JSON-LD / og:image) - reliabler als LLM-guess
     structuredImage = _extractStructuredImage(html, url)
 
     # --- LLM call

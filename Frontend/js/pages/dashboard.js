@@ -54,7 +54,7 @@ async function renderHero() {
   `;
 }
 
-// --- aktuelle woche aus backend (calendar/getweek) -> mo-so chips mit datum + tatsaechlich-geplanten rezepten
+// --- woche aus backend -> mo-so chips mit geplanten rezepten
 async function renderWeekStrip() {
   const root = document.getElementById('week-strip');
   if (!root) return;

@@ -101,8 +101,7 @@ export function requireAuth() {
   return true;
 }
 
-// --- fetch-wrapper der bearer-header automatisch mitschickt
-//     body als object -> wird zu JSON. FormData (z.b. upload) bleibt unangetastet.
+// --- fetch-wrapper: bearer-header automatisch dran, object-body -> JSON (FormData bleibt)
 export async function apiFetch(path, options = {}) {
   const token = getToken();
   const headers = { ...(options.headers || {}) };

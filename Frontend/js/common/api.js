@@ -197,9 +197,7 @@ export async function listFavourites() {
   return { ok: true, data: list };
 }
 
-// --- self-healing favs: wenn cache "fav" sagt, backend aber nicht (oder umgekehrt),
-//     behandeln wir 409 ("Already favourited") / 404 ("Not favourited") als erfolgreich,
-//     damit die UI nicht haengen bleibt
+// --- self-healing: "Already/Not favourited" als erfolg behandeln (cache vs backend out-of-sync)
 export async function addFavourite(id) {
   const r = await postJson('/favourites/addfavourite', { recipeId: id });
   if (r.ok || r.error === 'Already favourited') {

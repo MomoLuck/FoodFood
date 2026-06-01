@@ -8,7 +8,7 @@ favouritesDB = db['favourites']
 recipeDB = db['recipes']
 
 
-# --- favourite hinzufuegen: junction-eintrag + recipe.favouriteCount inkrementieren
+# --- fav anlegen + favouriteCount++
 def addFavourite(userId, recipeId):
     try:
         userOid = ObjectId(userId)
@@ -39,7 +39,7 @@ def addFavourite(userId, recipeId):
     return 0, updated.get('favouriteCount', 0) if updated else 0
 
 
-# --- favourite entfernen: junction-eintrag loeschen + recipe.favouriteCount dekrementieren
+# --- fav weg + favouriteCount--
 def removeFavourite(userId, recipeId):
     try:
         userOid = ObjectId(userId)
@@ -59,7 +59,7 @@ def removeFavourite(userId, recipeId):
     return 0, updated.get('favouriteCount', 0) if updated else 0
 
 
-# --- alle favouriten des users als rezept-liste, neueste zuerst, mit author-info
+# --- favs des users als rezept-liste, neueste zuerst
 def getUserFavourites(userId):
     try:
         userOid = ObjectId(userId)

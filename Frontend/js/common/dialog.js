@@ -1,6 +1,4 @@
-// --- custom alert / confirm modal. ersetzt die haesslichen browser-native ones.
-//     showAlert(msg) -> Promise<void>
-//     showConfirm(msg, {danger}) -> Promise<bool>
+// --- custom alert / confirm modal statt browser-native
 
 let dialogEl = null;
 

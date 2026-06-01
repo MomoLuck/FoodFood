@@ -2,8 +2,6 @@ from datetime import datetime, timezone
 from helpers.db import db
 import bcrypt
 
-# --- Seed-Script
-
 USERNAME = 'test'
 PASSWORD = 'Testest1!'
 
