@@ -9,7 +9,6 @@ from html.parser import HTMLParser
 from urllib.parse import urljoin
 from PIL import Image, ImageOps
 
-# --- prompt der das rezept-JSON zurueckverlangt
 SYSTEM_PROMPT = (
     "Du bist ein Rezept-Parser. Extrahiere aus dem gegebenen Inhalt ein Kochrezept. "
     "Antworte AUSSCHLIESSLICH mit einem reinen JSON-Objekt (kein Markdown, kein erklaerender Text). "
@@ -40,7 +39,7 @@ URL_HINT = "Extrahiere das rezept aus folgendem text:\n\n"
 IMG_HINT = "Extrahiere das rezept aus dem angehaengten bild."
 
 
-# --- HTML -> plaintext (cheap)
+# --- HTML -> plaintext
 class _Stripper(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -67,14 +66,11 @@ def htmlToText(html):
     return txt[:30000]
 
 
-# --- json aus LLM-response extrahieren (mit fallback auf code-block-stripping)
 def parseJsonResponse(text):
     text = text.strip()
-    # --- ```json ... ``` blocks entfernen
     m = re.search(r'```(?:json)?\s*(.+?)```', text, re.DOTALL)
     if m:
         text = m.group(1).strip()
-    # --- erstes { bis letztes } finden (greedy)
     if '{' in text and '}' in text:
         text = text[text.find('{'): text.rfind('}')+1]
     try:
@@ -83,9 +79,6 @@ def parseJsonResponse(text):
         return None
 
 
-# --- provider-spezifische api-calls
-
-# --- default-modelle pro provider (fallback wenn kein user-model)
 DEFAULT_MODELS = {
     'openai': 'gpt-4o',
     'claude': 'claude-sonnet-4-6',
@@ -213,11 +206,9 @@ PROVIDERS = {
 
 # --- public entry-points
 
-# --- hero-image aus html: JSON-LD Recipe.image > og:image > twitter:image
 def _extractStructuredImage(html, baseUrl):
     if not html: return None
 
-    # --- JSON-LD: schema.org Recipe.image (string | list | {url})
     def _digImage(node):
         if not node: return None
         if isinstance(node, str): return node
@@ -227,7 +218,6 @@ def _extractStructuredImage(html, baseUrl):
                 if u: return u
             return None
         if isinstance(node, dict):
-            # --- ist's selbst eine recipe?
             t = node.get('@type')
             isRecipe = (t == 'Recipe') or (isinstance(t, list) and 'Recipe' in t)
             if isRecipe and 'image' in node:
@@ -235,7 +225,6 @@ def _extractStructuredImage(html, baseUrl):
                 if isinstance(img, str): return img
                 if isinstance(img, list) and img: return img[0] if isinstance(img[0], str) else img[0].get('url')
                 if isinstance(img, dict): return img.get('url') or img.get('@id')
-            # --- in @graph oder sonstigen children weitersuchen
             for k in ('@graph', 'mainEntity', 'mainEntityOfPage'):
                 if k in node:
                     u = _digImage(node[k])
@@ -252,7 +241,6 @@ def _extractStructuredImage(html, baseUrl):
         if img:
             return urljoin(baseUrl, img)
 
-    # --- og:image (most reliable fallback)
     m = re.search(r'<meta[^>]+property\s*=\s*["\']og:image(:secure_url)?["\'][^>]*content\s*=\s*["\']([^"\']+)["\']',
                   html, re.IGNORECASE)
     if not m:
@@ -262,7 +250,6 @@ def _extractStructuredImage(html, baseUrl):
         url = m.group(2) if 'property' in m.group(0).split('content')[0] else m.group(1)
         return urljoin(baseUrl, url)
 
-    # --- twitter:image
     m = re.search(r'<meta[^>]+name\s*=\s*["\']twitter:image["\'][^>]*content\s*=\s*["\']([^"\']+)["\']',
                   html, re.IGNORECASE)
     if m:
@@ -275,7 +262,7 @@ UPLOAD_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..',
 MAX_IMG_EDGE = 1200
 MAX_IMG_BYTES = 8 * 1024 * 1024
 
-# --- bild von externem URL downloaden, durch die gleiche pipeline wie /uploadimage jagen, lokalen pfad zurueck
+# --- bild von externem URL downloaden
 def _downloadAndSaveImage(imageUrl):
     if not isinstance(imageUrl, str) or not imageUrl.startswith(('http://', 'https://')):
         return None
@@ -284,7 +271,6 @@ def _downloadAndSaveImage(imageUrl):
                          headers={'User-Agent': 'Mozilla/5.0 FoodFood/1.0'})
         if r.status_code != 200:
             return None
-        # --- size cap
         cl = r.headers.get('Content-Length')
         if cl and int(cl) > MAX_IMG_BYTES:
             return None
@@ -304,7 +290,6 @@ def _downloadAndSaveImage(imageUrl):
 
 
 def _checkLLMError(parsed):
-    # --- LLM-{"error":...} -> (106, detail)
     if isinstance(parsed, dict) and 'error' in parsed and 'title' not in parsed:
         return 106, {'error': parsed.get('error', 'Kein Rezept erkannt'),
                      'detail': parsed.get('detail', '')}
@@ -327,21 +312,17 @@ def importFromUrl(provider, apiKey, url, model=None):
     except Exception as e:
         return 102, {'error': f'URL fetch error: {e}'}
 
-    # --- hero-image aus HTML (JSON-LD / og:image) - reliabler als LLM-guess
     structuredImage = _extractStructuredImage(html, url)
 
-    # --- LLM call
     raw, err = PROVIDERS[provider](apiKey, model, text=text)
     if err:
         return 105, {'error': err}
     parsed = parseJsonResponse(raw)
     if not parsed:
         return 105, {'error': 'Konnte LLM-Antwort nicht parsen', 'raw': raw[:500]}
-    # --- LLM sagt: kein rezept erkannt
     notRecipe = _checkLLMError(parsed)
     if notRecipe: return notRecipe
 
-    # --- bild-priorisierung: structured (og:image / JSON-LD) > LLM-guess
     finalImageUrl = structuredImage or parsed.get('image_url')
     if finalImageUrl:
         local = _downloadAndSaveImage(finalImageUrl)
