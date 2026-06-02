@@ -1,6 +1,5 @@
 import re
-
-// --- kein ö,ä,ü,ß
+# --- kein ö,ä,ü,ß
 def buildSearchRegex(q):
     out = []
     i = 0
