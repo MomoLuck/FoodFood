@@ -12,14 +12,15 @@ const root = document.getElementById('recipe-page');
 const params = new URLSearchParams(location.search);
 const recipeId = params.get('id');
 
-// --- daten + fav-state laden, dann rendern
+// --- daten + fav-state laden -> rendern
 async function init() {
   if (!recipeId) {
     root.innerHTML = `<div class="empty-state">${t('recipe.notFound')}</div>`;
     return;
   }
 
-  // --- anonyme: nur via public-endpoint; eingeloggte: regulaer + favs cachen
+  // --- Anonym -> nur via public-endpoint;
+  // --- Eingeloggt -> regulaer + favs cachen
   if (anonymous) {
     const res = await getPublicRecipeById(recipeId);
     if (!res.ok || !res.data) {
@@ -102,7 +103,7 @@ function render(recipe) {
         <h3>${t('recipe.steps')}</h3>
         <ol class="steps-list">
           ${recipe.steps.map((s, i) => {
-            // --- backward-compat: string-step
+            // --- backward-compatability (string-step)
             const obj = (typeof s === 'string') ? { title: '', text: s } : s;
             return `
             <li>
@@ -127,7 +128,7 @@ function render(recipe) {
     </div>
   `;
 
-  // --- favoriten-toggle (echter backend-call) — nur fuer eingeloggte
+  // --- favoriten-toggle (nur eingeloggte)
   const favBtn   = document.getElementById('fav-btn');
   const favLabel = favBtn && document.getElementById('fav-label');
   const favCountEl = favBtn && document.getElementById('fav-count');
@@ -155,13 +156,12 @@ function render(recipe) {
     isPublic = !isPublic;
     publicBtn.classList.toggle('is-public', isPublic);
     document.getElementById('public-label').textContent = isPublic ? t('recipe.public') : t('recipe.private');
-    // --- icon austauschen
     publicBtn.querySelector('svg').innerHTML = isPublic
       ? '<circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c2 2.5 2 9 0 12M8 2c-2 2.5-2 9 0 12"/>'
       : '<rect x="3" y="7" width="10" height="6"/><path d="M5 7V5a3 3 0 016 0v2"/>';
   });
 
-  // --- delete mit confirm (nur eigener besitzer)
+  // --- delete mit confirm (nur owner / eigener user)
   const deleteBtn = document.getElementById('delete-btn');
   if (deleteBtn) deleteBtn.addEventListener('click', async () => {
     if (!(await showConfirm(t('recipe.deleteConfirm'), { danger: true, confirmLabel: t('common.delete') || 'Löschen' }))) return;
@@ -170,7 +170,7 @@ function render(recipe) {
     location.href = 'recipes';
   });
 
-  // --- portionsrechner (proportional, runden auf 1 nachkommastelle)
+  // --- portionsrechner (runden auf 1 nachkommastelle)
   let currentPortions = recipe.portions;
   const list = document.getElementById('ingredients-list');
   const countEl = document.getElementById('portions-count');
@@ -181,7 +181,7 @@ function render(recipe) {
     if (q >= 10)  return Math.round(q * 10) / 10;
     return Math.round(q * 100) / 100;
   }
-  // --- user-pref imperial: g/kg/ml/l -> oz/lb/fl-oz/cup beim render umrechnen
+  // --- user-pref (imperial vs. metric)
   const system = (getUser() || {}).unitSystem || 'metric';
 
   function renderIngredients() {
@@ -196,7 +196,6 @@ function render(recipe) {
       }
       const scaled = { ...i, qty: i.qty * ratio };
       const conv   = convertIngredient(scaled, system);
-      // --- qty=0 -> nur unit (z.b. "nach geschmack pfeffer") statt "0 nach geschmack pfeffer"
       const qtyHtml = conv.qty > 0
         ? `<span class="qty"><span class="num">${fmtQty(conv.qty)}</span> ${conv.unit}</span>`
         : (conv.unit ? `<span class="qty">${conv.unit}</span>` : '');
