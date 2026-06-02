@@ -1,11 +1,8 @@
-// --- metric <-> imperial conversion fuer ingredient-amounts
-// --- nicht alle units sind konvertierbar (stk, prise, zehe etc.) -> bleiben as-is
+// --- metric <-> imperial conversion
 
 const TO_IMPERIAL = {
-  // --- gewicht
   g:  { factor: 0.035274, unit: 'oz' },
   kg: { factor: 2.20462,  unit: 'lb' },
-  // --- volumen
   ml: { factor: 0.033814, unit: 'fl-oz' },
   l:  { factor: 4.22675,  unit: 'cup' }
 };
@@ -16,7 +13,6 @@ const TO_METRIC = {
   cup:     { factor: 0.236588, unit: 'l' }
 };
 
-// --- ein einzelnes ingredient {qty, unit, name} -> ggf. konvertiert
 export function convertIngredient(i, system) {
   if (!i) return i;
   const u = String(i.unit || '').toLowerCase().trim();
@@ -27,10 +23,8 @@ export function convertIngredient(i, system) {
   return { ...i, qty: i.qty * entry.factor, unit: entry.unit };
 }
 
-// --- liste mappen
 export function convertIngredients(list, system) {
   if (!system || system === 'metric') {
-    // --- default metric: keine conversion (DB-werte sind metric)
     return list;
   }
   return (list || []).map(i => convertIngredient(i, system));
