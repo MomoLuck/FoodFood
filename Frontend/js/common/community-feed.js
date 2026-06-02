@@ -1,5 +1,4 @@
-// --- community-feed init: AOW header + filter + paginierter feed
-// --- wiederverwendbar von /community und dem landing-scroll-bereich auf /
+// --- community-feed init: AOW header + filter + feed
 import { listFeed, getAuthorOfWeek, getUserById } from './api.js';
 import { authorShort, initials } from './name.js';
 import { t, getLocaleTag } from './i18n.js';
@@ -36,7 +35,7 @@ export function initCommunityFeed() {
         .replace('{recipe}', aow.recipeName || '—')
         .replace('{count}',  aow.favouriteCount || 0);
 
-      // --- rezepte vom AOW + stats parallel laden
+      // --- rezepte vom AOW + stats laden
       const aowGrid = document.getElementById('aow-recipes');
       const [feedRes, userRes] = await Promise.all([
         aow.userId ? listFeed({ authorId: aow.userId }) : Promise.resolve({ ok: true, data: [] }),
@@ -45,7 +44,7 @@ export function initCommunityFeed() {
       const recipes = feedRes.ok ? feedRes.data : [];
       const userInfo = userRes.ok ? userRes.data : null;
 
-      // --- stats-row: rezepte-count + favoriten gesamt + seit monat-jahr
+      // --- stats-row: rezepte-count + favoriten gesamt + seit MONTH-YYYY
       if (statsEl) {
         const totalFavs = recipes.reduce((s, r) => s + (r.favouriteCount || 0), 0);
         const parts = [
@@ -60,7 +59,6 @@ export function initCommunityFeed() {
         statsEl.innerHTML = parts.map(p => `<span class="aow-stat">${p}</span>`).join('');
       }
 
-      // --- featured-layout: top-1 gross, danach top-2..5 als kleine sidekicks
       if (aowGrid) {
         const top = recipes
           .slice()
@@ -143,7 +141,6 @@ export function initCommunityFeed() {
     fetchPage(true);
   });
 
-  // --- fade-up sobald die AOW-card in den viewport scrollt
   const aowCard = document.querySelector('.aow-card');
   if (aowCard && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
