@@ -16,5 +16,4 @@ db.createCollection("sessions", {
     }
 });
 db.sessions.createIndex({ token: 1 }, { unique: true });
-// --- mongo loescht expired sessions automatisch (expireAfterSeconds: 0 = ttl-zeit kommt aus dem feld selbst)
 db.sessions.createIndex({ expires_at: 1 }, { expireAfterSeconds: 0 });
