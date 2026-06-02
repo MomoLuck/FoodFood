@@ -4,13 +4,13 @@ import { t, getLang, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
 import { initCommunityFeed } from '../common/community-feed.js';
 
-// --- schon eingeloggt? direkt durch zum dashboard, sonst landing + community-feed mounten
+// --- eingeloggt -> dashboard
+// --- neu -> community
 if (isAuthed()) {
   location.href = 'dashboard';
 } else {
   initCommunityFeed();
   applyI18n();
-  // --- scroll-hint chevron fadet weg sobald user > 8px gescrollt hat
   const scrollHint = document.querySelector('.scroll-hint');
   if (scrollHint) {
     window.addEventListener('scroll', () => {
@@ -19,7 +19,7 @@ if (isAuthed()) {
   }
 }
 
-// --- 3d-avocado folgt dem mauszeiger horizontal
+// --- 3d-avocado (folgt dem mauszeiger horizontal)
 const viewer = document.querySelector('.auth-3d');
 if (viewer) {
   window.addEventListener('mousemove', (e) => {
@@ -48,7 +48,7 @@ function clearErrors() {
   ['name', 'username', 'password'].forEach(f => showError(f, null));
 }
 
-// --- tab wechsel -> name-feld + login-extra umschalten
+// --- tab wechsel -> name-feld + login-extra
 function setMode(next) {
   mode = next;
   tabs.forEach(tab => tab.classList.toggle('is-active', tab.dataset.tab === next));
@@ -60,7 +60,6 @@ function setMode(next) {
 
 tabs.forEach(tab => tab.addEventListener('click', () => setMode(tab.dataset.tab)));
 
-// --- "angemeldet bleiben" checkbox
 checkbox.addEventListener('click', () => checkbox.classList.toggle('is-checked'));
 
 // --- submit -> validieren -> backend call -> dashboard oder error
