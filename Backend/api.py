@@ -9,13 +9,13 @@ from helpers import register as register_helper
 app = Flask(__name__)
 
 
-# --- Health-check
+# --- health-check (kein auth) -> frontend pingt ob api lebt
 @app.route('/health', methods=['GET'])
 def health():
     return jsonify({'status': 'ok'}), 200
 
 
-# --- Authorization
+# --- auth
 def bearerUser():
     authHeader = request.headers.get('Authorization', '')
     if not authHeader.startswith('Bearer '):
@@ -88,7 +88,7 @@ def changePassword():
         return jsonify({'message': 'Failed to change password'}), 500
 
 
-# --- Recipe-CRUD
+# --- recipe-crud
 @app.route('/recipes/addrecipe', methods=['POST'])
 def addRecipe():
     user = bearerUser()
@@ -246,7 +246,7 @@ def editRecipe():
         return jsonify({'message': 'Recipe could not be updated'}), 500
 
 
-# --- Feed (public)
+# --- feed -> public, kein auth-check (nur public recipes)
 @app.route('/feed/getfeed', methods=['POST'])
 def getFeed():
     data = request.get_json(silent=True) or {}
@@ -296,7 +296,7 @@ def getAOW():
         return jsonify({'message': 'Failed to load AOW', 'aow': {}}), 500
 
 
-# --- Image Upload
+# --- image upload
 UPLOAD_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'Frontend', 'uploads'))
 ALLOWED_FORMATS = {'JPEG', 'PNG', 'WEBP'}
 MAX_BYTES = 5 * 1024 * 1024
@@ -339,7 +339,7 @@ def uploadImage():
     return jsonify({'message': 'Image uploaded', 'image_url': f'/uploads/{filename}'}), 200
 
 
-# --- Users 
+# --- users -> public profile-lookup + profile-update
 @app.route('/users/getuser', methods=['POST'])
 def getUserById():
     data = request.get_json(silent=True) or {}
@@ -362,6 +362,7 @@ def getMe():
     user = bearerUser()
     if user is None:
         return jsonify({'message': 'Unauthorized'}), 401
+    # --- ganzer user inkl. preferences, password_hash raus
     from helpers.db import db
     from bson import ObjectId
     u = db['users'].find_one({'_id': ObjectId(user['_id'])}, {'password_hash': 0})
@@ -429,7 +430,7 @@ def updateUsername():
         return jsonify({'message': 'Failed to update username'}), 500
 
 
-# --- Favourites
+# --- favourites
 @app.route('/favourites/addfavourite', methods=['POST'])
 def addFavourite():
     user = bearerUser()
@@ -491,7 +492,7 @@ def getFavourites():
         return jsonify({'message': 'Failed to load favourites'}), 500
 
 
-# --- Calendar
+# --- calendar
 @app.route('/calendar/getweek', methods=['POST'])
 def calendarGetWeek():
     user = bearerUser()
@@ -566,7 +567,7 @@ def calendarMoveMeal():
         return jsonify({'message': 'Failed to move meal'}), 500
 
 
-# --- Shopping
+# --- shopping
 @app.route('/shopping/getlists', methods=['POST'])
 def shoppingGetLists():
     user = bearerUser()
@@ -654,7 +655,7 @@ def shoppingClearChecked():
         return jsonify({'message': 'Cleared', 'affected': count}), 200
     return jsonify({'message': 'Failed'}), 500
 
-# --- Extras
+# --- extras (freie eintraege)
 @app.route('/shopping/extras/get', methods=['POST'])
 def shoppingExtrasGet():
     user = bearerUser()
@@ -712,7 +713,7 @@ def shoppingExtrasRemove():
         return jsonify({'message': 'Failed'}), 500
 
 
-# --- AI
+# --- ai-import
 @app.route('/ai/importurl', methods=['POST'])
 def aiImportUrl():
     user = bearerUser()

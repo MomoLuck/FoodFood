@@ -178,7 +178,7 @@ def clearChecked(userId):
     return 0, affected
 
 
-# --- Extras (freie items, eigene collection)
+# --- extras (freie items, eigene collection)
 def getExtras(userId):
     try:
         uoid = ObjectId(userId)

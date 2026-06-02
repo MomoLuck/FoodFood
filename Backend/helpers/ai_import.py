@@ -83,7 +83,7 @@ def parseJsonResponse(text):
         return None
 
 
-# --- Provider-spezifische API-calls
+# --- provider-spezifische api-calls
 
 # --- default-modelle pro provider (fallback wenn kein user-model)
 DEFAULT_MODELS = {
@@ -211,7 +211,7 @@ PROVIDERS = {
 }
 
 
-# --- Public entry-points
+# --- public entry-points
 
 # --- hero-image aus html: JSON-LD Recipe.image > og:image > twitter:image
 def _extractStructuredImage(html, baseUrl):
