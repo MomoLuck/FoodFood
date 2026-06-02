@@ -1,4 +1,4 @@
-// --- custom alert / confirm modal statt browser-native
+// --- custom alert / confirm 
 
 let dialogEl = null;
 
@@ -66,7 +66,6 @@ export function showConfirm(message, { title = 'Bestätigen', confirmLabel = 'Ja
   return _showDialog({ title, message, confirmLabel, cancelLabel, danger, cancellable: true });
 }
 
-// --- mini-toast fuer success-flashes (kein blocking dialog)
 let toastEl = null;
 export function showToast(message, type = 'success') {
   if (!toastEl) {
@@ -77,7 +76,6 @@ export function showToast(message, type = 'success') {
   toastEl.textContent = message;
   toastEl.dataset.type = type;
   toastEl.classList.remove('is-visible');
-  // --- force reflow damit die transition re-triggert
   void toastEl.offsetWidth;
   toastEl.classList.add('is-visible');
   clearTimeout(toastEl._t);
