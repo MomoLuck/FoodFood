@@ -19,7 +19,7 @@ const groupRoot  = document.getElementById('recipe-groups');
 const extrasRoot = document.getElementById('extras-list');
 const extrasForm = document.getElementById('extras-form');
 
-// --- alles vom backend laden + rendern
+// --- alles vom backend laden / rendern
 async function loadAll() {
   const [ls, ex] = await Promise.all([getShoppingLists(), getShoppingExtras()]);
   lists  = ls.ok ? ls.data : [];
@@ -27,7 +27,7 @@ async function loadAll() {
   render();
 }
 
-// --- helper: number formatting
+// --- number formatting
 function fmtQty(q) {
   if (q >= 100) return Math.round(q);
   if (q >= 10)  return Math.round(q * 10) / 10;
@@ -82,7 +82,7 @@ function render() {
   updateStats();
 }
 
-// --- nur die stats neu berechnen (ohne ganzes grid zu rerendern)
+// --- nur die stats neu machen (ohne ganzes grid neu zu rendern)
 function updateStats() {
   const allItems = lists.flatMap(g => g.items).concat(extras.map(e => ({ checked: e.checked })));
   const done = allItems.filter(x => x.checked).length;
@@ -93,14 +93,14 @@ function updateStats() {
 
 // --- click-delegation
 document.body.addEventListener('click', async (e) => {
-  // --- recipe-list item toggle: NICHT full-rerender, sondern targeted class-toggle damit CSS-transition laeuft
+  // --- recipe-list item toggle (kein full-rerender -> targeted class-toggle)
   const tog = e.target.closest('[data-toggle]');
   if (tog) {
     const [gi, ii] = tog.dataset.toggle.split(':').map(Number);
     const list = lists[gi];
     const newState = !list.items[ii].checked;
     list.items[ii].checked = newState;
-    // --- nur den item + checkbox class-toggle (kein re-render -> CSS-transition laeuft)
+    // --- nur item + checkbox class-toggle (kein full-rerender -> targeted class-toggle)
     const itemEl = tog.closest('.shop-item');
     if (itemEl) {
       itemEl.classList.toggle('is-done', newState);
@@ -111,7 +111,7 @@ document.body.addEventListener('click', async (e) => {
     if (!r.ok) { await showAlert(r.error, 'Fehler'); await loadAll(); }
     return;
   }
-  // --- list komplett loeschen
+  // --- list löschen
   const del = e.target.closest('[data-delete-list]');
   if (del) {
     const gi = parseInt(del.dataset.deleteList, 10);
@@ -121,7 +121,7 @@ document.body.addEventListener('click', async (e) => {
     await loadAll();
     return;
   }
-  // --- extras toggle (gleiches pattern: targeted class-toggle, kein re-render)
+  // --- extras toggle (kein full-rerender -> targeted class-toggle)
   const ext = e.target.closest('[data-extra-toggle]');
   if (ext) {
     const id = ext.dataset.extraToggle;
@@ -148,7 +148,7 @@ document.body.addEventListener('click', async (e) => {
   }
 });
 
-// --- extras hinzufuegen
+// --- extras add
 extrasForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const txt = extrasForm.text.value.trim();
@@ -167,7 +167,7 @@ document.getElementById('regenerate').addEventListener('click', async () => {
   await loadAll();
 });
 
-// --- erledigte aufraeumen
+// --- erledigte aufräumen
 document.getElementById('clear-checked').addEventListener('click', async () => {
   if (!(await showConfirm('Erledigte Einträge wirklich löschen?', { danger: true }))) return;
   const r = await clearCheckedShopping();
