@@ -1,5 +1,3 @@
-// --- anonymous-mode shell: kein sidebar, schlanker top-banner mit anmelden-cta
-// --- pages, die auch ausgeloggt nutzbar sind: recipe, community, author
 import { isAuthed } from './auth.js';
 import { renderSidebar } from './sidebar.js';
 
