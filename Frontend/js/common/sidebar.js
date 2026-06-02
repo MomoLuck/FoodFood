@@ -10,7 +10,7 @@ const iconCalendar = `<svg width="22" height="22" viewBox="0 0 20 20" fill="none
 const iconCart     = `<svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3h2l2 11h10l2-8H5"/><circle cx="7" cy="17" r="1.2"/><circle cx="15" cy="17" r="1.2"/></svg>`;
 const iconUsers    = `<svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="3"/><circle cx="14" cy="8" r="2.4"/><path d="M2 17c0-2.8 2.2-5 5-5s5 2.2 5 5M13 17c0-2.2 1.3-4 3.5-4S20 14.8 20 17"/></svg>`;
 
-// --- nav-eintrag-konfig (label -> i18n-key)
+// --- nav-eintrag-config (label -> i18n-key)
 const items = [
   { id: 'home',      key: 'nav.home',      href: 'dashboard', ico: iconHome },
   { id: 'recipes',   key: 'nav.recipes',   href: 'recipes',   ico: iconBook },
@@ -20,7 +20,6 @@ const items = [
   { id: 'community', key: 'nav.community', href: 'community', ico: iconUsers }
 ];
 
-// --- sidebar in #sidebar rendern + logout binden
 export function renderSidebar(currentId) {
   const slot = document.getElementById('sidebar');
   if (!slot) return;
