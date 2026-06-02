@@ -12,7 +12,7 @@ renderSidebar(null);
 const localUser = getUser() || {};
 let currentUser = localUser;
 
-// --- header befuellen
+// --- header
 function renderHeader(u) {
   document.getElementById('profile-avatar').textContent  = initials(u.name || '');
   document.getElementById('profile-name').textContent    = u.name || '—';
@@ -22,7 +22,7 @@ function renderHeader(u) {
 }
 renderHeader(localUser);
 
-// --- vollstaendigen user inkl. preferences vom backend holen
+// --- user + preferences loaden
 async function loadMe() {
   const res = await getMe();
   if (!res.ok || !res.data) return;
@@ -34,7 +34,7 @@ async function loadMe() {
   populateModelOptions(currentUser.aiProvider, currentUser.aiModel);
 }
 
-// --- model-liste pro provider (vision-faehig wo image-import gebraucht)
+// --- model-liste pro provider (vision-fähig -> falls image-import)
 const AI_MODELS = {
   openai: [
     { v: 'gpt-4o',          label: 'gpt-4o (vision, default)' },
@@ -78,7 +78,7 @@ function populateModelOptions(provider, savedModel) {
     if (m.v === savedModel) opt.selected = true;
     sel.appendChild(opt);
   });
-  // --- wenn nix saved: erstes als default
+  // --- default = erstes Model
   if (!savedModel) sel.selectedIndex = 0;
 }
 document.getElementById('ai-provider').addEventListener('change', (e) => {
@@ -88,7 +88,7 @@ document.getElementById('ai-provider').addEventListener('change', (e) => {
 // --- abmelden
 document.getElementById('logout-btn').addEventListener('click', logout);
 
-// --- passwort-change modal (statt collapse-card)
+// --- passwort-change
 const pwModal = document.getElementById('pw-modal');
 function openPwModal()  { pwModal.hidden = false; setTimeout(() => document.getElementById('old-pw').focus(), 60); }
 function closePwModal() {
@@ -102,7 +102,7 @@ document.getElementById('pw-cancel-btn').addEventListener('click', closePwModal)
 pwModal.addEventListener('click', (e) => { if (e.target === pwModal) closePwModal(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pwModal.hidden) closePwModal(); });
 
-// --- konto wirklich loeschen (zwei-stufige bestaetigung)
+// --- konto löschen + confirm
 document.getElementById('delete-account-btn').addEventListener('click', async () => {
   const ok1 = await showConfirm(t('profile.dataMgmt.confirm') || 'Wirklich? Alle Daten werden gelöscht.', { danger: true, confirmLabel: t('common.delete') || 'Löschen' });
   if (!ok1) return;
@@ -111,12 +111,12 @@ document.getElementById('delete-account-btn').addEventListener('click', async ()
   const { deleteAccount } = await import('../common/api.js');
   const r = await deleteAccount();
   if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
-  // --- localStorage komplett wegputzen + login
+  // --- localStorage clear
   Object.keys(localStorage).forEach(k => { if (k.startsWith('ff_') || k.startsWith('ff.')) localStorage.removeItem(k); });
   location.href = '/';
 });
 
-// --- tab-switch mit url-hash (damit sprach-reload nicht auf Konto zurueckspringt)
+// --- tab-switch mit url-hash
 const tabs  = document.querySelectorAll('.profile-tabs .tab');
 const panes = document.querySelectorAll('.pane');
 function activateTab(name) {
@@ -126,10 +126,9 @@ function activateTab(name) {
   if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
 }
 tabs.forEach(tab => tab.addEventListener('click', () => activateTab(tab.dataset.pane)));
-// --- initial-tab aus url-hash, sonst default 'konto'
 activateTab((location.hash || '#konto').slice(1));
 
-// --- konto speichern (name + username); username separat weil unique-index
+// --- konto speichern (name + username)
 document.getElementById('save-account-btn').addEventListener('click', async () => {
   const newName     = document.getElementById('acc-name').value.trim();
   const newUsername = document.getElementById('acc-username').value.trim();
@@ -147,7 +146,7 @@ document.getElementById('save-account-btn').addEventListener('click', async () =
   showToast('Gespeichert');
 });
 
-// --- localStorage user-cache mit fresh-data ueberschreiben (inkl. unitSystem)
+// --- localStorage user-cache mit echten daten befüllen 
 async function refreshLocalUser() {
   const fresh = await getMe();
   if (!fresh.ok || !fresh.data) return;
@@ -163,7 +162,7 @@ async function refreshLocalUser() {
   renderHeader(currentUser);
 }
 
-// --- passwort aendern (mit verify des alten) — im modal
+// --- passwort aendern
 document.getElementById('save-pw-btn').addEventListener('click', async () => {
   const oldPw = document.getElementById('old-pw').value;
   const newPw = document.getElementById('new-pw').value;
@@ -188,7 +187,7 @@ unitsSeg.addEventListener('click', (e) => {
   if (btn) setUnitsSegmented(btn.dataset.value);
 });
 
-// --- praeferenzen speichern (units, language)
+// --- praeferenzen speichern
 document.getElementById('save-prefs-btn').addEventListener('click', async () => {
   const changes = {
     unitSystem: getUnitsSegmented(),
@@ -200,7 +199,7 @@ document.getElementById('save-prefs-btn').addEventListener('click', async () => 
   showToast('Präferenzen gespeichert');
 });
 
-// --- KI-Einstellungen speichern (provider + model + key, alle ins backend user-doc)
+// --- KI-Settings speichern
 document.getElementById('save-ai-btn').addEventListener('click', async () => {
   const changes = {
     aiProvider: document.getElementById('ai-provider').value,
@@ -213,7 +212,7 @@ document.getElementById('save-ai-btn').addEventListener('click', async () => {
   showToast('KI-Einstellungen gespeichert');
 });
 
-// --- sprach-switcher (lokal + reload via setLang)
+// --- language-switcher
 const switcher = document.getElementById('lang-switcher');
 const current  = getLang();
 switcher.innerHTML = LANGS.map(l => `
@@ -225,7 +224,6 @@ switcher.innerHTML = LANGS.map(l => `
 switcher.addEventListener('click', e => {
   const btn = e.target.closest('[data-lang]');
   if (!btn) return;
-  // --- hash setzen damit nach dem reload wieder die Praeferenzen-tab aktiv ist
   history.replaceState(null, '', '#praef');
   setLang(btn.dataset.lang);
 });
