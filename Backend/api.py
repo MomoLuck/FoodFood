@@ -9,7 +9,7 @@ from helpers import register as register_helper
 app = Flask(__name__)
 
 
-# --- Health-check (kein auth) — frontend pingt das um zu unterscheiden ob api laeuft oder down ist
+# --- Health-check
 @app.route('/health', methods=['GET'])
 def health():
     return jsonify({'status': 'ok'}), 200
@@ -170,7 +170,6 @@ def getRecipes():
 
 @app.route('/recipes/getpublic', methods=['POST'])
 def getPublicRecipe():
-    # --- public lookup, nur is_public=True
     from helpers.db import db
     from bson import ObjectId
     data = request.get_json(silent=True) or {}
@@ -247,7 +246,7 @@ def editRecipe():
         return jsonify({'message': 'Recipe could not be updated'}), 500
 
 
-# --- Feed (Rudi) — public, kein auth-check (feed enthaelt nur public recipes)
+# --- Feed (public)
 @app.route('/feed/getfeed', methods=['POST'])
 def getFeed():
     data = request.get_json(silent=True) or {}
@@ -287,7 +286,6 @@ def getFeed():
 
 @app.route('/feed/getaow', methods=['POST'])
 def getAOW():
-    # --- public, kein auth-check (community-info)
     task, aow = get_author_of_week.get_author_of_week()
 
     if task == 0:
@@ -341,10 +339,9 @@ def uploadImage():
     return jsonify({'message': 'Image uploaded', 'image_url': f'/uploads/{filename}'}), 200
 
 
-# --- Users (public profile lookup + profile-update)
+# --- Users 
 @app.route('/users/getuser', methods=['POST'])
 def getUserById():
-    # --- public, kein auth-check (autor-profil ist public-only stats)
     data = request.get_json(silent=True) or {}
     userId = data.get('userId')
     if not userId:
@@ -365,7 +362,6 @@ def getMe():
     user = bearerUser()
     if user is None:
         return jsonify({'message': 'Unauthorized'}), 401
-    # --- vollstaendigen user (inkl. preferences) aus DB holen, password_hash raus
     from helpers.db import db
     from bson import ObjectId
     u = db['users'].find_one({'_id': ObjectId(user['_id'])}, {'password_hash': 0})
@@ -658,7 +654,7 @@ def shoppingClearChecked():
         return jsonify({'message': 'Cleared', 'affected': count}), 200
     return jsonify({'message': 'Failed'}), 500
 
-# --- Extras (freie eintraege)
+# --- Extras
 @app.route('/shopping/extras/get', methods=['POST'])
 def shoppingExtrasGet():
     user = bearerUser()
@@ -729,7 +725,6 @@ def aiImportUrl():
     model    = data.get('model')
     url      = data.get('url')
 
-    # --- fallback: provider/key/model aus user-doc wenn nicht im body
     if not provider or not apiKey or not model:
         from helpers.db import db
         from bson import ObjectId
@@ -801,7 +796,6 @@ def aiImportImage():
         return jsonify({'message': 'AI import failed', 'detail': result}), 500
 
 
-# --- nur dev-direktstart (python3 api.py). prod laeuft ueber gunicorn -> api:app
 if __name__ == '__main__':
     debug = os.getenv('FF_DEBUG', '0') == '1'
     app.run(host='0.0.0.0', debug=debug)
