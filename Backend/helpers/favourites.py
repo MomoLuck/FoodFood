@@ -8,7 +8,7 @@ favouritesDB = db['favourites']
 recipeDB = db['recipes']
 
 
-# --- fav anlegen + favouriteCount++
+# --- fav anlegen
 def addFavourite(userId, recipeId):
     try:
         userOid = ObjectId(userId)
@@ -39,7 +39,7 @@ def addFavourite(userId, recipeId):
     return 0, updated.get('favouriteCount', 0) if updated else 0
 
 
-# --- fav weg + favouriteCount--
+# --- fav weg
 def removeFavourite(userId, recipeId):
     try:
         userOid = ObjectId(userId)
@@ -59,7 +59,7 @@ def removeFavourite(userId, recipeId):
     return 0, updated.get('favouriteCount', 0) if updated else 0
 
 
-# --- favs des users als rezept-liste, neueste zuerst
+# --- favs des users als rezept-liste
 def getUserFavourites(userId):
     try:
         userOid = ObjectId(userId)
