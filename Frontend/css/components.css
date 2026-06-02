@@ -1,4 +1,3 @@
-/* --- buttons */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -40,7 +39,6 @@
 .btn.is-public { color: var(--ok); border-color: var(--ok); }
 .btn.is-public:hover { background: rgba(63,107,58,0.08); }
 
-/* --- disabled buttons: ausgegraut + nicht klickbar */
 .btn:disabled, .btn[disabled] {
   opacity: 0.45;
   cursor: not-allowed;
@@ -48,7 +46,6 @@
 }
 .btn:disabled:hover, .btn[disabled]:hover { background: var(--paper); }
 
-/* --- AI-import-button: zusaetzlich durchgestrichen wenn kein key */
 .btn.is-disabled-ai span,
 .btn.is-disabled-ai {
   text-decoration: line-through;
@@ -56,7 +53,6 @@
 .btn.is-disabled-ai svg { opacity: 0.5; }
 .btn.block { width: 100%; }
 
-/* --- tabs */
 .tabs {
   display: flex;
   border-bottom: 1.5px solid var(--rule);
@@ -77,7 +73,6 @@
   border-bottom-color: var(--accent);
 }
 
-/* --- form fields */
 .field { display: block; margin-bottom: 18px; }
 .field .label {
   display: block;
@@ -126,7 +121,6 @@
   margin: 6px 0 22px;
 }
 
-/* --- login-peek: anonymous shortcut zu community */
 .login-peek {
   margin-top: 18px;
   padding-top: 14px;
@@ -173,7 +167,6 @@
 }
 .link:hover { color: var(--ink); text-decoration: underline; }
 
-/* --- panel */
 .panel {
   background: var(--paper);
   border: 1.5px solid var(--rule);
@@ -191,7 +184,6 @@
   font-weight: 600;
 }
 
-/* --- hero (heute) — fuellt die row-hoehe vom dashboard-row (= so hoch wie das plan-panel daneben) */
 .hero-panel {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -249,7 +241,6 @@
   .hero-title { font-size: 36px; }
 }
 
-/* --- week strip */
 .week-strip { display: flex; flex-direction: column; }
 .week-day {
   display: grid;
@@ -278,7 +269,6 @@
   font-weight: 600;
 }
 
-/* --- dashboard "noch keine rezepte" empty-state */
 .empty-state-card {
   grid-column: 1 / -1;
   border: 1.5px dashed var(--rule-soft);
@@ -299,7 +289,6 @@
   max-width: 480px;
 }
 
-/* --- recipe card */
 .recipe-card {
   display: block;
   border: 1.5px solid var(--rule);
@@ -322,7 +311,6 @@
   font-weight: 600;
 }
 
-/* --- avatar */
 .avatar {
   width: 40px;
   height: 40px;
@@ -338,7 +326,6 @@
 }
 .avatar.lg { width: 72px; height: 72px; font-size: 36px; }
 
-/* --- helper */
 .small  { font-size: 14px; }
 .mt-12  { margin-top: 12px; }
 .span-2 { grid-column: span 2; }
@@ -349,7 +336,6 @@
   font-size: 17px;
 }
 
-/* --- search-bar (rezeptliste) */
 .search-bar {
   display: grid;
   grid-template-columns: 1fr repeat(3, 180px);
@@ -397,7 +383,6 @@
   margin-bottom: 18px;
 }
 
-/* --- karten-extension: titel + meta */
 .recipe-card .card-body { padding: 14px 16px 16px; }
 .recipe-card .card-body .title { padding: 0; margin-bottom: 4px; }
 .recipe-card .card-meta {
@@ -408,7 +393,6 @@
 }
 .recipe-grid { gap: 24px; }
 
-/* --- recipe-detail */
 .recipe-tags {
   display: flex;
   flex-wrap: wrap;
@@ -470,7 +454,6 @@
   color: var(--ink);
 }
 
-/* --- stats: simple inline-row, alles dark-ink */
 .recipe-stats {
   margin: 0;
   display: flex;
@@ -508,7 +491,6 @@
   .recipe-stats { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* --- ingredients aside (sharp, kein card-look) */
 .ingredients-aside {
   background: var(--paper);
   border: 1.5px solid var(--rule);
@@ -577,7 +559,6 @@
   white-space: nowrap;
 }
 
-/* --- steps: sharp, einzelne items mit border, step-num bleibt rund */
 .steps h3 {
   margin: 0 0 20px;
   font-family: var(--serif);
@@ -631,7 +612,6 @@
   color: var(--accent);
 }
 
-/* --- editor step-row mit zwei feldern (title + text) */
 .step-row .step-fields {
   flex: 1;
   display: flex;
@@ -651,7 +631,6 @@
 .step-row .step-title:focus { border-color: var(--accent); background: var(--paper-2); }
 .step-row .step-title::placeholder { color: var(--ink-4); font-weight: 400; font-style: italic; }
 
-/* --- author footer */
 .recipe-author-footer {
   margin-top: 28px;
   padding-top: 18px;
@@ -667,7 +646,6 @@
 }
 a.author-chip:hover { color: var(--accent); }
 
-/* --- editor card (eine card, sharp corners) */
 .editor-page { max-width: 1280px; margin: 0 auto; }
 .editor-card {
   background: var(--paper);
@@ -693,7 +671,6 @@ a.author-chip:hover { color: var(--accent); }
   color: var(--ink);
 }
 
-/* --- basics-felder bare style */
 .field-bare { display: block; margin-bottom: 14px; }
 .title-input {
   width: 100%;
@@ -727,7 +704,6 @@ a.author-chip:hover { color: var(--accent); }
 .blurb-input:focus { border-bottom-color: var(--accent); }
 .blurb-input::placeholder { color: var(--ink-4); }
 
-/* --- image-drop (sharp, kein dashed-card-look) */
 .image-drop {
   border: 1.5px dashed var(--rule);
   padding: 40px 24px;
@@ -755,7 +731,6 @@ a.author-chip:hover { color: var(--accent); }
   display: block;
 }
 
-/* --- tag-dropdown (input + ▼ + panel) */
 .tag-input-wrap {
   position: relative;
   display: flex;
@@ -832,7 +807,6 @@ a.author-chip:hover { color: var(--accent); }
 .tag-dd-list .tag-dd-new { color: var(--accent); font-weight: 600; border-bottom: 1px solid var(--rule-soft); }
 .tag-dd-list .tag-dd-new:hover { background: var(--paper-2); }
 
-/* --- meta-cells (zeit / portionen / level / tags) — sharp inline-grid */
 .editor-meta-row {
   display: grid;
   grid-template-columns: auto auto auto 1fr;
@@ -880,7 +854,6 @@ a.author-chip:hover { color: var(--accent); }
   .editor-meta-row { grid-template-columns: 1fr 1fr; }
 }
 
-/* --- row-list (zutaten + schritte) — sharp, simpel */
 .row-list { list-style: none; margin: 0; padding: 0; }
 .row-item {
   display: flex;
@@ -935,7 +908,6 @@ a.author-chip:hover { color: var(--accent); }
 }
 .row-remove:hover { background: var(--paper-2); color: var(--danger); }
 
-/* --- ingredient group-header im edit-form */
 .row-item.ing-group-header {
   background: var(--paper-2);
   border-color: var(--rule);
@@ -957,7 +929,6 @@ a.author-chip:hover { color: var(--accent); }
 }
 .row-item.ing-group-header .group-input:focus { border-color: var(--accent); background: var(--paper); }
 
-/* --- ingredient group-header in der recipe-view */
 .ingredients-list li.ing-group-head {
   grid-template-columns: 1fr;
   padding-top: 16px;
@@ -983,7 +954,6 @@ a.author-chip:hover { color: var(--accent); }
   flex-shrink: 0;
 }
 
-/* --- modal overlay (sharp corners) */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -1034,7 +1004,6 @@ a.author-chip:hover { color: var(--accent); }
 }
 @keyframes ff-fade-in { from { opacity: 0; } to { opacity: 1; } }
 
-/* --- toast (rechts unten, slides in, auto-dismisses) */
 .ff-toast {
   position: fixed;
   bottom: 28px;
@@ -1056,7 +1025,6 @@ a.author-chip:hover { color: var(--accent); }
 .ff-toast.is-visible { opacity: 1; transform: none; }
 .ff-toast[data-type="error"] { background: var(--danger); border-color: var(--danger); }
 
-/* --- kalender */
 .week-label {
   font-family: var(--serif);
   font-size: 24px;
@@ -1092,7 +1060,6 @@ a.author-chip:hover { color: var(--accent); }
   font-family: var(--serif);
   font-size: 24px;
 }
-/* --- day-body: chips mit luft zwischen den planungen */
 .day-body { padding: 10px 8px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
 .day-empty { padding: 8px 4px; color: var(--ink-4); }
 .recipe-chip {
@@ -1119,7 +1086,6 @@ a.author-chip:hover { color: var(--accent); }
 }
 .recipe-chip .chip-x:hover { color: var(--accent); }
 
-/* --- recipe-pool: scrollable, ohne aeussere padding, hover-scale */
 .pool-title {
   margin: 0;
   font-family: var(--serif);
@@ -1161,7 +1127,6 @@ a.author-chip:hover { color: var(--accent); }
 .pool-thumb { width: 30px; height: 30px; flex-shrink: 0; object-fit: cover; }
 .pool-name { font-size: 13px; font-weight: 600; }
 
-/* --- shopping (dichter, kompakter) */
 .shop-group { margin-bottom: 18px; }
 .shop-group-head {
   display: flex;
@@ -1232,15 +1197,11 @@ a.author-chip:hover { color: var(--accent); }
 .stat-row:last-child { border-bottom: none; font-weight: 700; }
 .shopping-side .panel-body { padding: 0; }
 
-/* --- community-hero (panel mit hero-look) */
 .community-hero { margin-bottom: 36px; min-height: 260px; }
 .community-hero .hero-image {
   border-right: 1.5px solid var(--rule);
 }
 
-/* --- AOW-card im tiktok-creator-style: profile-header + thumb-row.
-   kein border, kein eigener bg -> body-dots scheinen durch.
-   ::before overlay legt dichteres dot-pattern nur an raendern drauf -> "punkt-gradient" als abgrenzung */
 .aow-card {
   position: relative;
   isolation: isolate;
@@ -1259,7 +1220,6 @@ a.author-chip:hover { color: var(--accent); }
           mask-image: radial-gradient(ellipse 72% 72% at center, transparent 0%, transparent 35%, #000 100%);
   pointer-events: none;
 }
-/* --- prominent "Autor der Woche" heading wie ein section-titel */
 .aow-heading {
   margin: 0 0 24px;
   font-size: 40px;
@@ -1302,7 +1262,6 @@ a.author-chip:hover { color: var(--accent); }
   margin-top: 2px;
   font-size: 14px;
 }
-/* --- mini-stats badge-row unter dem namen */
 .aow-stats {
   display: flex;
   flex-wrap: wrap;
@@ -1319,7 +1278,6 @@ a.author-chip:hover { color: var(--accent); }
   background: var(--paper);
   color: var(--ink-2);
 }
-/* --- aow-recipes default grid (kein featured-layout) */
 .aow-recipes {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -1327,7 +1285,6 @@ a.author-chip:hover { color: var(--accent); }
 }
 .aow-recipes .recipe-card { background: var(--paper); }
 
-/* --- featured layout: top-1 gross (2x2), top-2..5 als 4 mini-tiles im 2x2 raster rechts */
 .aow-recipes-featured {
   grid-template-columns: repeat(4, 1fr);
   grid-template-rows: 1fr 1fr;
@@ -1356,7 +1313,6 @@ a.author-chip:hover { color: var(--accent); }
   .aow-recipes-featured .aow-card-featured .image { min-height: 200px; }
 }
 
-/* --- animationen: avatar-pulse + fade-up beim scroll-in */
 @keyframes aow-avatar-pulse {
   0%, 100% { box-shadow: 0 0 0 0 rgba(193, 69, 43, 0.35); }
   50%      { box-shadow: 0 0 0 10px rgba(193, 69, 43, 0); }
@@ -1383,7 +1339,6 @@ a.author-chip:hover { color: var(--accent); }
   .aow-name { font-size: 22px; }
 }
 
-/* --- profil */
 .profile-tabs { margin-bottom: 28px; }
 .pane h3 {
   font-family: var(--serif);
@@ -1393,7 +1348,6 @@ a.author-chip:hover { color: var(--accent); }
   font-weight: 500;
 }
 
-/* --- profile-card: ein einheitliches container-style fuer ALLE tabs, fixed height damit tab-wechsel nicht springt */
 .pane { min-height: 460px; }
 .profile-card {
   background: var(--paper);
@@ -1422,7 +1376,6 @@ a.author-chip:hover { color: var(--accent); }
 .profile-card-danger .profile-section-hint { color: var(--ink); }
 .profile-actions { margin-top: auto; padding-top: 18px; gap: 10px; flex-wrap: wrap; }
 
-/* --- praeferenzen-rows: label links / control rechts */
 .pref-row {
   display: flex;
   align-items: center;
@@ -1443,7 +1396,6 @@ a.author-chip:hover { color: var(--accent); }
   color: var(--ink-2);
 }
 
-/* --- segmented control (metric/imperial toggle) */
 .segmented {
   display: inline-flex;
   border: 1.5px solid var(--rule);
@@ -1476,7 +1428,6 @@ a.author-chip:hover { color: var(--accent); }
 .info-list dt { font-weight: 600; }
 .info-list dd { margin: 0; }
 
-/* --- sprach-switcher (profil > praeferenzen) */
 .lang-switcher {
   display: flex;
   flex-wrap: wrap;
@@ -1509,7 +1460,6 @@ a.author-chip:hover { color: var(--accent); }
   font-size: 16px;
 }
 
-/* --- backend-down overlay: zeigt an wenn die api nicht erreichbar ist */
 .backend-down-overlay {
   position: fixed;
   inset: 0;
