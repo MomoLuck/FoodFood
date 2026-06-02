@@ -21,7 +21,7 @@ def createSession(userId):
                           'expires_at': now + SESSION_TTL})
     return token
 
-# --- session-lookup mit sliding expiry: bei jedem auth-hit verlaengern
+# --- session-lookup
 def getUser(token):
     if not token:
         return None
@@ -37,7 +37,6 @@ def getUser(token):
         sessionDB.delete_many({'user_id': session['user_id']})
         return None
 
-    # --- expires_at nach vorne schieben (sliding)
     sessionDB.update_one({'_id': session['_id']}, {'$set': {'expires_at': now + SESSION_TTL}})
 
     return {'_id': str(user['_id']),
