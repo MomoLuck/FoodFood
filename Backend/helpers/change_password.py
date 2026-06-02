@@ -15,7 +15,6 @@ def validPassword(p):
         return False
     return True
 
-# --- old-password verifizieren, dann neu hashen + setzen
 def changePassword(userId, oldPassword, newPassword):
     try:
         uoid = ObjectId(userId)
