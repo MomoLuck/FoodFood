@@ -1,4 +1,4 @@
-# --- MongoDB fuer FoodFood. Backend (gunicorn) laeuft bare-metal via systemd, redet auf localhost:27017 hierher.
+# --- MongoDB für FoodFood
 # --- start:  docker compose up -d
 # --- logs:   docker compose logs -f mongo
 services:
@@ -13,5 +13,4 @@ services:
 
 volumes:
   mongodata:
-    # --- exakter name = gleiches volume wie der bestehende container -> daten bleiben erhalten
     name: foodfood-mongodata
