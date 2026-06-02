@@ -1,4 +1,3 @@
-/* --- auth split */
 .auth-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -81,20 +80,17 @@
   .auth-headline { font-size: 128px; }
 }
 @media (max-width: 900px) {
-  /* --- auf mobile: peek-strip raus, login darf volle hoehe nehmen */
   .auth-grid { grid-template-columns: 1fr; min-height: 100vh; }
   .auth-left { padding: 32px 28px 28px; }
   .auth-right { padding: 28px; }
   .auth-headline { font-size: 80px; -webkit-text-stroke-width: 3px; }
 }
 
-/* --- landing-community: feed-section unter dem auth-split, scroll-zugaenglich */
 html { scroll-behavior: smooth; }
 .landing-community {
   padding: 64px 0 96px;
 }
 
-/* --- scroll-hint: huepfender chevron am unteren rand des auth-grid, suggeriert "es geht weiter" */
 .scroll-hint {
   position: absolute;
   bottom: 32px;
@@ -113,7 +109,6 @@ html { scroll-behavior: smooth; }
   animation: scroll-hint-bounce 1.8s ease-in-out infinite;
   transition: background 200ms ease, color 200ms ease, opacity 280ms ease;
 }
-/* --- weg sobald user gescrollt hat (mehr als 8px buffer) */
 .scroll-hint.is-hidden { opacity: 0; pointer-events: none; }
 .scroll-hint:hover {
   background: var(--paper);
@@ -132,8 +127,7 @@ html { scroll-behavior: smooth; }
   margin: 0 auto;
   padding: 0 56px;
 }
-/* --- community-feed: auto-fill, damit rezepte gleichgross bleiben und mehr in einer reihe passen wenn der viewport breiter ist
-   minmax 320 -> ~4 cards bei 1440px viewport, weniger/mehr wenn schmaeler/breiter */
+
 #community-feed.recipe-grid {
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
 }
@@ -141,7 +135,6 @@ html { scroll-behavior: smooth; }
   .landing-inner { padding: 0 20px; }
 }
 
-/* --- shell + sidebar */
 .app-grid {
   display: grid;
   grid-template-columns: 248px 1fr;
@@ -242,7 +235,6 @@ html { scroll-behavior: smooth; }
   .page { padding: 24px 20px 60px; }
 }
 
-/* --- dashboard sections */
 .dashboard-header {
   padding-bottom: 28px;
   border-bottom: 1.5px solid var(--rule);
@@ -285,7 +277,6 @@ html { scroll-behavior: smooth; }
   .section-title { font-size: 30px; }
 }
 
-/* --- generischer page-header (rezeptliste, editor, kalender, einkauf, ...) */
 .page-header {
   padding-bottom: 24px;
   border-bottom: 1.5px solid var(--rule);
@@ -307,7 +298,6 @@ html { scroll-behavior: smooth; }
   .page-title { font-size: 40px; }
 }
 
-/* --- editor-grid: main + ai-side */
 .editor-grid {
   display: grid;
   grid-template-columns: 1fr 320px;
@@ -317,7 +307,6 @@ html { scroll-behavior: smooth; }
   .editor-grid { grid-template-columns: 1fr; }
 }
 
-/* --- calendar: 7-tage-grid + pool. day-cols + pool gleich hoch, beide nicht voll-page */
 .calendar-grid {
   display: grid;
   grid-template-columns: 1fr 260px;
@@ -345,7 +334,6 @@ html { scroll-behavior: smooth; }
   .recipe-pool, .week-cols { height: auto; min-height: 320px; max-height: 520px; }
 }
 
-/* --- shopping: main + side */
 .shopping-grid {
   display: grid;
   grid-template-columns: 1fr 320px;
@@ -358,7 +346,6 @@ html { scroll-behavior: smooth; }
   .shopping-side .panel { position: static; }
 }
 
-/* --- recipe detail body: ingredients aside + steps */
 .recipe-body {
   display: grid;
   grid-template-columns: 340px 1fr;
@@ -372,7 +359,6 @@ html { scroll-behavior: smooth; }
   .ingredients-aside { position: static; }
 }
 
-/* --- profil-header */
 .profile-header {
   display: flex;
   align-items: center;
