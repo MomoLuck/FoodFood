@@ -1,4 +1,3 @@
-# --- FoodFood: static frontend on 443, self-signed
 server {
     listen 80;
     listen [::]:80;
@@ -21,16 +20,14 @@ server {
     index index.html;
 
     # --- Pretty URLs: /index.html -> / und /xxx.html -> /xxx
-    #     ($request_uri statt location, sonst loopt die index-direktive)
     if ($request_uri ~ ^/index\.html(\?.*)?$) { return 301 /$1; }
     if ($request_uri ~ ^/(.+)\.html(\?.*)?$) { return 301 /$1$2; }
 
-    # --- /dashboard -> /dashboard.html intern
     location / {
         try_files $uri $uri/ $uri.html =404;
     }
 
-    # --- Backend (Flask auf 5000) hinter /api/ als Reverse-Proxy
+    # --- Backend hinter /api/ als Reverse-Proxy
     location /api/ {
         proxy_pass http://127.0.0.1:5000/;
         proxy_set_header Host $host;
@@ -40,7 +37,7 @@ server {
         client_max_body_size 10M;
     }
 
-    # --- Dev mode: kein Caching, sonst hängt der Browser auf alten CSS/JS
+    # --- Dev mode: kein Caching
     location ~* \.(css|js|svg|png|jpg|webp|woff2?|html)$ {
         expires off;
         add_header Cache-Control "no-store, must-revalidate";
