@@ -29,9 +29,3 @@ db.createCollection("users", {
     }
 });
 db.users.createIndex({ username: 1 }, { unique: true });
-
-// --- preferences (alle optional, ueber additionalProperties: true erlaubt):
-//       unitSystem    string  metric|imperial
-//       aiProvider    string  openai|claude|gemini|grok
-//       aiModel       string  model-id (provider-spezifisch, max 80 chars)
-//       aiApiKey      string  unencrypted (dev), max 512 chars
