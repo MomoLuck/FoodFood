@@ -1,4 +1,3 @@
-// --- montag der woche von d
 export function startOfWeek(d) {
   const x = new Date(d);
   const day = (x.getDay() + 6) % 7;
@@ -7,7 +6,6 @@ export function startOfWeek(d) {
   return x;
 }
 
-// --- d + n tage
 export function addDays(d, n) {
   const x = new Date(d);
   x.setDate(x.getDate() + n);
