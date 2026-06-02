@@ -5,7 +5,6 @@ import bcrypt
 USERNAME = 'test'
 PASSWORD = 'Testest1!'
 
-# --- alten user + dessen rezepte + favouriten platt machen
 oldUser = db.users.find_one({'username': USERNAME})
 if oldUser:
     db.recipes.delete_many({'owner_id': oldUser['_id']})
