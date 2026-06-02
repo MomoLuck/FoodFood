@@ -9,9 +9,9 @@ import { showAlert, showConfirm, showToast } from '../common/dialog.js';
 if (!requireAuth()) throw new Error('redirecting');
 renderSidebar('calendar');
 
-let weekOffset = 0;        // 0 = diese woche
-let allRecipes = [];       // pool: alle eigenen + feed recipes (deduped)
-let weekData   = [];       // backend response: [{date, planned_recipes:[...]}, ...]
+let weekOffset = 0;        
+let allRecipes = [];       // pool: alle eigenen + feed recipes
+let weekData   = [];       // backend response
 
 const cols   = document.getElementById('week-cols');
 const pool   = document.getElementById('pool-list');
@@ -93,7 +93,7 @@ function chipHtml(p, date) {
   `;
 }
 
-// --- d&d: pool-item ODER chip auf einen tag
+// --- drag & drop (pool-item / chip auf einen tag)
 function attachDayDnd() {
   document.querySelectorAll('.day-col').forEach(col => {
     col.addEventListener('dragover',  e => { e.preventDefault(); col.classList.add('is-drop'); });
@@ -145,7 +145,6 @@ pool.addEventListener('dragstart', e => {
   e.dataTransfer.setData('text/from-meal', '');
 });
 
-// --- wochen-navigation
 document.getElementById('prev-week').addEventListener('click', async () => { weekOffset--; await loadWeek(); });
 document.getElementById('next-week').addEventListener('click', async () => { weekOffset++; await loadWeek(); });
 
