@@ -5,7 +5,6 @@ from helpers.db import db
 calendarDB = db['calendar']
 recipeDB = db['recipes']
 
-# --- date-string (ISO YYYY-MM-DD) -> datetime UTC midnight
 def parseDate(s):
     if not isinstance(s, str):
         return None
@@ -18,7 +17,6 @@ def parseDate(s):
 ALLOWED_MEAL = ('breakfast', 'lunch', 'dinner', 'other')
 
 
-# --- 7 tage ab start (ISO date), liefert array von {date, planned_recipes:[{recipeId, mealType, title, image_url}]}
 def getWeek(userId, startDateStr):
     try:
         uoid = ObjectId(userId)
@@ -39,7 +37,6 @@ def getWeek(userId, startDateStr):
         print(e)
         return 105, None
 
-    # --- alle vorkommenden recipe-ids einsammeln und in einem call holen
     recipeIds = []
     for d in days:
         for p in d.get('planned_recipes', []):
@@ -49,7 +46,6 @@ def getWeek(userId, startDateStr):
         for r in recipeDB.find({'_id': {'$in': recipeIds}}, {'title': 1, 'image_url': 1, 'cookTime': 1}):
             recipes[r['_id']] = r
 
-    # --- response shape: 7 tage, leer wenn nichts geplant
     out = []
     byDate = {d['date'].date().isoformat(): d for d in days}
     for i in range(7):
@@ -71,7 +67,7 @@ def getWeek(userId, startDateStr):
     return 0, out
 
 
-# --- meal hinzufuegen (upsert auf user_id+date, push in planned_recipes)
+# --- meal hinzufuegen
 def addMeal(userId, dateStr, recipeId, mealType):
     try:
         uoid = ObjectId(userId)
@@ -88,7 +84,6 @@ def addMeal(userId, dateStr, recipeId, mealType):
     try:
         existing = calendarDB.find_one({'user_id': uoid, 'date': d})
         if existing:
-            # --- nicht doppelt das gleiche (rezept + meal-type) reinpacken
             for p in existing.get('planned_recipes', []):
                 if p['recipe_id'] == roid and p['meal_type'] == mealType:
                     return 104
@@ -136,7 +131,7 @@ def removeMeal(userId, dateStr, recipeId, mealType):
     return 0
 
 
-# --- meal verschieben (remove + add atomisch genug)
+# --- meal verschieben
 def moveMeal(userId, fromDateStr, toDateStr, recipeId, mealType):
     code = removeMeal(userId, fromDateStr, recipeId, mealType)
     if code != 0:
