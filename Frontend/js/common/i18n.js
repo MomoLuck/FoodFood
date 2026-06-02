@@ -1,11 +1,10 @@
-// --- sprach-key + locale-tag fuer toLocaleDateString
 const STORAGE_KEY  = 'ff.lang';
 const DEFAULT_LANG = 'de';
 export const LANGS = ['de', 'en', 'fr', 'it', 'es'];
 export const LANG_LABEL = { de: 'Deutsch', en: 'English', fr: 'Français', it: 'Italiano', es: 'Español' };
 const LOCALE_TAG = { de: 'de-DE', en: 'en-US', fr: 'fr-FR', it: 'it-IT', es: 'es-ES' };
 
-// --- woerterbuch je sprache. nur statische ui-labels, keine rezept-daten.
+// --- woerterbuch pro sprache
 const dict = {
   de: {
     'nav.home':'Home','nav.recipes':'Rezepte','nav.favourites':'Favoriten','nav.calendar':'Essensplan','nav.shopping':'Einkauf','nav.community':'Community','nav.profile':'Profil',
@@ -247,7 +246,6 @@ export function getLang() {
 export function setLang(lang) {
   if (!LANGS.includes(lang)) return;
   localStorage.setItem(STORAGE_KEY, lang);
-  // --- backend-sync fire-and-forget falls user eingeloggt (silent on error)
   const token = localStorage.getItem('ff_token');
   if (token) {
     fetch('/api/users/updateprofile', {
@@ -262,7 +260,7 @@ export function getLocaleTag() {
   return LOCALE_TAG[getLang()] || 'de-DE';
 }
 
-// --- key uebersetzen, fallback auf de bzw. key
+// --- key uebersetzen (fallback auf de / key)
 export function t(key) {
   const lang = getLang();
   return (dict[lang] && dict[lang][key]) || dict.de[key] || key;
