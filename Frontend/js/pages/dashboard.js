@@ -11,10 +11,9 @@ const user = getUser();
 
 renderSidebar('home');
 
-// --- vorname aus user.name -> "Moritz Böhmwalder" => "Moritz"
+// --- vorname aus user.name
 document.getElementById('user-firstname').textContent = firstName(user.name);
 
-// --- greeting nach tageszeit
 function setGreeting() {
   const h = new Date().getHours();
   const greet = h < 11 ? t('dash.morning')
@@ -23,7 +22,6 @@ function setGreeting() {
   document.getElementById('greeting').textContent = greet;
 }
 
-// --- hero: random pro refresh (TEMP zum testen; spaeter wieder auf date-seed)
 async function renderHero() {
   const slot = document.getElementById('hero-slot');
   if (!slot) return;
@@ -75,7 +73,7 @@ async function renderWeekStrip() {
     const isLast  = i === 6;
     const wd = d.toLocaleDateString(getLocaleTag(), { weekday: 'short' });
     const planned = byDate[d.toISOString().slice(0, 10)] || [];
-    const first = planned[0];  // wenn mehrere meals: ersten anzeigen, rest mit "+N"
+    const first = planned[0];
     const more  = planned.length > 1 ? `<span class="more-meals">+${planned.length - 1}</span>` : '';
     const content = first
       ? `<div class="content">${first.title}${more}</div>`
@@ -93,7 +91,6 @@ async function renderWeekStrip() {
   root.innerHTML = html.join('');
 }
 
-// --- recent: erste 4 rezepte aus backend
 async function renderRecent() {
   const grid = document.getElementById('recent-grid');
   if (!grid) return;
