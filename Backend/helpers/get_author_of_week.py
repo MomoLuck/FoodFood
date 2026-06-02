@@ -4,7 +4,6 @@ from datetime import datetime, timedelta, timezone
 favouritesDB = db['favourites']
 
 def _aggregate(match_stage=None):
-    # --- shared pipeline: group favs -> lookup recipe + user -> top-1
     pipeline = []
     if match_stage:
         pipeline.append(match_stage)
@@ -29,7 +28,6 @@ def _aggregate(match_stage=None):
     return list(favouritesDB.aggregate(pipeline))
 
 def get_author_of_week():
-    # --- AOW = top-owner der letzten 7 tage, sonst all-time fallback
     try:
         cutoff = datetime.now(timezone.utc) - timedelta(weeks=1)
         aow = _aggregate({"$match": {"createdAt": {"$gte": cutoff}}})
