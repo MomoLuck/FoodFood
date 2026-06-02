@@ -4,14 +4,13 @@ from helpers.db import db
 
 userDB = db['users']
 
-# --- name + language + preferences (unitSystem, aiProvider, aiApiKey)
+# --- name + language + preferences
 def updateUserProfile(userId, changes):
     try:
         uoid = ObjectId(userId)
     except Exception:
         return 103
 
-    # --- nur whitelisted felder durchlassen
     allowed = {}
     if 'name' in changes and isinstance(changes['name'], str) and 3 <= len(changes['name'].strip()) <= 50:
         allowed['name'] = changes['name'].strip()
@@ -41,7 +40,6 @@ def updateUserProfile(userId, changes):
     return 0
 
 
-# --- username separat weil unique-index
 def updateUsername(userId, newUsername):
     try:
         uoid = ObjectId(userId)
@@ -50,7 +48,6 @@ def updateUsername(userId, newUsername):
     if not isinstance(newUsername, str) or not (3 <= len(newUsername) <= 20):
         return 103
 
-    # --- ist der neue username schon vergeben?
     existing = userDB.find_one({'username': newUsername})
     if existing and existing['_id'] != uoid:
         return 104
