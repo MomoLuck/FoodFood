@@ -7,7 +7,7 @@ extrasDB   = db['shopping_extras']
 calendarDB = db['calendar']
 recipeDB   = db['recipes']
 
-# --- alle shopping_lists des users + zugehoerige rezept-meta (title, image_url)
+# --- alle shopping_lists des users + zugehoerige rezept-meta 
 def getListsForUser(userId):
     try:
         uoid = ObjectId(userId)
@@ -40,7 +40,6 @@ def getListsForUser(userId):
     return 0, out
 
 
-# --- ingredients eines rezepts skaliert -> items-array fuer shopping_list
 def _scaleItems(recipe, targetServings):
     base = max(1, int(recipe.get('servings', 1)))
     ratio = targetServings / base
@@ -71,7 +70,7 @@ def generateForRecipe(userId, recipeId, servings):
 
     items = _scaleItems(recipe, srv)
     if not items:
-        return 103, None  # schema verlangt minItems:1
+        return 103, None
 
     now = datetime.now(timezone.utc)
     try:
@@ -90,7 +89,7 @@ def generateForRecipe(userId, recipeId, servings):
     return 0, str(result.inserted_id)
 
 
-# --- aus woche: jede geplante rezept-instanz wird zu einer shopping_list (mit default-servings vom recipe oder user-pref)
+# --- aus woche: jede geplante rezept-instanz wird zu einer shopping_list
 def generateForWeek(userId, startDateStr):
     try:
         uoid = ObjectId(userId)
@@ -117,7 +116,6 @@ def generateForWeek(userId, startDateStr):
     return 0, created
 
 
-# --- ein item in einer liste toggle'n (by index)
 def toggleItem(userId, listId, itemIndex):
     try:
         uoid = ObjectId(userId)
@@ -142,7 +140,6 @@ def toggleItem(userId, listId, itemIndex):
     return 0
 
 
-# --- shopping-liste komplett loeschen
 def deleteList(userId, listId):
     try:
         uoid = ObjectId(userId)
@@ -169,16 +166,14 @@ def clearChecked(userId):
             if kept:
                 shoppingDB.update_one({'_id': doc['_id']}, {'$set': {'items': kept, 'updated_at': datetime.now(timezone.utc)}})
             else:
-                # --- schema verlangt minItems:1, ohne items komplett loeschen
                 shoppingDB.delete_one({'_id': doc['_id']})
             affected += 1
 
-    # --- extras auch
     extrasDB.delete_many({'user_id': uoid, 'checked': True})
     return 0, affected
 
 
-# --- extras (freie items, eigene collection)
+# --- extras
 def getExtras(userId):
     try:
         uoid = ObjectId(userId)
