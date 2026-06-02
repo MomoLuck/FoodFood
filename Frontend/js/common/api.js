@@ -1,9 +1,8 @@
 // --- API-Wrapper fuer alle Recipe/Favourite/Feed-Calls
-//     wrapped Bearer-Auth, mappt Backend-Felder <-> Frontend-Felder
 import { apiFetch, getUser } from './auth.js';
 import { reportResponse, reportNetworkError } from './backend-status.js';
 
-// --- localStorage-cache mit TTL fuer GET-aehnliche fetches
+// --- localStorage-cache mit TTL bei GET-fetches
 const CACHE_PREFIX = 'ff.cache.';
 function cacheGet(key, ttlMs) {
   try {
@@ -72,7 +71,6 @@ function mapOut(form) {
   return out;
 }
 
-// --- low-level: post-json + json-parse + ok-flag
 async function postJson(path, body) {
   let res;
   try {
@@ -82,12 +80,11 @@ async function postJson(path, body) {
   }
   const data = await res.json().catch(() => ({}));
   if (res.ok) return { ok: true, data };
-  // --- data auch bei error mitliefern, damit frontend backend-details (z.b. detail-feld) anzeigen kann
   return { ok: false, error: data.message || 'Fehler', data };
 }
 
 
-// --- Recipes (mit 60s cache, invalidated bei mutations)
+// --- Recipes
 export async function listRecipes(filters = {}) {
   const body = {};
   if (filters.tags && filters.tags.length) body.tags = filters.tags;
@@ -111,7 +108,7 @@ export async function getRecipeById(id) {
   return { ok: true, data: mapIn(r.data.payload) };
 }
 
-// --- public-fetch ohne auth (fuer link-sharing zu ausgeloggten besuchern)
+// --- public-fetch ohne auth
 export async function getPublicRecipeById(id) {
   let res;
   try {
@@ -145,7 +142,7 @@ export async function updateRecipe(id, form) {
   return r;
 }
 
-// --- public/private toggle vom view-page-button
+// --- public/private toggle
 export async function setRecipePublic(id, isPublic) {
   const r = await postJson('/recipes/editrecipe', { recipeId: id, is_public: !!isPublic });
   if (r.ok) { cacheInvalidate('listRecipes'); cacheInvalidate('listFeed'); }
@@ -159,7 +156,7 @@ export async function deleteRecipe(id) {
 }
 
 
-// --- Image upload (multipart)
+// --- Image upload
 export async function uploadImage(file) {
   const fd = new FormData();
   fd.append('file', file);
@@ -175,7 +172,7 @@ export async function uploadImage(file) {
 }
 
 
-// --- Favourites + cache (set von recipe-ids in localStorage)
+// --- Favourites
 const FAV_CACHE = 'ff_fav_ids';
 
 export function getFavouriteIds() {
@@ -197,7 +194,6 @@ export async function listFavourites() {
   return { ok: true, data: list };
 }
 
-// --- self-healing: "Already/Not favourited" als erfolg behandeln (cache vs backend out-of-sync)
 export async function addFavourite(id) {
   const r = await postJson('/favourites/addfavourite', { recipeId: id });
   if (r.ok || r.error === 'Already favourited') {
@@ -221,7 +217,7 @@ export async function removeFavourite(id) {
 }
 
 
-// --- Feed + AOW (mit 60s cache)
+// --- Feed + AOW
 export async function listFeed(filters = {}) {
   const body = { offset: filters.offset || 0 };
   if (filters.tags && filters.tags.length) body.tags = filters.tags;
@@ -252,7 +248,7 @@ export async function getUserById(userId) {
   return { ok: true, data: r.data.user || null };
 }
 
-// --- Me + profile-updates (30s cache, invalidated on update)
+// --- Me + profile-updates
 export async function getMe() {
   const cached = cacheGet('getMe', 30000);
   if (cached) return { ok: true, data: cached };
@@ -279,7 +275,7 @@ export async function changePassword(oldPassword, newPassword) {
   return postJson('/auth/changepassword', { oldPassword, newPassword });
 }
 
-// --- konto wirklich loeschen: cascade alle eigenen daten weg, session weg
+// --- konto löschen
 export async function deleteAccount() {
   return postJson('/users/deleteme', {});
 }
@@ -351,7 +347,7 @@ export async function removeShoppingExtra(extraId) {
 }
 
 
-// --- AI-Import (provider+model+key kommen aus user-profil im backend wenn nicht uebergeben)
+// --- AI-Import
 export async function aiImportFromUrl(url) {
   return postJson('/ai/importurl', { url });
 }
