@@ -22,15 +22,13 @@ def _deleteRecipeImage(image_url):
         except OSError as e: print(e)
 
 
-# --- alles vom user wegputzen: recipes (+image files), favourites (eigene + auf eigene recipes),
-#     calendar, shopping-lists, extras, sessions, user-doc
+# --- User löschen
 def deleteUser(userId):
     try:
         uoid = ObjectId(userId)
     except Exception:
         return 103
 
-    # --- 1. image-files der eigenen recipes loeschen, dann recipes selbst
     ownRecipes = list(recipeDB.find({'owner_id': uoid}, {'image_url': 1}))
     for r in ownRecipes:
         _deleteRecipeImage(r.get('image_url'))
@@ -42,20 +40,16 @@ def deleteUser(userId):
         print(e)
         return 105
 
-    # --- 2. favourites: eigene UND fremde die auf meine recipes zeigten
     favouritesDB.delete_many({'userId': uoid})
     if ownRecipeIds:
         favouritesDB.delete_many({'recipeId': {'$in': ownRecipeIds}})
 
-    # --- 3. calendar, shopping
     calendarDB.delete_many({'user_id': uoid})
     shoppingDB.delete_many({'user_id': uoid})
     shoppingExtras.delete_many({'user_id': uoid})
 
-    # --- 4. sessions invalidieren
     sessionDB.delete_many({'user_id': uoid})
 
-    # --- 5. user-doc selbst
     result = userDB.delete_one({'_id': uoid})
     if result.deleted_count == 0:
         return 102
