@@ -19,11 +19,11 @@ const imageInput   = document.getElementById('image-input');
 const imagePreview = imageDrop.querySelector('.image-drop-preview');
 const imageHint    = imageDrop.querySelector('.image-drop-hint');
 
-let imageUrl = null;        // gesetzt nach upload bzw. beim load eines existing recipe
-let uploading = false;      // prevent doppel-uploads
-let currentIsPublic = true; // public-toggle wird auf der view-page gesetzt; bei neu = default public
+let imageUrl = null;        // gesetzt nach upload / beim laden eines Rezepts
+let uploading = false;      // keine doppel-uploads
+let currentIsPublic = true; // public-toggle wird auf der Seite gesetzt; default = public
 
-// --- ingredient/step zeilen
+// --- ingredient + step zeilen
 function ingredientRow(i = { qty: '', unit: '', name: '' }) {
   const li = document.createElement('li');
   li.className = 'row-item';
@@ -51,7 +51,7 @@ function groupHeaderRow(label = '') {
   return li;
 }
 function stepRow(step = { title: '', text: '' }) {
-  // --- backward-compat: string-only step
+  // --- backward-compatability
   if (typeof step === 'string') step = { title: '', text: step };
   const li = document.createElement('li');
   li.className = 'row-item step-row';
@@ -75,7 +75,7 @@ function renumberSteps() {
   });
 }
 
-// --- bestehendes rezept laden falls ?id=...
+// --- bestehendes rezept laden
 async function loadEditing() {
   if (!editingId) {
     ingList.appendChild(ingredientRow());
@@ -99,7 +99,7 @@ async function loadEditing() {
   currentIsPublic     = !!r.isPublic;
   imageUrl            = r.imageUrl;
   setImagePreview(r.imageUrl);
-  // --- ingredients in reihenfolge: bei wechsel des groups einen header dazwischen einfuegen
+  // --- ingredients in reihenfolg (bei wechsel der groups einen header dazwischen einfuegen)
   let lastGroup = '';
   r.ingredients.forEach(i => {
     const g = (i.group || '').trim();
@@ -113,7 +113,7 @@ async function loadEditing() {
   renumberSteps();
 }
 
-// --- image-drop: preview + click-to-upload + drag&drop
+// --- image-upload (preview + click-to-upload + drag&drop)
 function setImagePreview(url) {
   if (!url) {
     imagePreview.hidden = true;
@@ -138,20 +138,20 @@ async function handleFile(file) {
   setImagePreview(imageUrl);
 }
 
-// --- click auf drop-zone -> input oeffnen (genau einmal)
+// --- click auf drop-zone -> input öffnen
 imageDrop.addEventListener('click', () => imageInput.click());
 imageDrop.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); imageInput.click(); }
 });
 
-// --- input change -> upload, dann input leeren damit gleiche datei wieder funktioniert
+// --- input change -> upload -> input clearen 
 imageInput.addEventListener('change', async () => {
   const file = imageInput.files && imageInput.files[0];
   await handleFile(file);
   imageInput.value = '';
 });
 
-// --- drag&drop
+// --- drag & drop
 imageDrop.addEventListener('dragover',  e => { e.preventDefault(); imageDrop.classList.add('is-drop'); });
 imageDrop.addEventListener('dragleave', () => imageDrop.classList.remove('is-drop'));
 imageDrop.addEventListener('drop', async (e) => {
@@ -173,7 +173,7 @@ document.getElementById('add-step').addEventListener('click',       () => { step
   });
 });
 
-// --- vanilla drag&drop fuer beide listen
+// --- vanilla drag&drop für beide listen
 [ingList, stepList].forEach(list => {
   let dragged = null;
   list.addEventListener('dragstart', (e) => {
@@ -200,7 +200,7 @@ document.getElementById('add-step').addEventListener('click',       () => { step
   });
 });
 
-// --- KI-Import modal: tabs URL | Bild
+// --- KI-Import (tabs URL | Bild)
 const aiModal      = document.getElementById('ai-modal');
 const aiOpenBtn    = document.getElementById('ai-open-btn');
 const aiCloseBtn   = document.getElementById('ai-close-btn');
@@ -212,7 +212,7 @@ const aiImageInput = document.getElementById('ai-image-input');
 const aiImagePreview = aiImageDrop.querySelector('.image-drop-preview');
 const aiStatus     = document.getElementById('ai-status');
 
-let aiTab = 'url';          // 'url' oder 'image'
+let aiTab = 'url';
 let aiImageFile = null;
 
 function setAiTab(tab) {
@@ -242,7 +242,7 @@ aiCancelBtn.addEventListener('click', closeAiModal);
 aiModal.addEventListener('click', (e) => { if (e.target === aiModal) closeAiModal(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !aiModal.hidden) closeAiModal(); });
 
-// --- image-drop wiring fuer den AI-tab
+// --- image-drop (für den AI-tab)
 aiImageDrop.addEventListener('click', () => aiImageInput.click());
 aiImageDrop.addEventListener('dragover',  e => { e.preventDefault(); aiImageDrop.classList.add('is-drop'); });
 aiImageDrop.addEventListener('dragleave', () => aiImageDrop.classList.remove('is-drop'));
@@ -263,7 +263,7 @@ function handleAiImage(file) {
   aiImageDrop.querySelector('.image-drop-hint').hidden = true;
 }
 
-// --- recipe-json vom backend ins form uebernehmen
+// --- recipe-json (backend -> form)
 function fillFromRecipe(r) {
   if (r.title)       form.title.value    = r.title;
   if (r.description) form.blurb.value    = r.description;
@@ -271,13 +271,13 @@ function fillFromRecipe(r) {
   if (r.servings)    form.portions.value = r.servings;
   if (r.level && ['easy','medium','hard'].includes(r.level)) form.level.value = r.level;
   if (Array.isArray(r.tags))        form.tags.value = r.tags.join(', ');
-  // --- AI-import kann image_url mitgeben (von der source-URL gepullt, im backend lokal gespeichert)
+  // --- AI-import kann image_url mitgeben (von der source-URL)
   if (r.image_url) {
     imageUrl = r.image_url;
     setImagePreview(r.image_url);
   }
 
-  // --- ingredients + steps ersetzen (mit group-headers)
+  // --- ingredients + steps (mit group-headers ersetzen)
   if (Array.isArray(r.ingredients)) {
     ingList.innerHTML = '';
     let lastGroup = '';
@@ -322,7 +322,7 @@ aiImportBtn.addEventListener('click', async () => {
 
   aiImportBtn.disabled = false;
   if (!res.ok) {
-    // --- backend gibt manchmal detail (provider/network error) mit. das anzeigen wenn vorhanden
+    // --- Anzeige falls Backend details mitgibt (Error / Info)
     const detail = res.data && res.data.detail;
     const detailMsg = detail ? (typeof detail === 'string' ? detail : (detail.error || JSON.stringify(detail).slice(0, 200))) : '';
     aiStatus.innerHTML = '❌ ' + (res.error || 'Fehler') + (detailMsg ? `<br><span style="opacity:0.7;font-size:13px">${detailMsg}</span>` : '');
@@ -335,7 +335,7 @@ aiImportBtn.addEventListener('click', async () => {
   closeAiModal();
 });
 
-// --- form-werte einsammeln; ingredients erben group vom letzten header
+// --- form-werte; ingredients erben group vom letzten header
 function collectForm() {
   const ingredients = [];
   let currentGroup = '';
@@ -375,7 +375,7 @@ function collectForm() {
   };
 }
 
-// --- submit -> create oder update
+// --- submit -> create / update
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const data = collectForm();
@@ -392,7 +392,7 @@ form.addEventListener('submit', async (e) => {
   location.href = 'recipes';
 });
 
-// --- tag-dropdown: filter haengt direkt am main-input (aktuelles "wort" nach letztem komma)
+// --- tag-dropdown
 let allTags = [];
 const tagWrap    = document.querySelector('.tag-input-wrap');
 const tagTrigger = document.getElementById('tag-dd-trigger');
@@ -411,17 +411,17 @@ async function loadTags() {
     });
     allTags.sort((a, b) => a.localeCompare(b, 'de'));
     renderTagList();
-  } catch (e) { /* silent */ }
+  } catch (e) {}
 }
 
-// --- alle finalisierten tags (nach letztem komma) — current-typing nicht eingeschlossen
+// --- alle completed-tags (nach letztem komma; current-typing nicht eingeschlossen)
 function getCompletedTags() {
   const v = form.tags.value;
   const idx = v.lastIndexOf(',');
   if (idx < 0) return [];
   return v.slice(0, idx).split(',').map(s => s.trim()).filter(Boolean);
 }
-// --- was der user grad tippt (nach letztem komma)
+// --- aktuelle tags (nach letztem komma)
 function getCurrentTyping() {
   const v = form.tags.value;
   const idx = v.lastIndexOf(',');
@@ -436,7 +436,7 @@ function pickTag(tag) {
   } else {
     form.tags.value = [...completed, tag].join(', ') + ', ';
   }
-  // --- tag noch nicht in allTags? in-memory dazu, damit's beim weiter-tippen nicht nochmal als "+ Neu" auftaucht
+  // --- tag noch nicht in allTags -> in-memory dazu
   if (!allTags.some(t => t.toLowerCase() === tag.toLowerCase())) {
     allTags.push(tag);
     allTags.sort((a, b) => a.localeCompare(b, 'de'));
@@ -455,7 +455,7 @@ function renderTagList() {
     return t.toLowerCase().includes(filterLow);
   });
 
-  // --- wenn user tippt und kein exakter match existiert: "+ neu: X" als creatable-option oben
+  // --- user tippt + kein exakter match -> "+ neu: X" als option oben
   const exactMatch = allTags.some(t => t.toLowerCase() === filterLow);
   const showNew = filter && !exactMatch && !completed.has(filterLow);
 
@@ -484,18 +484,17 @@ form.tags.addEventListener('input', () => {
   renderTagList();
 });
 tagListEl.addEventListener('mousedown', (e) => {
-  // --- mousedown statt click, damit's vor input-blur feuert
+  // --- mousedown statt click ->  input-blur sichtbar
   const li = e.target.closest('li[data-tag]');
   if (!li) return;
   e.preventDefault();
   pickTag(li.dataset.tag);
 });
-// --- click outside schliesst
 document.addEventListener('click', (e) => {
   if (!tagPanel.hidden && !tagWrap.contains(e.target)) closeTagPanel();
 });
 
-// --- KI-button nur aktiv wenn provider+key im profil gesetzt sind
+// --- KI-button nur aktiv wenn provider + key im profil gesetzt ist
 async function checkAiAvailable() {
   const r = await getMe();
   const u = r.ok ? r.data : null;
