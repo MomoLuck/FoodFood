@@ -24,7 +24,7 @@ let currentOffset = 0;
 let totalShown = 0;
 let loading = false;
 
-// --- karte fuer einzelnes rezept
+// --- Karte für einzelne Rezepte
 function card(r) {
   return `
     <a class="recipe-card" href="recipe?id=${r.id}">
@@ -52,7 +52,7 @@ function readFilters() {
   return f;
 }
 
-// --- backend-call + render (append=false bei filter-change, true bei load-more)
+// --- backend-call + render (append=false = filter-change; append=true = load-more)
 async function fetchPage(append = false) {
   if (loading) return;
   loading = true;
@@ -63,7 +63,7 @@ async function fetchPage(append = false) {
   const res = await listRecipes(filters);
   const list = res.ok ? res.data : [];
 
-  // --- tag-dropdown nur beim allerersten fetch befuellen
+  // --- tag-dropdown nur beim ersten ftch befuellen
   if (!tagsLoaded && res.ok) {
     const allTags = [...new Set(list.flatMap(r => r.tags))].sort();
     allTags.forEach(tag => {
@@ -86,29 +86,28 @@ async function fetchPage(append = false) {
 
   count.textContent = totalShown;
   empty.hidden = totalShown > 0;
-  // --- weitere seite vermutlich noch da wenn diese seite voll war
+  // --- weitere Seiten diese Seite voll ist
   loadMore.hidden = list.length < PAGE_SIZE;
   loadMore.disabled = false;
   loading = false;
   pageReady();
 }
 
-// --- filter aendert sich -> offset reset und neu laden
+// --- filter anders -> offset reset + neu laden
 function resetAndFetch() {
   currentOffset = 0;
   fetchPage(false);
 }
 
-// --- text-input: debounced
+// --- text-input debounced
 search.addEventListener('input', () => {
   clearTimeout(qTimer);
   qTimer = setTimeout(resetAndFetch, 250);
 });
 
-// --- dropdowns: sofort
 [fTime, fLevel, fTag].forEach(el => el.addEventListener('change', resetAndFetch));
 
-// --- weitere laden
+// --- mehr laden
 loadMore.addEventListener('click', () => {
   currentOffset += 1;
   fetchPage(true);
