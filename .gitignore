@@ -10,4 +10,6 @@ Source-material/
 .venv/
 venv/
 
+.env
+
 .DS_Store
