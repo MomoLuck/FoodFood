@@ -1028,7 +1028,9 @@ a.author-chip:hover { color: var(--accent); }
 .week-label {
   font-family: var(--serif);
   font-size: 24px;
-  padding: 0 6px;
+  display: inline-block;
+  min-width: 230px;
+  text-align: center;
 }
 .day-col {
   border-right: 1.5px solid var(--rule);
@@ -1071,9 +1073,11 @@ a.author-chip:hover { color: var(--accent); }
 .day-col.is-today .day-head .day-num { color: var(--accent-ink); }
 
 /* --- vergangene tage */
-.day-col.is-past { background: var(--paper-2); }
-.day-col.is-past .day-head { opacity: 0.55; }
-.day-col.is-past .recipe-chip { opacity: 0.6; }
+.day-col.is-past { background: #D6D3CC; }
+.day-col.is-past .day-head { background: #C2BEB5; }
+.day-col.is-past .day-head .day-wd,
+.day-col.is-past .day-head .day-num { color: var(--ink-4); }
+.day-col.is-past .recipe-chip { opacity: 0.55; }
 .day-col.is-past .recipe-chip .chip-title { text-decoration: line-through; color: var(--ink-3); }
 
 /* --- drop-line */
