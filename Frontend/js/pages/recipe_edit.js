@@ -19,9 +19,9 @@ const imageInput   = document.getElementById('image-input');
 const imagePreview = imageDrop.querySelector('.image-drop-preview');
 const imageHint    = imageDrop.querySelector('.image-drop-hint');
 
-let imageUrl = null;        // gesetzt nach upload / beim laden eines Rezepts
-let uploading = false;      // keine doppel-uploads
-let currentIsPublic = true; // public-toggle wird auf der Seite gesetzt; default = public
+let imageUrl = null;
+let uploading = false;
+let currentIsPublic = true;
 
 // --- ingredient + step zeilen
 function ingredientRow(i = { qty: '', unit: '', name: '' }) {

@@ -59,7 +59,8 @@ function flashError() {
     ? `Error (${lastStatus}) – Server nicht erreichbar`
     : 'Error – Server nicht erreichbar';
   errEl.classList.remove('is-shown');
-  void errEl.offsetWidth;   // reflow -> animation re-trigger
+  // --- reflow -> animation re-trigger
+  void errEl.offsetWidth;
   errEl.classList.add('is-shown');
 }
 

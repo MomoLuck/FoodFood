@@ -9,9 +9,9 @@ import { showAlert, showConfirm, showToast } from '../common/dialog.js';
 if (!requireAuth()) throw new Error('redirecting');
 renderSidebar('calendar');
 
-let weekOffset = 0;        
-let allRecipes = [];       // pool: alle eigenen + feed recipes
-let weekData   = [];       // backend response
+let weekOffset = 0;
+let allRecipes = [];
+let weekData   = [];
 
 const cols   = document.getElementById('week-cols');
 const pool   = document.getElementById('pool-list');
