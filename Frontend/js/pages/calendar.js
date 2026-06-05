@@ -2,7 +2,7 @@ import { renderSidebar } from '../common/sidebar.js';
 import { requireAuth } from '../common/auth.js';
 import { addDays, startOfWeek } from '../common/format.js';
 import { listRecipes, listFeed, getCalendarWeek, addCalendarMeal, removeCalendarMeal, moveCalendarMeal } from '../common/api.js';
-import { t, getLocaleTag, applyI18n } from '../common/i18n.js';
+import { getLocaleTag, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
 import { showAlert, showConfirm, showToast } from '../common/dialog.js';
 
@@ -17,18 +17,22 @@ const cols   = document.getElementById('week-cols');
 const pool   = document.getElementById('pool-list');
 const label  = document.getElementById('week-label');
 
-// --- ISO date YYYY-MM-DD aus Date
+// --- ISO date YYYY-MM-DD aus Date (LOKAL, nicht UTC -> sonst off-by-one in UTC+x)
 function isoDate(d) {
-  return d.toISOString().slice(0, 10);
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
 }
 function currentMonday() {
   return addDays(startOfWeek(new Date()), weekOffset * 7);
 }
-function weekNumber(d) {
-  const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-  x.setUTCDate(x.getUTCDate() + 4 - (x.getUTCDay() || 7));
-  const yearStart = new Date(Date.UTC(x.getUTCFullYear(), 0, 1));
-  return Math.ceil(((x - yearStart) / 86400000 + 1) / 7);
+// --- monat(e) der woche als label (statt KW). bei monatswechsel beide
+function monthLabel(monday, sunday) {
+  const tag = getLocaleTag();
+  const m1 = monday.toLocaleDateString(tag, { month: 'long' });
+  const m2 = sunday.toLocaleDateString(tag, { month: 'long' });
+  const year = sunday.getFullYear();
+  return m1 === m2 ? `${m1} ${year}` : `${m1} – ${m2} ${year}`;
 }
 
 // --- pool: alle rezepte als drag-quelle (own + public)
@@ -57,7 +61,7 @@ function renderPool() {
 // --- week vom backend laden + rendern
 async function loadWeek() {
   const monday = currentMonday();
-  label.textContent = `${t('cal.kw') || 'KW'} ${weekNumber(monday)}`;
+  label.textContent = monthLabel(monday, addDays(monday, 6));
   const res = await getCalendarWeek(isoDate(monday));
   weekData = res.ok ? res.data : [];
   renderWeek();
@@ -65,19 +69,22 @@ async function loadWeek() {
 
 function renderWeek() {
   const monday = currentMonday();
+  const todayIso = isoDate(new Date());
   cols.innerHTML = weekData.map((day, i) => {
     const d = addDays(monday, i);
     const wd = d.toLocaleDateString(getLocaleTag(), { weekday: 'short' });
-    const chips = day.planned_recipes.map(p => chipHtml(p, day.date)).join('');
+    // --- heute hervorheben, vergangene tage ausgrauen
+    const cls = ['day-col',
+      day.date === todayIso ? 'is-today' : '',
+      day.date < todayIso   ? 'is-past'  : ''].filter(Boolean).join(' ');
+    const chips = (day.planned_recipes || []).map(p => chipHtml(p, day.date)).join('');
     return `
-      <div class="day-col" data-date="${day.date}">
+      <div class="${cls}" data-date="${day.date}">
         <header class="day-head">
           <span class="day-wd">${wd}</span>
           <span class="day-num">${d.getDate()}</span>
         </header>
-        <div class="day-body">
-          ${chips || `<div class="day-empty small">${t('cal.empty') || '—'}</div>`}
-        </div>
+        <div class="day-body">${chips}</div>
       </div>
     `;
   }).join('');
@@ -93,14 +100,41 @@ function chipHtml(p, date) {
   `;
 }
 
+// --- drop-line: leichte linie die zeigt wo das gericht landet
+let dropLine = null;
+function getDropLine() {
+  if (!dropLine) { dropLine = document.createElement('div'); dropLine.className = 'drop-line'; }
+  return dropLine;
+}
+function clearDropLine() { if (dropLine && dropLine.parentNode) dropLine.parentNode.removeChild(dropLine); }
+// --- chip vor dem die linie hin soll (nach maus-y), null = ans ende
+function chipAfter(body, y) {
+  const chips = [...body.querySelectorAll('.recipe-chip')];
+  for (const c of chips) {
+    const box = c.getBoundingClientRect();
+    if (y < box.top + box.height / 2) return c;
+  }
+  return null;
+}
+
 // --- drag & drop (pool-item / chip auf einen tag)
 function attachDayDnd() {
   document.querySelectorAll('.day-col').forEach(col => {
-    col.addEventListener('dragover',  e => { e.preventDefault(); col.classList.add('is-drop'); });
-    col.addEventListener('dragleave', () => col.classList.remove('is-drop'));
+    col.addEventListener('dragover',  e => {
+      e.preventDefault();
+      col.classList.add('is-drop');
+      const body = col.querySelector('.day-body');
+      const after = chipAfter(body, e.clientY);
+      const line = getDropLine();
+      if (after) body.insertBefore(line, after); else body.appendChild(line);
+    });
+    col.addEventListener('dragleave', e => {
+      if (!col.contains(e.relatedTarget)) { col.classList.remove('is-drop'); clearDropLine(); }
+    });
     col.addEventListener('drop', async (e) => {
       e.preventDefault();
       col.classList.remove('is-drop');
+      clearDropLine();
       const recipeId = e.dataTransfer.getData('text/recipe-id');
       const fromDate = e.dataTransfer.getData('text/from-date');
       const fromMeal = e.dataTransfer.getData('text/from-meal');
@@ -135,6 +169,12 @@ function attachDayDnd() {
     });
   });
 }
+
+// --- drop-line wegräumen wenn der drag irgendwo endet
+document.addEventListener('dragend', () => {
+  clearDropLine();
+  document.querySelectorAll('.day-col.is-drop').forEach(c => c.classList.remove('is-drop'));
+});
 
 // --- pool-items als drag-quelle
 pool.addEventListener('dragstart', e => {

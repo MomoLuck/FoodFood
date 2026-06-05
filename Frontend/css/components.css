@@ -1031,22 +1031,24 @@ a.author-chip:hover { color: var(--accent); }
   padding: 0 6px;
 }
 .day-col {
-  border-right: 1.5px solid var(--rule-soft);
+  border-right: 1.5px solid var(--rule);
   display: flex;
   flex-direction: column;
   overflow-y: auto;
 }
 .day-col:last-child { border-right: none; }
 .day-col.is-drop { background: var(--paper-2); }
+
+/* --- day-head: oberste bar deutlich abgesetzt vom body */
 .day-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   padding: 10px 12px;
-  border-bottom: 1.5px solid var(--rule-soft);
+  border-bottom: 1.5px solid var(--rule);
+  background: var(--paper-3);
   position: sticky;
   top: 0;
-  background: var(--paper);
   z-index: 1;
 }
 .day-head .day-wd {
@@ -1061,7 +1063,27 @@ a.author-chip:hover { color: var(--accent); }
   font-size: 24px;
 }
 .day-body { padding: 10px 8px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
-.day-empty { padding: 8px 4px; color: var(--ink-4); }
+
+/* --- heute: hervorgehoben */
+.day-col.is-today { background: rgba(193, 69, 43, 0.05); }
+.day-col.is-today .day-head { background: var(--accent); }
+.day-col.is-today .day-head .day-wd,
+.day-col.is-today .day-head .day-num { color: var(--accent-ink); }
+
+/* --- vergangene tage: ausgegraut, rezepte durchgestrichen */
+.day-col.is-past { background: var(--paper-2); }
+.day-col.is-past .day-head { opacity: 0.55; }
+.day-col.is-past .recipe-chip { opacity: 0.6; }
+.day-col.is-past .recipe-chip .chip-title { text-decoration: line-through; color: var(--ink-3); }
+
+/* --- drop-line: leichte linie beim drag */
+.drop-line {
+  height: 0;
+  border-top: 2px solid var(--accent);
+  margin: -2px 0;
+  pointer-events: none;
+}
+
 .recipe-chip {
   position: relative;
   border: 1.5px solid var(--rule);
