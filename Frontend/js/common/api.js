@@ -300,6 +300,11 @@ export async function moveCalendarMeal(fromDate, toDate, recipeId, mealType = 'o
   return postJson('/calendar/movemeal', { fromDate, toDate, recipeId, mealType });
 }
 
+// --- ganzen tag setzen (geordnete items) -> reorder + gruppen
+export async function setCalendarDay(date, items) {
+  return postJson('/calendar/setday', { date, items });
+}
+
 
 // --- Shopping
 export async function getShoppingLists() {

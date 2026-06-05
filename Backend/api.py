@@ -566,6 +566,21 @@ def calendarMoveMeal():
     else:
         return jsonify({'message': 'Failed to move meal'}), 500
 
+@app.route('/calendar/setday', methods=['POST'])
+def calendarSetDay():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+
+    data = request.get_json(silent=True) or {}
+    task = cal_helper.setDay(user['_id'], data.get('date'), data.get('items'))
+    if task == 0:
+        return jsonify({'message': 'Day saved'}), 200
+    elif task == 103:
+        return jsonify({'message': 'Invalid input'}), 400
+    else:
+        return jsonify({'message': 'Failed to save day'}), 500
+
 
 # --- shopping
 @app.route('/shopping/getlists', methods=['POST'])

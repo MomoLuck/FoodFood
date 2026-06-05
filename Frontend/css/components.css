@@ -1091,18 +1091,26 @@ a.author-chip:hover { color: var(--accent); }
 .recipe-chip {
   position: relative;
   border: 1.5px solid var(--rule);
-  padding: 8px 26px 8px 10px;
+  padding: 8px 44px 8px 10px;
   font-size: 13px;
   font-weight: 600;
   cursor: grab;
   background: var(--paper);
   margin: 0;
 }
-.recipe-chip .chip-x {
+.recipe-chip .chip-group {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+.recipe-chip .chip-x,
+.recipe-chip .chip-group-btn {
   position: absolute;
   top: 3px;
-  right: 5px;
-  font-size: 15px;
   line-height: 1;
   color: var(--ink-3);
   background: transparent;
@@ -1110,7 +1118,33 @@ a.author-chip:hover { color: var(--accent); }
   cursor: pointer;
   padding: 2px 4px;
 }
-.recipe-chip .chip-x:hover { color: var(--accent); }
+.recipe-chip .chip-x { right: 5px; font-size: 15px; }
+.recipe-chip .chip-group-btn { right: 26px; font-size: 15px; font-weight: 700; }
+.recipe-chip .chip-x:hover,
+.recipe-chip .chip-group-btn:hover { color: var(--accent); }
+
+/* --- gruppen-menü */
+.group-menu {
+  position: absolute;
+  z-index: 50;
+  background: var(--paper);
+  border: 1.5px solid var(--rule);
+  box-shadow: 0 6px 20px rgba(26, 24, 20, 0.14);
+  display: none;
+  flex-direction: column;
+  min-width: 130px;
+}
+.group-menu.is-open { display: flex; }
+.group-menu button {
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+.group-menu button:hover { background: var(--paper-2); color: var(--accent); }
 
 .pool-title {
   margin: 0;

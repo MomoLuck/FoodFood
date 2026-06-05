@@ -137,3 +137,42 @@ def moveMeal(userId, fromDateStr, toDateStr, recipeId, mealType):
     if code != 0:
         return code
     return addMeal(userId, toDateStr, recipeId, mealType)
+
+
+# --- ganzen tag setzen (geordnete liste) -> reorder + meal-type
+def setDay(userId, dateStr, items):
+    try:
+        uoid = ObjectId(userId)
+    except Exception:
+        return 103
+    d = parseDate(dateStr)
+    if not d or not isinstance(items, list):
+        return 103
+    planned = []
+    for it in items:
+        if not isinstance(it, dict):
+            return 103
+        mt = it.get('mealType', 'other')
+        if mt not in ALLOWED_MEAL:
+            mt = 'other'
+        try:
+            roid = ObjectId(it.get('recipeId'))
+        except Exception:
+            return 103
+        planned.append({'recipe_id': roid, 'meal_type': mt})
+
+    now = datetime.now(timezone.utc)
+    try:
+        if not planned:
+            calendarDB.delete_one({'user_id': uoid, 'date': d})
+            return 0
+        calendarDB.update_one(
+            {'user_id': uoid, 'date': d},
+            {'$set': {'planned_recipes': planned, 'updated_at': now},
+             '$setOnInsert': {'created_at': now}},
+            upsert=True
+        )
+    except Exception as e:
+        print(e)
+        return 105
+    return 0

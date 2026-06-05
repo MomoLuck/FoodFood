@@ -1,8 +1,8 @@
 import { renderSidebar } from '../common/sidebar.js';
 import { requireAuth } from '../common/auth.js';
 import { addDays, startOfWeek } from '../common/format.js';
-import { listRecipes, listFeed, getCalendarWeek, addCalendarMeal, removeCalendarMeal, moveCalendarMeal } from '../common/api.js';
-import { getLocaleTag, applyI18n } from '../common/i18n.js';
+import { listRecipes, listFeed, getCalendarWeek, removeCalendarMeal, setCalendarDay } from '../common/api.js';
+import { t, getLocaleTag, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
 import { showAlert, showConfirm, showToast } from '../common/dialog.js';
 
@@ -91,13 +91,34 @@ function renderWeek() {
   attachDayDnd();
 }
 
+function groupLabel(mt) {
+  return mt && mt !== 'other' ? t('cal.meal.' + mt) : '';
+}
 function chipHtml(p, date) {
+  const g = groupLabel(p.mealType);
   return `
     <div class="recipe-chip" draggable="true" data-recipe="${p.recipeId}" data-meal="${p.mealType}" data-date="${date}">
+      ${g ? `<span class="chip-group">${g}</span>` : ''}
       <span class="chip-title">${p.title}</span>
+      <button type="button" class="chip-group-btn" data-group title="${t('cal.meal.pick')}">+</button>
       <button type="button" class="chip-x" data-remove>×</button>
     </div>
   `;
+}
+
+// --- tag als geordnete {recipeId, mealType}-liste (fuer setCalendarDay)
+function dayItems(day) {
+  return (day.planned_recipes || []).map(p => ({ recipeId: p.recipeId, mealType: p.mealType }));
+}
+function sameKey(x, rid, mt) { return x.recipeId === rid && x.mealType === (mt || 'other'); }
+// --- einfuege-index nach maus-y
+function dropIndex(body, y) {
+  const chips = [...body.querySelectorAll('.recipe-chip')];
+  for (let i = 0; i < chips.length; i++) {
+    const b = chips[i].getBoundingClientRect();
+    if (y < b.top + b.height / 2) return i;
+  }
+  return chips.length;
 }
 
 // --- drop-line: leichte linie die zeigt wo das gericht landet
@@ -137,16 +158,39 @@ function attachDayDnd() {
       clearDropLine();
       const recipeId = e.dataTransfer.getData('text/recipe-id');
       const fromDate = e.dataTransfer.getData('text/from-date');
-      const fromMeal = e.dataTransfer.getData('text/from-meal');
+      const fromMeal = e.dataTransfer.getData('text/from-meal') || 'other';
       const toDate   = col.dataset.date;
       if (!recipeId) return;
 
-      if (fromDate) {
-        const r = await moveCalendarMeal(fromDate, toDate, recipeId, fromMeal || 'other');
-        if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
+      const toDay = weekData.find(d => d.date === toDate);
+      if (!toDay) return;
+      const idx = dropIndex(col.querySelector('.day-body'), e.clientY);
+      let toItems = dayItems(toDay);
+
+      if (fromDate === toDate) {
+        // --- reorder im selben tag
+        const cur = toItems.findIndex(x => sameKey(x, recipeId, fromMeal));
+        if (cur === -1) return;
+        const [m] = toItems.splice(cur, 1);
+        toItems.splice(cur < idx ? idx - 1 : idx, 0, m);
+        const r = await setCalendarDay(toDate, toItems);
+        if (!r.ok) await showAlert(r.error, 'Fehler');
+      } else if (fromDate) {
+        // --- von anderem tag: in ziel an position, aus quelle raus
+        if (!toItems.some(x => sameKey(x, recipeId, fromMeal))) {
+          toItems.splice(idx, 0, { recipeId, mealType: fromMeal });
+          const r = await setCalendarDay(toDate, toItems);
+          if (!r.ok) { await showAlert(r.error, 'Fehler'); await loadWeek(); return; }
+        }
+        const fromDay = weekData.find(d => d.date === fromDate);
+        if (fromDay) await setCalendarDay(fromDate, dayItems(fromDay).filter(x => !sameKey(x, recipeId, fromMeal)));
       } else {
-        const r = await addCalendarMeal(toDate, recipeId, 'other');
-        if (!r.ok && r.error !== 'Already planned for this slot') { await showAlert(r.error, 'Fehler'); return; }
+        // --- aus dem pool: an position einfuegen
+        if (!toItems.some(x => sameKey(x, recipeId, 'other'))) {
+          toItems.splice(idx, 0, { recipeId, mealType: 'other' });
+          const r = await setCalendarDay(toDate, toItems);
+          if (!r.ok) await showAlert(r.error, 'Fehler');
+        }
       }
       await loadWeek();
     });
@@ -174,6 +218,53 @@ function attachDayDnd() {
 document.addEventListener('dragend', () => {
   clearDropLine();
   document.querySelectorAll('.day-col.is-drop').forEach(c => c.classList.remove('is-drop'));
+});
+
+// --- gruppen-menü (Frühstück / Mittag / Abend / Sonstiges)
+let groupMenu = null;
+let menuTarget = null;
+function buildGroupMenu() {
+  const el = document.createElement('div');
+  el.className = 'group-menu';
+  el.innerHTML = ['breakfast', 'lunch', 'dinner', 'other']
+    .map(mt => `<button type="button" data-mt="${mt}">${t('cal.meal.' + mt)}</button>`).join('');
+  document.body.appendChild(el);
+  return el;
+}
+document.addEventListener('click', async (e) => {
+  const gbtn = e.target.closest('.chip-group-btn');
+  if (gbtn) {
+    e.preventDefault();
+    const chip = gbtn.closest('.recipe-chip');
+    menuTarget = { date: chip.dataset.date, recipeId: chip.dataset.recipe, mealType: chip.dataset.meal };
+    const menu = groupMenu || (groupMenu = buildGroupMenu());
+    const b = gbtn.getBoundingClientRect();
+    menu.style.top  = `${window.scrollY + b.bottom + 4}px`;
+    menu.style.left = `${window.scrollX + b.left}px`;
+    menu.classList.add('is-open');
+    return;
+  }
+  const opt = e.target.closest('.group-menu [data-mt]');
+  if (opt && menuTarget) {
+    groupMenu.classList.remove('is-open');
+    const mt = opt.dataset.mt;
+    const day = weekData.find(d => d.date === menuTarget.date);
+    if (day) {
+      const items = dayItems(day);
+      const i = items.findIndex(x => sameKey(x, menuTarget.recipeId, menuTarget.mealType));
+      if (i !== -1 && items[i].mealType !== mt) {
+        // --- schon im ziel-slot? dann diesen nur entfernen
+        if (items.some((x, j) => j !== i && x.recipeId === menuTarget.recipeId && x.mealType === mt)) items.splice(i, 1);
+        else items[i].mealType = mt;
+        const r = await setCalendarDay(menuTarget.date, items);
+        if (!r.ok) await showAlert(r.error, 'Fehler');
+        await loadWeek();
+      }
+    }
+    menuTarget = null;
+    return;
+  }
+  if (groupMenu && !e.target.closest('.group-menu')) groupMenu.classList.remove('is-open');
 });
 
 // --- pool-items als drag-quelle
