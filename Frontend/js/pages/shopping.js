@@ -89,19 +89,27 @@ function render() {
   updateStats();
 }
 
-// --- prozent smooth hochzaehlen
-function animatePct(el, to) {
-  const from = parseInt(el.textContent, 10) || 0;
-  if (from === to) { el.textContent = to + '%'; return; }
+// --- bar + prozent zusammen per rAF animieren (unabhaengig von CSS-transition/reduced-motion)
+let shownPct = 0;
+let progressRAF = null;
+function animateProgress(to) {
+  const fill  = document.getElementById('progress-fill');
+  const pctEl = document.getElementById('progress-pct');
+  const from = shownPct;
+  if (progressRAF) cancelAnimationFrame(progressRAF);
   const start = performance.now();
   const dur = 500;
   function tick(now) {
     const p = Math.min(1, (now - start) / dur);
     const eased = 1 - Math.pow(1 - p, 3);
-    el.textContent = Math.round(from + (to - from) * eased) + '%';
-    if (p < 1) requestAnimationFrame(tick);
+    const val = from + (to - from) * eased;
+    shownPct = val;
+    fill.style.transform = `scaleX(${val / 100})`;
+    pctEl.textContent = Math.round(val) + '%';
+    if (p < 1) progressRAF = requestAnimationFrame(tick);
+    else { shownPct = to; progressRAF = null; }
   }
-  requestAnimationFrame(tick);
+  progressRAF = requestAnimationFrame(tick);
 }
 
 // --- fortschritt
@@ -110,8 +118,7 @@ function updateStats() {
   const total = allItems.length;
   const done = allItems.filter(x => x.checked).length;
   const pct = total ? Math.round(done / total * 100) : 0;
-  document.getElementById('progress-fill').style.transform = `scaleX(${pct / 100})`;
-  animatePct(document.getElementById('progress-pct'), pct);
+  animateProgress(pct);
   document.getElementById('progress-text').textContent = `${done} / ${total}`;
 }
 
