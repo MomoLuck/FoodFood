@@ -1257,12 +1257,7 @@ a.author-chip:hover { color: var(--accent); }
 }
 .extras-list { list-style: none; margin: 0; padding: 0; }
 .shop-extra { grid-template-columns: 20px 90px 1fr auto; }
-.extras-form {
-  display: flex;
-  gap: 8px;
-  margin-top: 12px;
-}
-.extras-form .row-input { border-color: var(--rule); }
+.extras-form { margin-top: 12px; }
 
 .community-hero { margin-bottom: 36px; min-height: 260px; }
 .community-hero .hero-image {
