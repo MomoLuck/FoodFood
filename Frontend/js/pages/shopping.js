@@ -159,9 +159,16 @@ extrasForm.addEventListener('submit', async (e) => {
   await loadAll();
 });
 
+// --- montag der woche als lokales ISO (nicht UTC -> sonst off-by-one)
+function isoLocal(d) {
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
 // --- aus wochenplan generieren
 document.getElementById('regenerate').addEventListener('click', async () => {
-  const monday = startOfWeek(new Date()).toISOString().slice(0, 10);
+  const monday = isoLocal(startOfWeek(new Date()));
   const r = await generateShoppingForWeek(monday);
   if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
   await loadAll();
