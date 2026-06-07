@@ -199,13 +199,17 @@ async function loadFavPicker() {
   `).join('');
 }
 
+// --- erlaubte einheiten (wie datalist) -> nur die kommen durch
+const UNITS = ['g', 'kg', 'ml', 'l', 'EL', 'TL', 'Stk', 'Prise', 'Tasse', 'Zehe', 'Bund'];
+
 // --- extras add (menge + einheit + name)
 extrasForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const txt = extrasForm.text.value.trim();
   if (!txt) return;
   const qty = parseFloat(extrasForm.qty.value.replace(',', '.')) || 0;
-  const unit = extrasForm.unit.value.trim();
+  const typed = extrasForm.unit.value.trim();
+  const unit = UNITS.find(u => u.toLowerCase() === typed.toLowerCase()) || '';
   const r = await addShoppingExtra(txt, qty, unit);
   if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
   extrasForm.reset();

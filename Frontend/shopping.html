@@ -43,7 +43,20 @@
               <ul id="extras-list" class="extras-list"></ul>
               <form id="extras-form" class="extras-form">
                 <input class="row-input qty-input" name="qty" type="text" data-i18n-placeholder="editor.ing.qty" placeholder="Menge">
-                <input class="row-input unit-input" name="unit" type="text" data-i18n-placeholder="editor.ing.unit" placeholder="Einheit">
+                <input class="row-input unit-input" name="unit" type="text" list="unit-suggestions" data-i18n-placeholder="editor.ing.unit" placeholder="Einheit">
+                <datalist id="unit-suggestions">
+                  <option value="g"></option>
+                  <option value="kg"></option>
+                  <option value="ml"></option>
+                  <option value="l"></option>
+                  <option value="EL"></option>
+                  <option value="TL"></option>
+                  <option value="Stk"></option>
+                  <option value="Prise"></option>
+                  <option value="Tasse"></option>
+                  <option value="Zehe"></option>
+                  <option value="Bund"></option>
+                </datalist>
                 <input class="row-input name-input" name="text" type="text" data-i18n-placeholder="shop.extras.placeholder" placeholder="Eigener Eintrag…">
                 <button class="btn primary" type="submit" data-i18n="shop.extras.add">+ Hinzufügen</button>
               </form>
