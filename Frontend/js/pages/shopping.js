@@ -2,7 +2,7 @@ import { renderSidebar } from '../common/sidebar.js';
 import { requireAuth } from '../common/auth.js';
 import {
   getShoppingLists, generateShoppingForWeek, generateShoppingForRecipe, toggleShoppingItem,
-  deleteShoppingList, clearCheckedShopping, clearAllShopping,
+  deleteShoppingList, clearAllShopping,
   getShoppingExtras, addShoppingExtra, toggleShoppingExtra, removeShoppingExtra, listFavourites
 } from '../common/api.js';
 import { t, applyI18n } from '../common/i18n.js';
@@ -232,14 +232,6 @@ document.getElementById('clear-all').addEventListener('click', async () => {
   if (!lists.length) return;
   if (!(await showConfirm('Alle Rezepte von der Liste löschen?', { danger: true }))) return;
   const r = await clearAllShopping();
-  if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
-  await loadAll();
-});
-
-// --- erledigte aufräumen
-document.getElementById('clear-checked').addEventListener('click', async () => {
-  if (!(await showConfirm('Erledigte Einträge wirklich löschen?', { danger: true }))) return;
-  const r = await clearCheckedShopping();
   if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
   await loadAll();
 });
