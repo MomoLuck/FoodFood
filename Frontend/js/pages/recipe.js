@@ -53,14 +53,14 @@ function render(recipe) {
         ${t('common.back')}
       </a>
       <div class="row" style="gap:8px">
-        ${anonymous ? '' : `<button class="btn" type="button" id="fav-btn">
+        ${anonymous ? '' : `<button class="btn" type="button" id="cart-btn">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1h2l1.5 8.5h7L14 4H4"/><circle cx="6" cy="13.5" r="1"/><circle cx="11" cy="13.5" r="1"/></svg>
+          <span>${t('recipe.addToCart')}</span>
+        </button>
+        <button class="btn" type="button" id="fav-btn">
           <svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 13s-5-3.2-5-7a2.8 2.8 0 0 1 5-1.8A2.8 2.8 0 0 1 13 6c0 3.8-5 7-5 7z" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8"/></svg>
           <span id="fav-label">${isFav ? t('recipe.fav') : t('recipe.favSet')}</span>
           <span class="muted" id="fav-count">(${favCount})</span>
-        </button>
-        <button class="btn" type="button" id="cart-btn">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1h2l1.5 8.5h7L14 4H4"/><circle cx="6" cy="13.5" r="1"/><circle cx="11" cy="13.5" r="1"/></svg>
-          <span>${t('recipe.addToCart')}</span>
         </button>`}
         ${isOwner ? `<button class="btn ${isPublic ? 'is-public' : ''}" type="button" id="public-btn" title="${t('recipe.publicToggleHint')}">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">

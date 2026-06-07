@@ -21,7 +21,7 @@ const dict = {
     'recipes.filterTime.all':'Zeit · alle','recipes.filterTime.30':'≤ 30 Min','recipes.filterTime.60':'≤ 60 Min','recipes.filterTime.120':'≤ 2 Std',
     'recipes.filterLevel.all':'Level · alle','recipes.filterTag.all':'Tag · alle',
     'recipes.count':'Rezepte','recipes.empty':'Keine Rezepte gefunden.','recipes.loadMore':'Weitere laden',
-    'recipe.fav':'Favorit','recipe.addToCart':'In den Einkauf','recipe.addedToCart':'Zur Einkaufsliste hinzugefügt','recipe.favSet':'Favorit setzen','recipe.public':'Öffentlich','recipe.private':'Privat','recipe.publicToggleHint':'Sichtbarkeit für andere','recipe.notFound':'Rezept nicht gefunden.','recipe.deleteConfirm':'Rezept wirklich löschen?',
+    'recipe.fav':'Favorit','recipe.addToCart':'Auf die Einkaufsliste','recipe.addedToCart':'Zur Einkaufsliste hinzugefügt','recipe.favSet':'Favorit setzen','recipe.public':'Öffentlich','recipe.private':'Privat','recipe.publicToggleHint':'Sichtbarkeit für andere','recipe.notFound':'Rezept nicht gefunden.','recipe.deleteConfirm':'Rezept wirklich löschen?',
     'recipe.ingredients':'Zutaten','recipe.steps':'Zubereitung',
     'editor.newTitle':'Neues Rezept','editor.editTitle':'Rezept bearbeiten',
     'editor.field.title':'Titel','editor.field.titlePh':'Titel des Rezepts','editor.field.blurbPh':'Kurze Beschreibung...','editor.section.basics':'Basics','editor.ai.btn':'KI-Import','editor.ai.notReady':'KI-Import folgt — URL gemerkt: ','editor.field.blurb':'Beschreibung',
