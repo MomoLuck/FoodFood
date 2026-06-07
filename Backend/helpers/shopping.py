@@ -90,7 +90,7 @@ def generateForRecipe(userId, recipeId, servings):
 
 
 # --- aus woche: jede geplante rezept-instanz wird zu einer shopping_list
-def generateForWeek(userId, startDateStr):
+def generateForWeek(userId, startDateStr, days=7):
     try:
         uoid = ObjectId(userId)
     except Exception:
@@ -99,7 +99,11 @@ def generateForWeek(userId, startDateStr):
         start = datetime.strptime(startDateStr[:10], '%Y-%m-%d').replace(tzinfo=timezone.utc)
     except Exception:
         return 103, 0
-    end = start + timedelta(days=7)
+    try:
+        days = max(1, min(31, int(days)))
+    except (TypeError, ValueError):
+        days = 7
+    end = start + timedelta(days=days)
 
     days = list(calendarDB.find({'user_id': uoid, 'date': {'$gte': start, '$lt': end}}))
     created = 0
@@ -150,6 +154,20 @@ def deleteList(userId, listId):
     if result.deleted_count == 0:
         return 102
     return 0
+
+
+# --- alle rezept-listen des users weg
+def clearAll(userId):
+    try:
+        uoid = ObjectId(userId)
+    except Exception:
+        return 103, 0
+    try:
+        result = shoppingDB.delete_many({'user_id': uoid})
+    except Exception as e:
+        print(e)
+        return 105, 0
+    return 0, result.deleted_count
 
 
 # --- alle abgehakten items aus allen listen entfernen

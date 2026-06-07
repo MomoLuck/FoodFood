@@ -620,7 +620,7 @@ def shoppingGenerateWeek():
     start = data.get('start')
     if not isinstance(start, str):
         return jsonify({'message': 'start (ISO date) required'}), 400
-    task, created = shopping.generateForWeek(user['_id'], start)
+    task, created = shopping.generateForWeek(user['_id'], start, data.get('days', 7))
     if task == 0:
         return jsonify({'message': 'Generated from week', 'created': created}), 200
     elif task == 103:
@@ -668,6 +668,16 @@ def shoppingClearChecked():
     task, count = shopping.clearChecked(user['_id'])
     if task == 0:
         return jsonify({'message': 'Cleared', 'affected': count}), 200
+    return jsonify({'message': 'Failed'}), 500
+
+@app.route('/shopping/clearall', methods=['POST'])
+def shoppingClearAll():
+    user = bearerUser()
+    if user is None:
+        return jsonify({'message': 'Unauthorized'}), 401
+    task, count = shopping.clearAll(user['_id'])
+    if task == 0:
+        return jsonify({'message': 'Cleared all', 'affected': count}), 200
     return jsonify({'message': 'Failed'}), 500
 
 # --- extras (freie eintraege)

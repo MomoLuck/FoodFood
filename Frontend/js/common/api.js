@@ -317,8 +317,8 @@ export async function generateShoppingForRecipe(recipeId, servings) {
   return postJson('/shopping/generaterecipe', { recipeId, servings });
 }
 
-export async function generateShoppingForWeek(startDate) {
-  return postJson('/shopping/generateweek', { start: startDate });
+export async function generateShoppingForWeek(startDate, days = 7) {
+  return postJson('/shopping/generateweek', { start: startDate, days });
 }
 
 export async function toggleShoppingItem(listId, itemIndex) {
@@ -331,6 +331,10 @@ export async function deleteShoppingList(listId) {
 
 export async function clearCheckedShopping() {
   return postJson('/shopping/clearchecked', {});
+}
+
+export async function clearAllShopping() {
+  return postJson('/shopping/clearall', {});
 }
 
 export async function getShoppingExtras() {

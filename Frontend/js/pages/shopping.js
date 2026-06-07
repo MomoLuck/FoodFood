@@ -1,9 +1,9 @@
 import { renderSidebar } from '../common/sidebar.js';
 import { requireAuth } from '../common/auth.js';
-import { addDays, startOfWeek } from '../common/format.js';
 import {
-  getShoppingLists, generateShoppingForWeek, toggleShoppingItem, deleteShoppingList, clearCheckedShopping,
-  getShoppingExtras, addShoppingExtra, toggleShoppingExtra, removeShoppingExtra
+  getShoppingLists, generateShoppingForWeek, generateShoppingForRecipe, toggleShoppingItem,
+  deleteShoppingList, clearCheckedShopping, clearAllShopping,
+  getShoppingExtras, addShoppingExtra, toggleShoppingExtra, removeShoppingExtra, listFavourites
 } from '../common/api.js';
 import { t, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
@@ -82,13 +82,14 @@ function render() {
   updateStats();
 }
 
-// --- nur die stats neu machen (ohne ganzes grid neu zu rendern)
+// --- fortschritts-bar
 function updateStats() {
   const allItems = lists.flatMap(g => g.items).concat(extras.map(e => ({ checked: e.checked })));
+  const total = allItems.length;
   const done = allItems.filter(x => x.checked).length;
-  document.getElementById('stat-total').textContent = allItems.length;
-  document.getElementById('stat-done').textContent  = done;
-  document.getElementById('stat-open').textContent  = allItems.length - done;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `${done} / ${total}`;
 }
 
 // --- click-delegation
@@ -146,7 +147,31 @@ document.body.addEventListener('click', async (e) => {
     await loadAll();
     return;
   }
+  // --- favorit auf die liste setzen
+  const fav = e.target.closest('.fav-add');
+  if (fav) {
+    const r = await generateShoppingForRecipe(fav.dataset.fav, parseInt(fav.dataset.serv, 10) || 1);
+    if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
+    showToast(t('shop.added'));
+    await loadAll();
+    return;
+  }
 });
+
+// --- favoriten als quick-add quelle
+async function loadFavPicker() {
+  const r = await listFavourites();
+  const favs = r.ok ? r.data : [];
+  const el = document.getElementById('fav-picker');
+  if (!favs.length) { el.innerHTML = `<div class="muted small fav-empty">${t('shop.noFavs')}</div>`; return; }
+  el.innerHTML = favs.map(f => `
+    <button class="fav-add" type="button" data-fav="${f.id}" data-serv="${f.portions}">
+      <img src="${f.imageUrl}" alt="">
+      <span class="fav-add-name">${f.title}</span>
+      <span class="fav-add-plus">+</span>
+    </button>
+  `).join('');
+}
 
 // --- extras add
 extrasForm.addEventListener('submit', async (e) => {
@@ -159,17 +184,34 @@ extrasForm.addEventListener('submit', async (e) => {
   await loadAll();
 });
 
-// --- montag der woche als lokales ISO (nicht UTC -> sonst off-by-one)
+// --- lokales ISO (nicht UTC -> sonst off-by-one)
 function isoLocal(d) {
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   return `${d.getFullYear()}-${m}-${day}`;
 }
 
-// --- aus wochenplan generieren
-document.getElementById('regenerate').addEventListener('click', async () => {
-  const monday = isoLocal(startOfWeek(new Date()));
-  const r = await generateShoppingForWeek(monday);
+// --- aus wochenplan: dropdown fuer N tage ab heute
+const genMenu = document.getElementById('gen-menu');
+document.getElementById('regenerate').addEventListener('click', (e) => {
+  e.stopPropagation();
+  genMenu.classList.toggle('is-open');
+});
+genMenu.addEventListener('click', async (e) => {
+  const opt = e.target.closest('[data-days]');
+  if (!opt) return;
+  genMenu.classList.remove('is-open');
+  const r = await generateShoppingForWeek(isoLocal(new Date()), parseInt(opt.dataset.days, 10));
+  if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
+  await loadAll();
+});
+document.addEventListener('click', () => genMenu.classList.remove('is-open'));
+
+// --- alle rezept-listen löschen
+document.getElementById('clear-all').addEventListener('click', async () => {
+  if (!lists.length) return;
+  if (!(await showConfirm('Alle Rezepte von der Liste löschen?', { danger: true }))) return;
+  const r = await clearAllShopping();
   if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
   await loadAll();
 });
@@ -183,5 +225,6 @@ document.getElementById('clear-checked').addEventListener('click', async () => {
 });
 
 loadAll();
+loadFavPicker();
 applyI18n();
 pageReady();

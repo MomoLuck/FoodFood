@@ -1559,3 +1559,79 @@ a.author-chip:hover { color: var(--accent); }
   0%   { opacity: 0; transform: translateY(-6px) scale(0.96); }
   100% { opacity: 1; transform: none; }
 }
+
+/* --- dropdown (aus wochenplan) */
+.dd-wrap { position: relative; }
+.dd-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 40;
+  background: var(--paper);
+  border: 1.5px solid var(--rule);
+  box-shadow: 0 6px 20px rgba(26, 24, 20, 0.14);
+  display: none;
+  flex-direction: column;
+  min-width: 140px;
+}
+.dd-menu.is-open { display: flex; }
+.dd-menu button {
+  text-align: left;
+  padding: 9px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+.dd-menu button:hover { background: var(--paper-2); color: var(--accent); }
+
+/* --- progress-bar */
+.shopping-progress { padding: 18px 22px; }
+.progress-bar {
+  height: 10px;
+  background: var(--paper-3);
+  border: 1.5px solid var(--rule);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width 320ms ease;
+}
+.progress-label {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+  font-family: var(--mono);
+}
+
+/* --- favoriten quick-add */
+.shopping-side .panel + .panel { margin-top: 16px; }
+.fav-picker {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.fav-empty { padding: 12px; }
+.fav-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+.fav-add:hover { border-color: var(--rule-soft); background: var(--paper-2); }
+.fav-add img { width: 28px; height: 28px; object-fit: cover; flex-shrink: 0; }
+.fav-add-name { flex: 1; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fav-add-plus { font-size: 16px; font-weight: 700; color: var(--ink-3); }
+.fav-add:hover .fav-add-plus { color: var(--accent); }
