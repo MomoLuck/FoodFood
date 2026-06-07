@@ -44,7 +44,12 @@ function render() {
         <header class="shop-group-head">
           <img class="thumb" src="${g.recipeImage || '/uploads/default/checks_blush.webp'}" alt="">
           <h4>${g.recipeTitle}</h4>
-          <span class="muted small">${g.servings} ${t('common.portions') || 'Portionen'}</span>
+          <div class="serv-edit">
+            <button class="serv-btn" type="button" data-serv-step="${gi}:-1">−</button>
+            <span class="serv-val" data-serv-val="${gi}">${g.servings}</span>
+            <button class="serv-btn" type="button" data-serv-step="${gi}:1">+</button>
+            <span class="muted small">${t('common.portions') || 'Portionen'}</span>
+          </div>
           <button class="btn ghost sm" type="button" data-delete-list="${gi}" title="Liste löschen">×</button>
         </header>
         <ul class="shop-list">
@@ -52,14 +57,12 @@ function render() {
             // --- qty=0 -> nur unit (z.b. "nach geschmack pfeffer")
             const qtyHtml = it.amount > 0
               ? `<span class="qty"><span class="num">${fmtQty(it.amount)}</span> ${it.unit}</span>`
-              : (it.unit ? `<span class="qty">${it.unit}</span>` : '');
+              : `<span class="qty">${it.unit || ''}</span>`;
             return `
-            <li class="shop-item ${it.checked ? 'is-done' : ''}">
-              <label>
-                <span class="checkbox ${it.checked ? 'is-checked' : ''}" data-toggle="${gi}:${ii}"></span>
-                ${qtyHtml}
-                <span class="name">${it.name}</span>
-              </label>
+            <li class="shop-item shop-item-grid ${it.checked ? 'is-done' : ''}" data-toggle="${gi}:${ii}">
+              <span class="checkbox ${it.checked ? 'is-checked' : ''}"></span>
+              ${qtyHtml}
+              <span class="name">${it.name}</span>
             </li>
           `;
           }).join('')}
@@ -70,11 +73,9 @@ function render() {
 
   // --- extras
   extrasRoot.innerHTML = extras.map(e => `
-    <li class="shop-item ${e.checked ? 'is-done' : ''}">
-      <label>
-        <span class="checkbox ${e.checked ? 'is-checked' : ''}" data-extra-toggle="${e.id}"></span>
-        <span class="name">${e.name}</span>
-      </label>
+    <li class="shop-item shop-extra ${e.checked ? 'is-done' : ''}" data-extra-toggle="${e.id}">
+      <span class="checkbox ${e.checked ? 'is-checked' : ''}"></span>
+      <span class="name">${e.name}</span>
       <button class="btn ghost sm" type="button" data-extra-remove="${e.id}">×</button>
     </li>
   `).join('');
@@ -82,36 +83,37 @@ function render() {
   updateStats();
 }
 
-// --- fortschritts-bar
+// --- fortschritt
 function updateStats() {
   const allItems = lists.flatMap(g => g.items).concat(extras.map(e => ({ checked: e.checked })));
   const total = allItems.length;
   const done = allItems.filter(x => x.checked).length;
   const pct = total ? Math.round(done / total * 100) : 0;
   document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
   document.getElementById('progress-text').textContent = `${done} / ${total}`;
 }
 
-// --- click-delegation
+// --- portionen einer liste aendern (debounced regenerate)
+const servTimers = {};
+function changeServings(gi, delta) {
+  const g = lists[gi];
+  if (!g) return;
+  const next = Math.max(1, Math.min(99, g.servings + delta));
+  if (next === g.servings) return;
+  g.servings = next;
+  const valEl = document.querySelector(`[data-serv-val="${gi}"]`);
+  if (valEl) valEl.textContent = next;
+  clearTimeout(servTimers[g.recipeId]);
+  servTimers[g.recipeId] = setTimeout(async () => {
+    const r = await generateShoppingForRecipe(g.recipeId, next);
+    if (!r.ok) await showAlert(r.error, 'Fehler');
+    await loadAll();
+  }, 450);
+}
+
+// --- click-delegation. buttons (löschen/remove/portionen) VOR der ganze-zeile-toggle pruefen
 document.body.addEventListener('click', async (e) => {
-  // --- recipe-list item toggle (kein full-rerender -> targeted class-toggle)
-  const tog = e.target.closest('[data-toggle]');
-  if (tog) {
-    const [gi, ii] = tog.dataset.toggle.split(':').map(Number);
-    const list = lists[gi];
-    const newState = !list.items[ii].checked;
-    list.items[ii].checked = newState;
-    // --- nur item + checkbox class-toggle (kein full-rerender -> targeted class-toggle)
-    const itemEl = tog.closest('.shop-item');
-    if (itemEl) {
-      itemEl.classList.toggle('is-done', newState);
-      tog.classList.toggle('is-checked', newState);
-    }
-    updateStats();
-    const r = await toggleShoppingItem(list.id, ii);
-    if (!r.ok) { await showAlert(r.error, 'Fehler'); await loadAll(); }
-    return;
-  }
   // --- list löschen
   const del = e.target.closest('[data-delete-list]');
   if (del) {
@@ -122,21 +124,11 @@ document.body.addEventListener('click', async (e) => {
     await loadAll();
     return;
   }
-  // --- extras toggle (kein full-rerender -> targeted class-toggle)
-  const ext = e.target.closest('[data-extra-toggle]');
-  if (ext) {
-    const id = ext.dataset.extraToggle;
-    const itm = extras.find(x => x.id === id);
-    const newState = itm ? !itm.checked : true;
-    if (itm) itm.checked = newState;
-    const itemEl = ext.closest('.shop-item');
-    if (itemEl) {
-      itemEl.classList.toggle('is-done', newState);
-      ext.classList.toggle('is-checked', newState);
-    }
-    updateStats();
-    const r = await toggleShoppingExtra(id);
-    if (!r.ok) { await showAlert(r.error, 'Fehler'); await loadAll(); }
+  // --- portionen +/-
+  const serv = e.target.closest('[data-serv-step]');
+  if (serv) {
+    const [gi, d] = serv.dataset.servStep.split(':').map(Number);
+    changeServings(gi, d);
     return;
   }
   // --- extras remove
@@ -154,6 +146,34 @@ document.body.addEventListener('click', async (e) => {
     if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
     showToast(t('shop.added'));
     await loadAll();
+    return;
+  }
+  // --- recipe-item abhaken (ganze zeile, targeted toggle fuer animation)
+  const tog = e.target.closest('[data-toggle]');
+  if (tog) {
+    const [gi, ii] = tog.dataset.toggle.split(':').map(Number);
+    const list = lists[gi];
+    const newState = !list.items[ii].checked;
+    list.items[ii].checked = newState;
+    tog.classList.toggle('is-done', newState);
+    tog.querySelector('.checkbox').classList.toggle('is-checked', newState);
+    updateStats();
+    const r = await toggleShoppingItem(list.id, ii);
+    if (!r.ok) { await showAlert(r.error, 'Fehler'); await loadAll(); }
+    return;
+  }
+  // --- extra abhaken (ganze zeile)
+  const ext = e.target.closest('[data-extra-toggle]');
+  if (ext) {
+    const id = ext.dataset.extraToggle;
+    const itm = extras.find(x => x.id === id);
+    const newState = itm ? !itm.checked : true;
+    if (itm) itm.checked = newState;
+    ext.classList.toggle('is-done', newState);
+    ext.querySelector('.checkbox').classList.toggle('is-checked', newState);
+    updateStats();
+    const r = await toggleShoppingExtra(id);
+    if (!r.ok) { await showAlert(r.error, 'Fehler'); await loadAll(); }
     return;
   }
 });

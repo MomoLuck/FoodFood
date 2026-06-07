@@ -1202,21 +1202,16 @@ a.author-chip:hover { color: var(--accent); }
 .shop-item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 5px 0;
-  border-bottom: 1px solid var(--rule-soft);
   gap: 10px;
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--rule-soft);
   font-size: 14px;
+  cursor: pointer;
 }
 .shop-item:last-child { border-bottom: none; }
-.shop-item label {
-  display: grid;
-  grid-template-columns: 20px 90px 1fr;
-  gap: 10px;
-  align-items: center;
-  cursor: pointer;
-  flex: 1;
-}
+.shop-item:hover { background: var(--paper-2); }
+.shop-item-grid { display: grid; grid-template-columns: 20px 90px 1fr; }
+.shop-extra .name { flex: 1; }
 .shop-item .name,
 .shop-item .qty {
   transition: color 320ms ease, opacity 320ms ease;
@@ -1238,24 +1233,28 @@ a.author-chip:hover { color: var(--accent); }
   opacity: 0.6;
 }
 .shop-item .qty { font-family: var(--mono); color: var(--ink-2); font-size: 13px; }
+
+/* --- portionen-stepper im listen-kopf */
+.serv-edit { display: flex; align-items: center; gap: 5px; }
+.serv-btn {
+  width: 20px; height: 20px;
+  border: 1.5px solid var(--rule);
+  background: var(--paper);
+  font-size: 14px; line-height: 1;
+  cursor: pointer;
+  display: grid; place-items: center;
+}
+.serv-btn:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.serv-val { font-weight: 700; min-width: 16px; text-align: center; font-variant-numeric: tabular-nums; }
+
 .shopping-extras { margin-top: 24px; }
 .shopping-extras h3 { margin: 0 0 8px; font-size: 17px; font-family: var(--serif); font-weight: 500; }
 .extras-list { list-style: none; margin: 0 0 10px; padding: 0; }
-.extras-list label { grid-template-columns: 20px 1fr; }
 .extras-form {
   display: flex;
   gap: 8px;
 }
 .extras-form .input { flex: 1; padding: 8px 12px; font-size: 14px; }
-.stat-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 10px 22px;
-  font-size: 16px;
-  border-bottom: 1px solid var(--rule-soft);
-}
-.stat-row:last-child { border-bottom: none; font-weight: 700; }
-.shopping-side .panel-body { padding: 0; }
 
 .community-hero { margin-bottom: 36px; min-height: 260px; }
 .community-hero .hero-image {
@@ -1586,8 +1585,19 @@ a.author-chip:hover { color: var(--accent); }
 }
 .dd-menu button:hover { background: var(--paper-2); color: var(--accent); }
 
-/* --- progress-bar */
-.shopping-progress { padding: 18px 22px; }
+/* --- fortschritt-card */
+.progress-card {
+  border: 1.5px solid var(--rule);
+  background: var(--paper);
+  padding: 22px;
+  text-align: center;
+}
+.progress-pct {
+  font-family: var(--serif);
+  font-size: 44px;
+  line-height: 1;
+  margin-bottom: 12px;
+}
 .progress-bar {
   height: 10px;
   background: var(--paper-3);
@@ -1600,12 +1610,11 @@ a.author-chip:hover { color: var(--accent); }
   background: var(--accent);
   transition: width 320ms ease;
 }
-.progress-label {
+.progress-sub {
   margin-top: 8px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  text-align: right;
-  font-family: var(--mono);
+  color: var(--ink-3);
 }
 
 /* --- favoriten quick-add */
