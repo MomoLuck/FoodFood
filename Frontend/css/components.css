@@ -1245,14 +1245,17 @@ a.author-chip:hover { color: var(--accent); }
 .serv-btn:hover { color: var(--accent); }
 .serv-val { font-weight: 700; min-width: 16px; text-align: center; font-variant-numeric: tabular-nums; }
 
-/* --- eigene-eintraege card */
-.extras-card {
-  margin-top: 28px;
-  border: 1.5px solid var(--rule);
-  background: var(--paper);
-  padding: 18px 20px;
+/* --- eigene-eintraege: gleicher look wie rezept-gruppen, header mit bg-bar */
+.extras-card { margin-top: 28px; }
+.extras-title {
+  margin: 0 0 4px;
+  padding: 8px 12px;
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 500;
+  background: var(--paper-3);
+  border-bottom: 1.5px solid var(--rule);
 }
-.extras-title { margin: 0 0 10px; font-family: var(--serif); font-size: 20px; font-weight: 500; }
 .extras-list { list-style: none; margin: 0; padding: 0; }
 .extras-form {
   display: flex;
