@@ -110,7 +110,7 @@ function updateStats() {
   const total = allItems.length;
   const done = allItems.filter(x => x.checked).length;
   const pct = total ? Math.round(done / total * 100) : 0;
-  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-fill').style.transform = `scaleX(${pct / 100})`;
   animatePct(document.getElementById('progress-pct'), pct);
   document.getElementById('progress-text').textContent = `${done} / ${total}`;
 }

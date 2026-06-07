@@ -1620,9 +1620,11 @@ a.author-chip:hover { color: var(--accent); }
 }
 .progress-fill {
   height: 100%;
-  width: 0;
+  width: 100%;
   background: var(--accent);
-  transition: width 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .progress-sub {
   margin-top: 8px;
