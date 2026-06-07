@@ -12,6 +12,7 @@ renderSidebar('calendar');
 let weekOffset = 0;
 let allRecipes = [];
 let weekData   = [];
+let armedId    = null;   // tap-to-place: markiertes pool-rezept
 
 const cols   = document.getElementById('week-cols');
 const pool   = document.getElementById('pool-list');
@@ -194,6 +195,24 @@ function attachDayDnd() {
       }
       await loadWeek();
     });
+
+    // --- tap-to-place (touch): markiertes pool-rezept beim tippen auf den tag setzen
+    col.addEventListener('click', async (e) => {
+      if (!armedId) return;
+      if (e.target.closest('[data-remove]') || e.target.closest('.chip-group-btn')) return;
+      const toDate = col.dataset.date;
+      const toDay = weekData.find(d => d.date === toDate);
+      if (!toDay) return;
+      const items = dayItems(toDay);
+      if (!items.some(x => sameKey(x, armedId, 'other'))) {
+        items.push({ recipeId: armedId, mealType: 'other' });
+        const r = await setCalendarDay(toDate, items);
+        if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
+      }
+      armedId = null;
+      pool.querySelectorAll('.pool-item.is-armed').forEach(x => x.classList.remove('is-armed'));
+      await loadWeek();
+    });
   });
 
   document.querySelectorAll('.recipe-chip').forEach(chip => {
@@ -274,6 +293,16 @@ pool.addEventListener('dragstart', e => {
   e.dataTransfer.setData('text/recipe-id', item.dataset.id);
   e.dataTransfer.setData('text/from-date', '');
   e.dataTransfer.setData('text/from-meal', '');
+});
+
+// --- tap-to-place: pool-item antippen markiert es (touch-alternative zu drag)
+pool.addEventListener('click', e => {
+  const item = e.target.closest('.pool-item');
+  if (!item) return;
+  const wasArmed = armedId === item.dataset.id;
+  pool.querySelectorAll('.pool-item.is-armed').forEach(x => x.classList.remove('is-armed'));
+  if (wasArmed) { armedId = null; }
+  else { armedId = item.dataset.id; item.classList.add('is-armed'); }
 });
 
 document.getElementById('prev-week').addEventListener('click', async () => { weekOffset--; await loadWeek(); });
