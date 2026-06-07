@@ -45,9 +45,9 @@ function render() {
           <img class="thumb" src="${g.recipeImage || '/uploads/default/checks_blush.webp'}" alt="">
           <h4>${g.recipeTitle}</h4>
           <div class="serv-edit">
-            <button class="serv-btn" type="button" data-serv-step="${gi}:-1">−</button>
+            <button class="serv-btn" type="button" data-serv-step="${gi}:-1">‹</button>
             <span class="serv-val" data-serv-val="${gi}">${g.servings}</span>
-            <button class="serv-btn" type="button" data-serv-step="${gi}:1">+</button>
+            <button class="serv-btn" type="button" data-serv-step="${gi}:1">›</button>
             <span class="muted small">${t('common.portions') || 'Portionen'}</span>
           </div>
           <button class="btn ghost sm" type="button" data-delete-list="${gi}" title="Liste löschen">×</button>

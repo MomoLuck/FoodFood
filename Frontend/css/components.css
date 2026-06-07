@@ -1211,22 +1211,23 @@ a.author-chip:hover { color: var(--accent); }
 .shop-item:last-child { border-bottom: none; }
 .shop-item:hover { background: var(--paper-2); }
 .shop-item-grid { display: grid; grid-template-columns: 20px 90px 1fr; }
-.shop-extra .name { flex: 1; }
+.shop-item-grid .name { justify-self: start; }
+.shop-extra .name { margin-right: auto; }
 .shop-item .name,
 .shop-item .qty {
   transition: color 320ms ease, opacity 320ms ease;
-  position: relative;
 }
+/* --- abhak-animation: strike-linie waechst ueber den text */
+.shop-item .name { position: relative; }
 .shop-item .name::after {
   content: '';
   position: absolute;
-  left: 0; right: 100%;
-  top: 50%;
-  height: 1.5px;
+  left: 0; top: 50%;
+  width: 0; height: 1.5px;
   background: currentColor;
-  transition: right 320ms ease;
+  transition: width 360ms ease;
 }
-.shop-item.is-done .name::after { right: 0; }
+.shop-item.is-done .name::after { width: 100%; }
 .shop-item.is-done .name,
 .shop-item.is-done .qty {
   color: var(--ink-3);
@@ -1235,16 +1236,16 @@ a.author-chip:hover { color: var(--accent); }
 .shop-item .qty { font-family: var(--mono); color: var(--ink-2); font-size: 13px; }
 
 /* --- portionen-stepper im listen-kopf */
-.serv-edit { display: flex; align-items: center; gap: 5px; }
+.serv-edit { display: flex; align-items: center; gap: 4px; }
 .serv-btn {
-  width: 20px; height: 20px;
-  border: 1.5px solid var(--rule);
-  background: var(--paper);
-  font-size: 14px; line-height: 1;
+  border: none;
+  background: transparent;
+  font-size: 17px; line-height: 1;
   cursor: pointer;
-  display: grid; place-items: center;
+  color: var(--ink-3);
+  padding: 0 2px;
 }
-.serv-btn:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.serv-btn:hover { color: var(--accent); }
 .serv-val { font-weight: 700; min-width: 16px; text-align: center; font-variant-numeric: tabular-nums; }
 
 .shopping-extras { margin-top: 24px; }
