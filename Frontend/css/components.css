@@ -1285,12 +1285,9 @@ a.author-chip:hover { color: var(--accent); }
 .aow-card::before {
   content: '';
   position: absolute;
-  inset: -8px;
+  inset: 0;
   z-index: -1;
-  background:
-    radial-gradient(circle at 1px 1px, rgba(26, 24, 20, 0.22) 1px, transparent 1.5px) 0 0 / 10px 10px;
-  -webkit-mask-image: radial-gradient(ellipse 72% 72% at center, transparent 0%, transparent 35%, #000 100%);
-          mask-image: radial-gradient(ellipse 72% 72% at center, transparent 0%, transparent 35%, #000 100%);
+  background: radial-gradient(ellipse 95% 95% at center, transparent 45%, rgba(26, 24, 20, 0.06) 100%);
   pointer-events: none;
 }
 .aow-heading {
