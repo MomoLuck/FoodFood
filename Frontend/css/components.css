@@ -1218,18 +1218,29 @@ a.author-chip:hover { color: var(--accent); }
 .shop-item:last-child { border-bottom: none; }
 .shop-item-grid { display: grid; grid-template-columns: 20px 90px 1fr; }
 .shop-extra .name { margin-right: auto; }
+.shop-item .name { position: relative; justify-self: start; }
 .shop-item .name,
 .shop-item .qty {
-  transition: color 280ms ease, opacity 280ms ease;
+  transition: color 320ms ease, opacity 320ms ease;
 }
-/* --- abgehakt: deutlich ausgegraut + dezente line-through am namen */
+/* --- abgehakt: ausgegraut + line-through waechst smooth ueber den text */
+.shop-item .name::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 340ms ease;
+}
+.shop-item.is-done .name::after { transform: scaleX(1); }
 .shop-item.is-done { background: var(--paper-2); }
 .shop-item.is-done .name,
 .shop-item.is-done .qty {
   color: var(--ink-4);
   opacity: 0.5;
 }
-.shop-item.is-done .name { text-decoration: line-through; }
 .shop-item .qty { font-family: var(--mono); color: var(--ink-2); font-size: 13px; }
 
 /* --- portionen-stepper im listen-kopf */
@@ -1611,7 +1622,7 @@ a.author-chip:hover { color: var(--accent); }
   height: 100%;
   width: 0;
   background: var(--accent);
-  transition: width 320ms ease;
+  transition: width 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .progress-sub {
   margin-top: 8px;

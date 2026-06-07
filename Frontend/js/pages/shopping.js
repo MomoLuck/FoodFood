@@ -89,6 +89,21 @@ function render() {
   updateStats();
 }
 
+// --- prozent smooth hochzaehlen
+function animatePct(el, to) {
+  const from = parseInt(el.textContent, 10) || 0;
+  if (from === to) { el.textContent = to + '%'; return; }
+  const start = performance.now();
+  const dur = 500;
+  function tick(now) {
+    const p = Math.min(1, (now - start) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(from + (to - from) * eased) + '%';
+    if (p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
 // --- fortschritt
 function updateStats() {
   const allItems = lists.flatMap(g => g.items).concat(extras.map(e => ({ checked: e.checked })));
@@ -96,7 +111,7 @@ function updateStats() {
   const done = allItems.filter(x => x.checked).length;
   const pct = total ? Math.round(done / total * 100) : 0;
   document.getElementById('progress-fill').style.width = pct + '%';
-  document.getElementById('progress-pct').textContent = pct + '%';
+  animatePct(document.getElementById('progress-pct'), pct);
   document.getElementById('progress-text').textContent = `${done} / ${total}`;
 }
 
