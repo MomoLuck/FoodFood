@@ -1249,12 +1249,10 @@ a.author-chip:hover { color: var(--accent); }
 .extras-card { margin-top: 28px; }
 .extras-title {
   margin: 0 0 4px;
-  padding: 8px 12px;
+  padding-bottom: 6px;
   font-family: var(--serif);
   font-size: 17px;
   font-weight: 500;
-  color: var(--accent-ink);
-  background: var(--accent);
   border-bottom: 1.5px solid var(--rule);
 }
 .extras-list { list-style: none; margin: 0; padding: 0; }
