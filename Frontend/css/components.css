@@ -857,8 +857,10 @@ a.author-chip:hover { color: var(--accent); }
   padding-right: 32px;
   cursor: pointer;
 }
+.meta-cell { min-width: 0; }
 @media (max-width: 800px) {
   .editor-meta-row { grid-template-columns: 1fr 1fr; }
+  .meta-input { min-width: 0; }
 }
 
 .row-list { list-style: none; margin: 0; padding: 0; }
@@ -898,7 +900,11 @@ a.author-chip:hover { color: var(--accent); }
 .row-input::placeholder { color: var(--ink-4); }
 .row-input.qty-input  { width: 80px; text-align: right; font-family: var(--mono); font-size: 14px; }
 .row-input.unit-input { width: 110px; font-family: var(--mono); font-size: 14px; }
-.row-input.name-input { flex: 1; }
+.row-input.name-input { flex: 1; min-width: 0; }
+@media (max-width: 700px) {
+  .row-input.qty-input  { width: 52px; }
+  .row-input.unit-input { width: 72px; }
+}
 .row-input.step-text  { flex: 1; font-family: inherit; min-height: 44px; resize: vertical; padding-top: 9px; }
 .row-remove {
   background: transparent;

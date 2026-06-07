@@ -221,7 +221,7 @@ html { scroll-behavior: smooth; }
   color: var(--ink-2);
 }
 
-.main { padding: 0; min-height: 100vh; }
+.main { padding: 0; min-height: 100vh; min-width: 0; }
 .page { padding: 36px 48px 80px; max-width: 1440px; }
 
 /* --- mobile-topbar + burger (desktop versteckt) */
@@ -407,6 +407,11 @@ html { scroll-behavior: smooth; }
 }
 
 /* --- mobile feinschliff */
+@media (max-width: 900px) {
+  /* --- grid-items duerfen unter content-breite schrumpfen (sonst blaeht content die seite auf) */
+  .shopping-main, .shopping-side,
+  .editor-grid > *, .calendar-grid > *, .recipe-body > *, .dashboard-row > * { min-width: 0; }
+}
 @media (max-width: 700px) {
   .recipe-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 12px; }
   .week-cols {
@@ -416,4 +421,6 @@ html { scroll-behavior: smooth; }
     overflow-x: auto;
     height: 440px;
   }
+  /* --- button-reihen in headern umbrechen statt ueberlaufen */
+  .page-header .row, .action-bar .row, .dashboard-header .row { flex-wrap: wrap; }
 }
