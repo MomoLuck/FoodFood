@@ -1216,7 +1216,6 @@ a.author-chip:hover { color: var(--accent); }
   cursor: pointer;
 }
 .shop-item:last-child { border-bottom: none; }
-.shop-item:hover { background: var(--paper-2); }
 .shop-item-grid { display: grid; grid-template-columns: 20px 90px 1fr; }
 .shop-extra .name { margin-right: auto; }
 .shop-item .name,
