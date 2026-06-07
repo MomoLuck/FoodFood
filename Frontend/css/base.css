@@ -133,13 +133,6 @@ body.loaded .recipe-grid .recipe-card:nth-child(n+5) { animation-delay: 150ms; }
   box-shadow: 0 0 0 3px rgba(193, 69, 43, 0.12);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
 .row { display: flex; align-items: center; gap: 12px; }
 .spacer { flex: 1; }
 
