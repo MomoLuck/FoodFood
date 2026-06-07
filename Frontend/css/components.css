@@ -1253,16 +1253,18 @@ a.author-chip:hover { color: var(--accent); }
   font-family: var(--serif);
   font-size: 17px;
   font-weight: 500;
-  background: var(--paper-3);
+  color: var(--accent-ink);
+  background: var(--accent);
   border-bottom: 1.5px solid var(--rule);
 }
 .extras-list { list-style: none; margin: 0; padding: 0; }
+.shop-extra { grid-template-columns: 20px 90px 1fr auto; }
 .extras-form {
   display: flex;
   gap: 8px;
   margin-top: 12px;
 }
-.extras-form .input { flex: 1; padding: 10px 14px; font-size: 14px; border: 1.5px solid var(--rule); background: var(--paper); }
+.extras-form .row-input { border-color: var(--rule); }
 
 .community-hero { margin-bottom: 36px; min-height: 260px; }
 .community-hero .hero-image {

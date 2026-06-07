@@ -71,14 +71,20 @@ function render() {
     `).join('');
   }
 
-  // --- extras
-  extrasRoot.innerHTML = extras.map(e => `
-    <li class="shop-item shop-extra ${e.checked ? 'is-done' : ''}" data-extra-toggle="${e.id}">
+  // --- extras (gleiche zeile wie rezept-items: checkbox, menge+einheit, name)
+  extrasRoot.innerHTML = extras.map(e => {
+    const qtyHtml = e.amount > 0
+      ? `<span class="qty"><span class="num">${fmtQty(e.amount)}</span> ${e.unit}</span>`
+      : `<span class="qty">${e.unit || ''}</span>`;
+    return `
+    <li class="shop-item shop-item-grid shop-extra ${e.checked ? 'is-done' : ''}" data-extra-toggle="${e.id}">
       <span class="checkbox ${e.checked ? 'is-checked' : ''}"></span>
+      ${qtyHtml}
       <span class="name">${e.name}</span>
-      <button class="btn ghost sm" type="button" data-extra-remove="${e.id}">×</button>
+      <button class="btn ghost sm extra-x" type="button" data-extra-remove="${e.id}">×</button>
     </li>
-  `).join('');
+  `;
+  }).join('');
 
   updateStats();
 }
@@ -193,12 +199,14 @@ async function loadFavPicker() {
   `).join('');
 }
 
-// --- extras add
+// --- extras add (menge + einheit + name)
 extrasForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const txt = extrasForm.text.value.trim();
   if (!txt) return;
-  const r = await addShoppingExtra(txt);
+  const qty = parseFloat(extrasForm.qty.value.replace(',', '.')) || 0;
+  const unit = extrasForm.unit.value.trim();
+  const r = await addShoppingExtra(txt, qty, unit);
   if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
   extrasForm.reset();
   await loadAll();

@@ -343,8 +343,8 @@ export async function getShoppingExtras() {
   return { ok: true, data: r.data.extras || [] };
 }
 
-export async function addShoppingExtra(name) {
-  return postJson('/shopping/extras/add', { name });
+export async function addShoppingExtra(name, amount, unit) {
+  return postJson('/shopping/extras/add', { name, amount, unit });
 }
 
 export async function toggleShoppingExtra(extraId) {

@@ -697,7 +697,7 @@ def shoppingExtrasAdd():
     if user is None:
         return jsonify({'message': 'Unauthorized'}), 401
     data = request.get_json(silent=True) or {}
-    task, eid = shopping.addExtra(user['_id'], data.get('name', ''))
+    task, eid = shopping.addExtra(user['_id'], data.get('name', ''), data.get('amount'), data.get('unit', ''))
     if task == 0:
         return jsonify({'message': 'Added', 'id': eid}), 200
     elif task == 103:

@@ -201,19 +201,27 @@ def getExtras(userId):
     return 0, [{
         'id':      str(e['_id']),
         'name':    e['name'],
+        'amount':  e.get('amount', 0),
+        'unit':    e.get('unit', ''),
         'checked': e.get('checked', False)
     } for e in items]
 
-def addExtra(userId, name):
+def addExtra(userId, name, amount=None, unit=''):
     try:
         uoid = ObjectId(userId)
     except Exception:
         return 103, None
     if not isinstance(name, str) or not name.strip():
         return 103, None
+    try:
+        amt = float(amount) if amount not in (None, '') else 0.0
+    except (TypeError, ValueError):
+        amt = 0.0
     result = extrasDB.insert_one({
         'user_id':    uoid,
         'name':       name.strip()[:120],
+        'amount':     amt,
+        'unit':       (unit or '').strip()[:20] if isinstance(unit, str) else '',
         'checked':    False,
         'created_at': datetime.now(timezone.utc)
     })
