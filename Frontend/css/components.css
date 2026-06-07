@@ -494,7 +494,8 @@
   .recipe-hero-image { border-right: none; border-bottom: 1.5px solid var(--rule); height: 240px; }
   .recipe-hero-meta { padding: 24px; }
   .recipe-title { font-size: 38px; }
-  .recipe-stats { grid-template-columns: repeat(2, 1fr); }
+  .action-bar { flex-wrap: wrap; gap: 8px; }
+  .action-bar .row { flex-wrap: wrap; }
 }
 
 .ingredients-aside {
@@ -968,6 +969,7 @@ a.author-chip:hover { color: var(--accent); }
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 24px;
   animation: ff-fade-in 0.18s ease;
 }
 .modal-overlay[hidden] { display: none; }
@@ -976,7 +978,6 @@ a.author-chip:hover { color: var(--accent); }
   border: 1.5px solid var(--rule);
   width: 100%;
   max-width: 480px;
-  margin: 24px;
   display: flex;
   flex-direction: column;
 }

@@ -34,7 +34,14 @@ export function renderSidebar(currentId) {
   `).join('');
 
   slot.outerHTML = `
-    <aside class="sidebar">
+    <div class="mobile-topbar">
+      <a class="mobile-brand" href="dashboard">FoodFood</a>
+      <button class="burger" id="nav-burger" type="button" aria-label="Menü" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="nav-backdrop" id="nav-backdrop"></div>
+    <aside class="sidebar" id="app-sidebar">
       <a class="brand" href="dashboard">
         <span class="logo">FoodFood</span>
       </a>
@@ -50,6 +57,19 @@ export function renderSidebar(currentId) {
       </div>
     </aside>
   `;
+
+  // --- burger-menü (mobile): drawer auf/zu
+  const burger = document.getElementById('nav-burger');
+  const sb = document.getElementById('app-sidebar');
+  const bd = document.getElementById('nav-backdrop');
+  const close = () => { sb.classList.remove('is-open'); bd.classList.remove('is-open'); burger.setAttribute('aria-expanded', 'false'); };
+  if (burger) burger.addEventListener('click', () => {
+    const open = sb.classList.toggle('is-open');
+    bd.classList.toggle('is-open', open);
+    burger.setAttribute('aria-expanded', String(open));
+  });
+  if (bd) bd.addEventListener('click', close);
+  sb.querySelectorAll('.nav-item, .profile-link').forEach(a => a.addEventListener('click', close));
 
   applyI18n();
 }

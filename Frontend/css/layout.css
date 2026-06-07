@@ -224,15 +224,53 @@ html { scroll-behavior: smooth; }
 .main { padding: 0; min-height: 100vh; }
 .page { padding: 36px 48px 80px; max-width: 1440px; }
 
+/* --- mobile-topbar + burger (desktop versteckt) */
+.mobile-topbar { display: none; }
+.nav-backdrop { display: none; }
+.mobile-brand { font-family: var(--serif); font-style: italic; font-size: 26px; line-height: 1; }
+.burger {
+  width: 42px; height: 42px;
+  display: grid; align-content: center; justify-items: center; gap: 4px;
+  background: transparent; border: 1.5px solid var(--rule); cursor: pointer;
+}
+.burger span { display: block; width: 20px; height: 2px; background: var(--ink); }
+
 @media (max-width: 900px) {
   .app-grid { grid-template-columns: 1fr; }
-  .sidebar {
-    position: static;
-    height: auto;
-    border-right: none;
+  .mobile-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
     border-bottom: 1.5px solid var(--rule);
+    background: var(--paper);
+    position: sticky;
+    top: 0;
+    z-index: 50;
   }
-  .page { padding: 24px 20px 60px; }
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: 270px;
+    height: 100vh;
+    transform: translateX(-100%);
+    transition: transform 280ms ease;
+    z-index: 60;
+    border-right: 1.5px solid var(--rule);
+  }
+  .sidebar.is-open { transform: translateX(0); }
+  .nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(26, 24, 20, 0.45);
+    z-index: 55;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 280ms ease;
+  }
+  .nav-backdrop.is-open { opacity: 1; pointer-events: auto; }
+  .page { padding: 20px 16px 60px; }
 }
 
 .dashboard-header {
@@ -366,4 +404,16 @@ html { scroll-behavior: smooth; }
   padding-bottom: 28px;
   border-bottom: 1.5px solid var(--rule);
   margin-bottom: 28px;
+}
+
+/* --- mobile feinschliff */
+@media (max-width: 700px) {
+  .recipe-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 12px; }
+  .week-cols {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 132px;
+    overflow-x: auto;
+    height: 440px;
+  }
 }
