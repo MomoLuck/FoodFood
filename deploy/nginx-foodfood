@@ -1,18 +1,30 @@
+# --- DOMAIN: ueberall foodfood.example.com durch die echte domain ersetzen (3x: hier + im 443-block + cert-pfade)
+
 server {
     listen 80;
     listen [::]:80;
-    server_name _;
-    return 301 https://$host$request_uri;
+    server_name foodfood.example.com;
+
+    # --- ACME-challenge fuer Let's-Encrypt (certbot legt files in diesen webroot, muss ueber http:80 erreichbar sein)
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    # --- alles andere auf https umleiten
+    location / {
+        return 301 https://$host$request_uri;
+    }
 }
 
 server {
     listen 443 ssl;
     listen [::]:443 ssl;
     http2 on;
-    server_name _;
+    server_name foodfood.example.com;
 
-    ssl_certificate     /etc/nginx/ssl/foodfood.crt;
-    ssl_certificate_key /etc/nginx/ssl/foodfood.key;
+    # --- Let's-Encrypt-cert (certbot legt es unter /etc/letsencrypt/live/<domain>/ ab + erneuert automatisch)
+    ssl_certificate     /etc/letsencrypt/live/foodfood.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/foodfood.example.com/privkey.pem;
     ssl_protocols       TLSv1.2 TLSv1.3;
     ssl_ciphers         HIGH:!aNULL:!MD5;
 

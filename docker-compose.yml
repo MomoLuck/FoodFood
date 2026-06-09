@@ -6,8 +6,9 @@ services:
     image: mongo:4.4
     container_name: foodfood-mongo
     restart: unless-stopped
+    # --- port nur auf localhost binden: mongo ist von aussen NICHT erreichbar, nur vom backend auf der gleichen maschine
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27017:27017"
     volumes:
       - mongodata:/data/db
 
