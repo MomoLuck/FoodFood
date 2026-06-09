@@ -1,9 +1,9 @@
-# --- DOMAIN: ueberall foodfood.example.com durch die echte domain ersetzen (3x: hier + im 443-block + cert-pfade)
+# --- DOMAIN: ueberall foodfood.at durch die echte domain ersetzen (3x: hier + im 443-block + cert-pfade)
 
 server {
     listen 80;
     listen [::]:80;
-    server_name foodfood.example.com;
+    server_name foodfood.at;
 
     # --- ACME-challenge fuer Let's-Encrypt (certbot legt files in diesen webroot, muss ueber http:80 erreichbar sein)
     location /.well-known/acme-challenge/ {
@@ -20,13 +20,20 @@ server {
     listen 443 ssl;
     listen [::]:443 ssl;
     http2 on;
-    server_name foodfood.example.com;
+    server_name foodfood.at;
 
     # --- Let's-Encrypt-cert (certbot legt es unter /etc/letsencrypt/live/<domain>/ ab + erneuert automatisch)
-    ssl_certificate     /etc/letsencrypt/live/foodfood.example.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/foodfood.example.com/privkey.pem;
+    ssl_certificate     /etc/letsencrypt/live/foodfood.at/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/foodfood.at/privkey.pem;
     ssl_protocols       TLSv1.2 TLSv1.3;
     ssl_ciphers         HIGH:!aNULL:!MD5;
+
+    # --- security-header (gelten fuer die HTML-responses aus location / -> erben hier, weil location / keine eigenen add_header hat)
+    # --- CSP: whitelist woher scripts/styles/fonts/bilder kommen duerfen. script-src OHNE unsafe-inline -> XSS kann kein JS ausfuehren (= token im localStorage bleibt sicher)
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://ajax.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header X-Frame-Options "DENY" always;
 
     root  /FoodFood/Frontend;
     index index.html;
