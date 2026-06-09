@@ -246,11 +246,12 @@ export function getLang() {
 export function setLang(lang) {
   if (!LANGS.includes(lang)) return;
   localStorage.setItem(STORAGE_KEY, lang);
-  const token = localStorage.getItem('ff_token');
-  if (token) {
+  // --- sprache serverseitig nachziehen wenn eingeloggt (cookie geht automatisch mit)
+  if (localStorage.getItem('ff_user')) {
     fetch('/api/users/updateprofile', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ language: lang })
     }).catch(() => {});
   }

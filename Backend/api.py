@@ -1,7 +1,7 @@
 import os
 import uuid
 from PIL import Image, ImageOps
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, make_response
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -32,11 +32,28 @@ def health():
 
 
 # --- auth
-def bearerUser():
+# --- session-cookie: httpOnly (JS kann nicht ran -> XSS klaut den token nicht), Secure (nur https), SameSite=Strict (CSRF-schutz)
+COOKIE_NAME = 'ff_token'
+COOKIE_MAX_AGE = 7 * 24 * 3600  # --- muss zu sessions.SESSION_TTL (7 tage) passen
+
+def _authResponse(payload, status, token):
+    resp = make_response(jsonify(payload), status)
+    resp.set_cookie(COOKIE_NAME, token, max_age=COOKIE_MAX_AGE,
+                    httponly=True, secure=True, samesite='Strict', path='/')
+    return resp
+
+# --- token aus cookie (primaer) oder Authorization-header (fallback fuer uebergang/alte clients)
+def _tokenFromRequest():
+    token = request.cookies.get(COOKIE_NAME)
+    if token:
+        return token
     authHeader = request.headers.get('Authorization', '')
-    if not authHeader.startswith('Bearer '):
-        return None
-    return sessions.getUser(authHeader[7:])
+    if authHeader.startswith('Bearer '):
+        return authHeader[7:]
+    return None
+
+def bearerUser():
+    return sessions.getUser(_tokenFromRequest())
 
 
 @app.route('/auth/login', methods=['POST'])
@@ -51,15 +68,17 @@ def login():
     task, authUser = signin.signin(username, password)
     if task == 0:
         token = sessions.createSession(authUser['_id'])
-        return jsonify({'message': 'Login successful', 'token': token, 'user': authUser}), 200
+        return _authResponse({'message': 'Login successful', 'user': authUser}, 200, token)
     return jsonify({'message': 'Wrong username or password'}), 401
 
 @app.route('/auth/logout', methods=['POST'])
 def logout():
-    authHeader = request.headers.get('Authorization', '')
-    if authHeader.startswith('Bearer '):
-        sessions.deleteSession(authHeader[7:])
-    return jsonify({'message': 'Logged out'}), 200
+    token = _tokenFromRequest()
+    if token:
+        sessions.deleteSession(token)
+    resp = make_response(jsonify({'message': 'Logged out'}), 200)
+    resp.delete_cookie(COOKIE_NAME, path='/')
+    return resp
 
 @app.route('/auth/register', methods=['POST'])
 @limiter.limit("5 per minute")
@@ -81,7 +100,7 @@ def register():
     task, newUser = register_helper.registerUser(name, username, password, language)
     if task == 0:
         token = sessions.createSession(newUser['_id'])
-        return jsonify({'message': 'Registration successful', 'token': token, 'user': newUser}), 200
+        return _authResponse({'message': 'Registration successful', 'user': newUser}, 200, token)
     elif task == 103:
         return jsonify({'message': 'Password must be at least 8 characters with a digit and a special character'}), 400
     elif task == 104:
@@ -399,6 +418,9 @@ def getMe():
     for k in ('created_at','updated_at'):
         if k in u and hasattr(u[k], 'isoformat'):
             u[k] = u[k].isoformat()
+    # --- aiApiKey nie an den client zurueck (write-only) -> nur ob einer hinterlegt ist
+    u['aiKeySet'] = bool(u.get('aiApiKey'))
+    u.pop('aiApiKey', None)
     return jsonify({'message': 'Me retrieved', 'user': u}), 200
 
 @app.route('/users/updateprofile', methods=['POST'])

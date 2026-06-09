@@ -30,7 +30,10 @@ async function loadMe() {
   renderHeader(currentUser);
   setUnitsSegmented(currentUser.unitSystem || 'metric');
   document.getElementById('ai-provider').value   = currentUser.aiProvider || '';
-  document.getElementById('ai-key').value        = currentUser.aiApiKey || '';
+  // --- key kommt nicht mehr vom server -> feld leer, platzhalter zeigt ob gespeichert
+  const keyInput = document.getElementById('ai-key');
+  keyInput.value = '';
+  keyInput.placeholder = currentUser.aiKeySet ? '•••••••• (gespeichert)' : '';
   populateModelOptions(currentUser.aiProvider, currentUser.aiModel);
 }
 
@@ -203,9 +206,11 @@ document.getElementById('save-prefs-btn').addEventListener('click', async () => 
 document.getElementById('save-ai-btn').addEventListener('click', async () => {
   const changes = {
     aiProvider: document.getElementById('ai-provider').value,
-    aiModel:    document.getElementById('ai-model').value,
-    aiApiKey:   document.getElementById('ai-key').value
+    aiModel:    document.getElementById('ai-model').value
   };
+  // --- key nur senden wenn neu eingetippt -> leeres feld ueberschreibt den gespeicherten nicht
+  const keyVal = document.getElementById('ai-key').value.trim();
+  if (keyVal) changes.aiApiKey = keyVal;
   const r = await updateProfile(changes);
   if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
   await refreshLocalUser();

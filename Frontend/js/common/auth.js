@@ -1,28 +1,23 @@
 import { reportResponse, reportNetworkError } from './backend-status.js';
 
 const API_BASE = '/api';
-const TOKEN_KEY = 'ff_token';
 const USER_KEY = 'ff_user';
 
-// --- token + user aus localStorage
-export function getToken() {
-  return localStorage.getItem(TOKEN_KEY);
-}
+// --- token im httpOnly-cookie (fuer JS unsichtbar), client merkt sich nur das user-objekt
 export function getUser() {
   const raw = localStorage.getItem(USER_KEY);
   return raw ? JSON.parse(raw) : null;
 }
+// --- "eingeloggt?" = haben wir ein user-objekt. echte pruefung macht serverseitig das cookie
 export function isAuthed() {
-  return !!getToken();
+  return !!getUser();
 }
 
-function setAuth(token, user) {
-  localStorage.setItem(TOKEN_KEY, token);
+function setAuth(user) {
   localStorage.setItem(USER_KEY, JSON.stringify(user));
   if (user && user.language) localStorage.setItem('ff.lang', user.language);
 }
 function clearAuth() {
-  localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
   for (const k of Object.keys(localStorage)) {
     if (k.startsWith('ff.cache.')) localStorage.removeItem(k);
@@ -45,7 +40,7 @@ export async function login(username, password) {
   reportResponse(res);
   const data = await res.json().catch(() => ({}));
   if (res.ok) {
-    setAuth(data.token, data.user);
+    setAuth(data.user);
     return { ok: true };
   }
   return { ok: false, error: data.message || 'Login failed' };
@@ -67,23 +62,17 @@ export async function register(name, username, password, language) {
   reportResponse(res);
   const data = await res.json().catch(() => ({}));
   if (res.ok) {
-    setAuth(data.token, data.user);
+    setAuth(data.user);
     return { ok: true };
   }
   return { ok: false, error: data.message || 'Registration failed' };
 }
 
-// --- POST /logout -> token cleanup + redirect
+// --- POST /logout -> backend loescht session + cookie (cookie wird automatisch mitgeschickt)
 export async function logout() {
-  const token = getToken();
-  if (token) {
-    try {
-      await fetch(`${API_BASE}/auth/logout`, {
-        method: 'POST',
-        headers: { 'Authorization': 'Bearer ' + token }
-      });
-    } catch (e) {}
-  }
+  try {
+    await fetch(`${API_BASE}/auth/logout`, { method: 'POST', credentials: 'same-origin' });
+  } catch (e) {}
   clearAuth();
   location.href = '/';
 }
@@ -97,9 +86,8 @@ export function requireAuth() {
 }
 
 export async function apiFetch(path, options = {}) {
-  const token = getToken();
+  // --- auth laeuft ueber das httpOnly-cookie -> credentials mitschicken, kein Authorization-header mehr
   const headers = { ...(options.headers || {}) };
-  if (token) headers['Authorization'] = 'Bearer ' + token;
   let body = options.body;
   if (body && typeof body === 'object' && !(body instanceof FormData)) {
     headers['Content-Type'] = 'application/json';
@@ -107,11 +95,16 @@ export async function apiFetch(path, options = {}) {
   }
   let res;
   try {
-    res = await fetch(`${API_BASE}${path}`, { ...options, headers, body });
+    res = await fetch(`${API_BASE}${path}`, { ...options, headers, body, credentials: 'same-origin' });
   } catch (e) {
     reportNetworkError();
     throw e;
   }
   reportResponse(res);
+  // --- session ungueltig/abgelaufen (kein/altes cookie): lokalen user verwerfen + zur anmeldung
+  if (res.status === 401) {
+    clearAuth();
+    if (location.pathname !== '/') location.href = '/';
+  }
   return res;
 }

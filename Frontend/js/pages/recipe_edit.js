@@ -499,7 +499,7 @@ document.addEventListener('click', (e) => {
 async function checkAiAvailable() {
   const r = await getMe();
   const u = r.ok ? r.data : null;
-  const ready = !!(u && u.aiProvider && u.aiApiKey);
+  const ready = !!(u && u.aiProvider && u.aiKeySet);
   aiOpenBtn.disabled = !ready;
   aiOpenBtn.classList.toggle('is-disabled-ai', !ready);
 }
