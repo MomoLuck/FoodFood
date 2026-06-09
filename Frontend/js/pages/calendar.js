@@ -1,7 +1,7 @@
 import { renderSidebar } from '../common/sidebar.js';
 import { requireAuth } from '../common/auth.js';
 import { addDays, startOfWeek } from '../common/format.js';
-import { listRecipes, listFeed, getCalendarWeek, removeCalendarMeal, setCalendarDay } from '../common/api.js';
+import { listFavourites, listFeed, getCalendarWeek, removeCalendarMeal, setCalendarDay } from '../common/api.js';
 import { t, getLocaleTag, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
 import { showAlert, showConfirm, showToast } from '../common/dialog.js';
@@ -11,7 +11,10 @@ if (!requireAuth()) throw new Error('redirecting');
 renderSidebar('calendar');
 
 let weekOffset = 0;
-let allRecipes = [];
+let favRecipes       = [];
+let communityRecipes = [];
+let communityLoaded  = false;
+let showCommunity    = false;
 let weekData   = [];
 // --- tap-to-place: markiertes pool-rezept
 let armedId    = null;
@@ -38,27 +41,37 @@ function monthLabel(monday, sunday) {
   return m1 === m2 ? `${m1} ${year}` : `${m1} – ${m2} ${year}`;
 }
 
-// --- pool: alle rezepte als drag-quelle (own + public)
+// --- pool: favourites als drag-quelle (community-rezepte nur auf wunsch dazu)
 async function loadPool() {
-  const [own, feed] = await Promise.all([listRecipes(), listFeed()]);
-  const ownList  = own.ok  ? own.data  : [];
-  const feedList = feed.ok ? feed.data : [];
-  const seen = new Set();
-  allRecipes = [];
-  for (const r of [...ownList, ...feedList]) {
-    if (seen.has(r.id)) continue;
-    seen.add(r.id);
-    allRecipes.push(r);
-  }
+  const fav = await listFavourites();
+  favRecipes = fav.ok ? fav.data : [];
   renderPool();
 }
-function renderPool() {
-  pool.innerHTML = allRecipes.map(r => `
+// --- community-feed lazy nachladen, schon-favorisierte rausfiltern (sonst doppelt)
+async function loadCommunity() {
+  const feed = await listFeed();
+  const feedList = feed.ok ? feed.data : [];
+  const favIds = new Set(favRecipes.map(r => r.id));
+  communityRecipes = feedList.filter(r => !favIds.has(r.id));
+  communityLoaded = true;
+}
+function poolItemHtml(r) {
+  return `
     <li class="pool-item" draggable="true" data-id="${r.id}">
       <img class="pool-thumb" src="${esc(r.imageUrl)}" alt="">
       <span class="pool-name">${esc(r.title)}</span>
     </li>
-  `).join('');
+  `;
+}
+function renderPool() {
+  let html = favRecipes.map(poolItemHtml).join('');
+  if (showCommunity) {
+    html += communityRecipes.map(poolItemHtml).join('');
+  } else {
+    // --- am ende der favs (oder wenn keine da): button holt community-rezepte dazu
+    html += `<li class="pool-more"><button type="button" id="show-community" class="pool-more-btn">${t('cal.showCommunity')}</button></li>`;
+  }
+  pool.innerHTML = html;
 }
 
 // --- week vom backend laden + rendern
@@ -298,7 +311,14 @@ pool.addEventListener('dragstart', e => {
 });
 
 // --- tap-to-place: pool-item antippen markiert es (touch-alternative zu drag)
-pool.addEventListener('click', e => {
+pool.addEventListener('click', async e => {
+  // --- community-rezepte dazuholen
+  if (e.target.closest('#show-community')) {
+    if (!communityLoaded) await loadCommunity();
+    showCommunity = true;
+    renderPool();
+    return;
+  }
   const item = e.target.closest('.pool-item');
   if (!item) return;
   const wasArmed = armedId === item.dataset.id;

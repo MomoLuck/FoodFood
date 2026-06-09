@@ -1205,6 +1205,25 @@ a.author-chip:hover { color: var(--accent); }
 .pool-thumb { width: 30px; height: 30px; flex-shrink: 0; object-fit: cover; }
 .pool-name { font-size: 13px; font-weight: 600; }
 
+/* --- community-rezepte dazuholen (am ende der favs) */
+.pool-more { list-style: none; margin-top: 6px; }
+.pool-more-btn {
+  width: 100%;
+  padding: 7px 8px;
+  border: 1.5px dashed var(--rule-soft);
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+.pool-more-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(193, 69, 43, 0.05);
+}
+
 .shop-group { margin-bottom: 18px; }
 .shop-group-head {
   display: flex;
