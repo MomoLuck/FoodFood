@@ -60,6 +60,7 @@
   font-size: 40px;
   line-height: 1;
 }
+.auth-brand em { color: var(--accent); font-style: italic; }
 .auth-headline {
   margin: 0;
   font-family: var(--serif);

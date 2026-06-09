@@ -1,6 +1,7 @@
 import { t, applyI18n } from './i18n.js';
 import { getUser } from './auth.js';
 import { initials } from './name.js';
+import { esc } from './escape.js';
 
 // --- icons
 const iconHome     = `<svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9l7-6 7 6v8a1 1 0 0 1-1 1h-4v-6H8v6H4a1 1 0 0 1-1-1V9z"/></svg>`;
@@ -48,9 +49,9 @@ export function renderSidebar(currentId) {
       <nav>${navHtml}</nav>
       <div class="foot">
         <a class="profile-link" href="profile">
-          <div class="avatar">${initials(user.name)}</div>
+          <div class="avatar">${esc(initials(user.name))}</div>
           <div class="profile-info">
-            <div class="name">${user.name}</div>
+            <div class="name">${esc(user.name)}</div>
             <div class="role">${t('nav.profile')}</div>
           </div>
         </a>

@@ -2,11 +2,27 @@ import os
 import uuid
 from PIL import Image, ImageOps
 from flask import Flask, request, jsonify
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+from werkzeug.middleware.proxy_fix import ProxyFix
 from helpers import signin, add_recipe, get_owner_recipes, sessions, get_id_recipe, delete_recipe, edit_recipe, \
     favourites, get_feed, get_author_of_week, get_user, update_user, change_password, calendar as cal_helper, shopping, ai_import, delete_user
 from helpers import register as register_helper
 
 app = Flask(__name__)
+
+# --- hinter nginx: echte client-IP aus X-Forwarded-For lesen (sonst sieht flask nur 127.0.0.1 -> ein rate-limit-topf fuer alle)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
+# --- rate-limiting (brute-force-schutz). storage = mongo, damit das limit ueber alle gunicorn-worker geteilt wird.
+#     swallow_errors -> bei storage-problemen lieber durchlassen als 500. nur die heiklen endpoints kriegen unten ein limit.
+limiter = Limiter(
+    key_func=get_remote_address,
+    app=app,
+    storage_uri=os.getenv('FF_MONGO_URI', 'memory://'),
+    default_limits=[],
+    swallow_errors=True
+)
 
 
 # --- health-check (kein auth) -> frontend pingt ob api lebt
@@ -24,11 +40,15 @@ def bearerUser():
 
 
 @app.route('/auth/login', methods=['POST'])
+@limiter.limit("10 per minute")
 def login():
     data = request.get_json(silent=True) or {}
-    if 'username' not in data or 'password' not in data:
+    username = data.get('username')
+    password = data.get('password')
+    # --- str-typ erzwingen -> sonst koennte man mongo-operatoren ({"$gt":""}) in die query injizieren
+    if not isinstance(username, str) or not isinstance(password, str):
         return jsonify({'message': 'username and password required'}), 400
-    task, authUser = signin.signin(data['username'], data['password'])
+    task, authUser = signin.signin(username, password)
     if task == 0:
         token = sessions.createSession(authUser['_id'])
         return jsonify({'message': 'Login successful', 'token': token, 'user': authUser}), 200
@@ -42,6 +62,7 @@ def logout():
     return jsonify({'message': 'Logged out'}), 200
 
 @app.route('/auth/register', methods=['POST'])
+@limiter.limit("5 per minute")
 def register():
     data = request.get_json(silent=True) or {}
     name = data.get('name')
@@ -49,8 +70,13 @@ def register():
     password = data.get('password')
     language = data.get('language', 'de')
 
+    # --- str-typ erzwingen -> mongo-operator-injection raus; language sonst defaulten
+    if not isinstance(name, str) or not isinstance(username, str) or not isinstance(password, str):
+        return jsonify({'message': 'name, username and password required'}), 400
     if not name or not username or not password:
         return jsonify({'message': 'name, username and password required'}), 400
+    if not isinstance(language, str):
+        language = 'de'
 
     task, newUser = register_helper.registerUser(name, username, password, language)
     if task == 0:
@@ -64,6 +90,7 @@ def register():
         return jsonify({'message': 'Registration failed'}), 500
 
 @app.route('/auth/changepassword', methods=['POST'])
+@limiter.limit("10 per minute")
 def changePassword():
     user = bearerUser()
     if user is None:
@@ -740,6 +767,7 @@ def shoppingExtrasRemove():
 
 # --- ai-import
 @app.route('/ai/importurl', methods=['POST'])
+@limiter.limit("20 per hour")
 def aiImportUrl():
     user = bearerUser()
     if user is None:
@@ -780,6 +808,7 @@ def aiImportUrl():
 
 
 @app.route('/ai/importimage', methods=['POST'])
+@limiter.limit("20 per hour")
 def aiImportImage():
     user = bearerUser()
     if user is None:

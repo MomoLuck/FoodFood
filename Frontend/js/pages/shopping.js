@@ -8,6 +8,7 @@ import {
 import { t, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
 import { showAlert, showConfirm, showToast } from '../common/dialog.js';
+import { esc } from '../common/escape.js';
 
 if (!requireAuth()) throw new Error('redirecting');
 renderSidebar('shopping');
@@ -42,8 +43,8 @@ function render() {
     groupRoot.innerHTML = lists.map((g, gi) => `
       <article class="shop-group">
         <header class="shop-group-head">
-          <img class="thumb" src="${g.recipeImage || '/uploads/default/checks_blush.webp'}" alt="">
-          <h4>${g.recipeTitle}</h4>
+          <img class="thumb" src="${esc(g.recipeImage || '/uploads/default/checks_blush.webp')}" alt="">
+          <h4>${esc(g.recipeTitle)}</h4>
           <div class="serv-edit">
             <button class="serv-btn" type="button" data-serv-step="${gi}:-1">‹</button>
             <span class="serv-val" data-serv-val="${gi}">${g.servings}</span>
@@ -56,13 +57,13 @@ function render() {
           ${g.items.map((it, ii) => {
             // --- qty=0 -> nur unit (z.b. "nach geschmack pfeffer")
             const qtyHtml = it.amount > 0
-              ? `<span class="qty"><span class="num">${fmtQty(it.amount)}</span> ${it.unit}</span>`
-              : `<span class="qty">${it.unit || ''}</span>`;
+              ? `<span class="qty"><span class="num">${fmtQty(it.amount)}</span> ${esc(it.unit)}</span>`
+              : `<span class="qty">${esc(it.unit || '')}</span>`;
             return `
             <li class="shop-item shop-item-grid ${it.checked ? 'is-done' : ''}" data-toggle="${gi}:${ii}">
               <span class="checkbox ${it.checked ? 'is-checked' : ''}"></span>
               ${qtyHtml}
-              <span class="name">${it.name}</span>
+              <span class="name">${esc(it.name)}</span>
             </li>
           `;
           }).join('')}
@@ -74,13 +75,13 @@ function render() {
   // --- extras (gleiche zeile wie rezept-items: checkbox, menge+einheit, name)
   extrasRoot.innerHTML = extras.map(e => {
     const qtyHtml = e.amount > 0
-      ? `<span class="qty"><span class="num">${fmtQty(e.amount)}</span> ${e.unit}</span>`
-      : `<span class="qty">${e.unit || ''}</span>`;
+      ? `<span class="qty"><span class="num">${fmtQty(e.amount)}</span> ${esc(e.unit)}</span>`
+      : `<span class="qty">${esc(e.unit || '')}</span>`;
     return `
     <li class="shop-item shop-item-grid shop-extra ${e.checked ? 'is-done' : ''}" data-extra-toggle="${e.id}">
       <span class="checkbox ${e.checked ? 'is-checked' : ''}"></span>
       ${qtyHtml}
-      <span class="name">${e.name}</span>
+      <span class="name">${esc(e.name)}</span>
       <button class="btn ghost sm extra-x" type="button" data-extra-remove="${e.id}">×</button>
     </li>
   `;
@@ -214,8 +215,8 @@ async function loadFavPicker() {
   if (!favs.length) { el.innerHTML = `<div class="muted small fav-empty">${t('shop.noFavs')}</div>`; return; }
   el.innerHTML = favs.map(f => `
     <button class="fav-add" type="button" data-fav="${f.id}" data-serv="${f.portions}">
-      <img src="${f.imageUrl}" alt="">
-      <span class="fav-add-name">${f.title}</span>
+      <img src="${esc(f.imageUrl)}" alt="">
+      <span class="fav-add-name">${esc(f.title)}</span>
       <span class="fav-add-plus">+</span>
     </button>
   `).join('');

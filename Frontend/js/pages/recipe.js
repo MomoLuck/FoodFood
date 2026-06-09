@@ -5,6 +5,7 @@ import { t, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
 import { convertIngredient } from '../common/units.js';
 import { showAlert, showConfirm, showToast } from '../common/dialog.js';
+import { esc } from '../common/escape.js';
 
 mountShell('recipes');
 
@@ -76,16 +77,16 @@ function render(recipe) {
     </div>
 
     <section class="recipe-hero">
-      <img class="recipe-hero-image" src="${recipe.imageUrl}" alt="${recipe.title}">
+      <img class="recipe-hero-image" src="${esc(recipe.imageUrl)}" alt="${esc(recipe.title)}">
       <div class="recipe-hero-meta">
-        <div class="recipe-tags">${recipe.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}</div>
-        <h1 class="serif recipe-title">${recipe.title}</h1>
-        <p class="recipe-blurb">${recipe.blurb}</p>
+        <div class="recipe-tags">${recipe.tags.map(tag => `<span class="tag">${esc(tag)}</span>`).join('')}</div>
+        <h1 class="serif recipe-title">${esc(recipe.title)}</h1>
+        <p class="recipe-blurb">${esc(recipe.blurb)}</p>
         <dl class="recipe-stats">
           <div><dt>${t('common.time')}</dt><dd>${recipe.cookTime} ${t('common.minutes')}</dd></div>
           <div><dt>${t('common.portions')}</dt><dd id="stat-portions">${recipe.portions}</dd></div>
           <div><dt>${t('common.level')}</dt><dd>${t('level.' + recipe.level) || recipe.level}</dd></div>
-          <div><dt>${t('common.author')}</dt><dd>${recipe.author}</dd></div>
+          <div><dt>${t('common.author')}</dt><dd>${esc(recipe.author)}</dd></div>
         </dl>
       </div>
     </section>
@@ -113,8 +114,8 @@ function render(recipe) {
             <li>
               <span class="step-num">${i + 1}</span>
               <div class="step-body">
-                ${obj.title ? `<div class="step-title">${obj.title}</div>` : ''}
-                <span class="step-text">${obj.text || ''}</span>
+                ${obj.title ? `<div class="step-title">${esc(obj.title)}</div>` : ''}
+                <span class="step-text">${esc(obj.text || '')}</span>
               </div>
             </li>
           `;
@@ -127,8 +128,8 @@ function render(recipe) {
     <div class="recipe-author-footer">
       <span>${t('com.by')}</span>
       ${recipe.authorId
-        ? `<a href="author?id=${recipe.authorId}" class="author-chip">${recipe.author}</a>`
-        : `<span class="author-chip">${recipe.author}</span>`}
+        ? `<a href="author?id=${recipe.authorId}" class="author-chip">${esc(recipe.author)}</a>`
+        : `<span class="author-chip">${esc(recipe.author)}</span>`}
     </div>
   `;
 
@@ -195,18 +196,18 @@ function render(recipe) {
     recipe.ingredients.forEach(i => {
       const g = (i.group || '').trim();
       if (g !== lastGroup) {
-        if (g) html += `<li class="ing-group-head"><span>${g}</span></li>`;
+        if (g) html += `<li class="ing-group-head"><span>${esc(g)}</span></li>`;
         lastGroup = g;
       }
       const scaled = { ...i, qty: i.qty * ratio };
       const conv   = convertIngredient(scaled, system);
       const qtyHtml = conv.qty > 0
-        ? `<span class="qty"><span class="num">${fmtQty(conv.qty)}</span> ${conv.unit}</span>`
-        : (conv.unit ? `<span class="qty">${conv.unit}</span>` : '');
+        ? `<span class="qty"><span class="num">${fmtQty(conv.qty)}</span> ${esc(conv.unit)}</span>`
+        : (conv.unit ? `<span class="qty">${esc(conv.unit)}</span>` : '');
       html += `
         <li>
           ${qtyHtml}
-          <span class="name">${conv.name}</span>
+          <span class="name">${esc(conv.name)}</span>
         </li>
       `;
     });

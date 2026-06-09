@@ -77,7 +77,11 @@ def addMeal(userId, dateStr, recipeId, mealType):
     d = parseDate(dateStr)
     if not d or mealType not in ALLOWED_MEAL:
         return 103
-    if recipeDB.find_one({'_id': roid}) is None:
+    # --- nur oeffentliche oder eigene rezepte planbar (sonst leakt der titel fremder privater rezepte ueber getweek)
+    recipe = recipeDB.find_one({'_id': roid}, {'is_public': 1, 'owner_id': 1})
+    if recipe is None:
+        return 102
+    if not recipe.get('is_public') and recipe.get('owner_id') != uoid:
         return 102
 
     now = datetime.now(timezone.utc)
@@ -160,6 +164,14 @@ def setDay(userId, dateStr, items):
         except Exception:
             return 103
         planned.append({'recipe_id': roid, 'meal_type': mt})
+
+    # --- alle gesetzten rezepte muessen oeffentlich oder eigen sein (sonst koennte man fremde private rezepte hier reinschmuggeln + titel ueber getweek lesen)
+    rids = [pp['recipe_id'] for pp in planned]
+    if rids:
+        accessible = set(r['_id'] for r in recipeDB.find(
+            {'_id': {'$in': rids}, '$or': [{'is_public': True}, {'owner_id': uoid}]}, {'_id': 1}))
+        if any(pp['recipe_id'] not in accessible for pp in planned):
+            return 103
 
     now = datetime.now(timezone.utc)
     try:

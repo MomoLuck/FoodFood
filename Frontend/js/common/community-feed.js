@@ -2,6 +2,7 @@
 import { listFeed, getAuthorOfWeek, getUserById } from './api.js';
 import { authorShort, initials } from './name.js';
 import { t, getLocaleTag } from './i18n.js';
+import { esc } from './escape.js';
 
 const PAGE_SIZE = 20;
 
@@ -89,11 +90,11 @@ export function initCommunityFeed() {
   function card(r, extraClass = '') {
     return `
       <a class="recipe-card ${extraClass}" href="recipe?id=${r.id}">
-        <img class="image" src="${r.imageUrl}" alt="${r.title}">
+        <img class="image" src="${esc(r.imageUrl)}" alt="${esc(r.title)}">
         <div class="card-body">
-          <div class="title">${r.title}</div>
+          <div class="title">${esc(r.title)}</div>
           <div class="card-meta">
-            <span>${t('com.by')} ${r.author}</span>
+            <span>${t('com.by')} ${esc(r.author)}</span>
             <span>·</span>
             <span>${r.cookTime} ${t('common.minutes')}</span>
           </div>

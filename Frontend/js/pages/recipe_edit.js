@@ -4,6 +4,7 @@ import { getRecipeById, createRecipe, updateRecipe, uploadImage, aiImportFromUrl
 import { showAlert } from '../common/dialog.js';
 import { t, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
+import { esc } from '../common/escape.js';
 
 if (!requireAuth()) throw new Error('redirecting');
 
@@ -30,9 +31,9 @@ function ingredientRow(i = { qty: '', unit: '', name: '' }) {
   li.draggable = true;
   li.innerHTML = `
     <span class="row-handle" aria-hidden="true">⋮⋮</span>
-    <input class="row-input qty-input ing-qty"  type="text" value="${i.qty}"  placeholder="${t('editor.ing.qty')}">
-    <input class="row-input unit-input ing-unit" type="text" list="unit-suggestions" value="${i.unit}" placeholder="${t('editor.ing.unit')}">
-    <input class="row-input name-input ing-name" type="text" value="${i.name}" placeholder="${t('editor.ing.name')}">
+    <input class="row-input qty-input ing-qty"  type="text" value="${esc(i.qty)}"  placeholder="${t('editor.ing.qty')}">
+    <input class="row-input unit-input ing-unit" type="text" list="unit-suggestions" value="${esc(i.unit)}" placeholder="${t('editor.ing.unit')}">
+    <input class="row-input name-input ing-name" type="text" value="${esc(i.name)}" placeholder="${t('editor.ing.name')}">
     <button class="row-remove" type="button" data-remove aria-label="entfernen">×</button>
   `;
   return li;
@@ -45,7 +46,7 @@ function groupHeaderRow(label = '') {
   li.innerHTML = `
     <span class="row-handle" aria-hidden="true">⋮⋮</span>
     <span class="group-marker" aria-hidden="true">↳</span>
-    <input class="row-input group-input" type="text" value="${label.replace(/"/g, '&quot;')}" placeholder="${t('editor.ing.groupPh') || 'z.B. für Soße'}">
+    <input class="row-input group-input" type="text" value="${esc(label)}" placeholder="${t('editor.ing.groupPh') || 'z.B. für Soße'}">
     <button class="row-remove" type="button" data-remove aria-label="entfernen">×</button>
   `;
   return li;
@@ -60,8 +61,8 @@ function stepRow(step = { title: '', text: '' }) {
     <span class="row-handle" aria-hidden="true">⋮⋮</span>
     <span class="step-num-badge" aria-hidden="true"></span>
     <div class="step-fields">
-      <input class="row-input step-title" type="text" value="${step.title || ''}" placeholder="${t('editor.step.titlePh') || 'Titel (optional)'}">
-      <textarea class="row-input step-text" rows="2" placeholder="${t('editor.step.placeholder')}">${step.text || ''}</textarea>
+      <input class="row-input step-title" type="text" value="${esc(step.title || '')}" placeholder="${t('editor.step.titlePh') || 'Titel (optional)'}">
+      <textarea class="row-input step-text" rows="2" placeholder="${t('editor.step.placeholder')}">${esc(step.text || '')}</textarea>
     </div>
     <button class="row-remove" type="button" data-remove aria-label="entfernen">×</button>
   `;

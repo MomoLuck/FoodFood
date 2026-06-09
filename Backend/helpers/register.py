@@ -15,6 +15,9 @@ def validPassword(password):
     return True
 
 def registerUser(name, username, password, language='de'):
+    # --- username 3-20 zeichen (gleiche regel wie beim umbenennen)
+    if not isinstance(username, str) or not (3 <= len(username) <= 20):
+        return 103, None
     if not validPassword(password):
         return 103, None
     if userDB.find_one({'username': username}):

@@ -16,7 +16,11 @@ def addFavourite(userId, recipeId):
     except Exception:
         return 103, None
 
-    if recipeDB.find_one({'_id': recipeOid}) is None:
+    # --- nur oeffentliche oder eigene rezepte favorisierbar (sonst koennte man fremde private rezepte ueber getfavourites mitlesen)
+    recipe = recipeDB.find_one({'_id': recipeOid}, {'is_public': 1, 'owner_id': 1})
+    if recipe is None:
+        return 102, None
+    if not recipe.get('is_public') and recipe.get('owner_id') != userOid:
         return 102, None
 
     try:
@@ -85,6 +89,8 @@ def getUserFavourites(userId):
             }},
             {"$unwind": {"path": "$author", "preserveNullAndEmptyArrays": True}},
             {"$replaceRoot": {"newRoot": {"$mergeObjects": ["$recipe", {"_author": "$author"}]}}},
+            # --- nur public oder eigene (falls ein favorisiertes rezept nachtraeglich privat wurde -> nicht mehr lesbar)
+            {"$match": {"$or": [{"is_public": True}, {"owner_id": userOid}]}},
             {"$project": {
                 "_id":             {"$toString": "$_id"},
                 "owner_id":        {"$toString": "$owner_id"},

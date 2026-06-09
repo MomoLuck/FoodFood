@@ -5,6 +5,7 @@ import { listRecipes, listFeed, getCalendarWeek, removeCalendarMeal, setCalendar
 import { t, getLocaleTag, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
 import { showAlert, showConfirm, showToast } from '../common/dialog.js';
+import { esc } from '../common/escape.js';
 
 if (!requireAuth()) throw new Error('redirecting');
 renderSidebar('calendar');
@@ -12,7 +13,8 @@ renderSidebar('calendar');
 let weekOffset = 0;
 let allRecipes = [];
 let weekData   = [];
-let armedId    = null;   // tap-to-place: markiertes pool-rezept
+// --- tap-to-place: markiertes pool-rezept
+let armedId    = null;
 
 const cols   = document.getElementById('week-cols');
 const pool   = document.getElementById('pool-list');
@@ -53,8 +55,8 @@ async function loadPool() {
 function renderPool() {
   pool.innerHTML = allRecipes.map(r => `
     <li class="pool-item" draggable="true" data-id="${r.id}">
-      <img class="pool-thumb" src="${r.imageUrl}" alt="">
-      <span class="pool-name">${r.title}</span>
+      <img class="pool-thumb" src="${esc(r.imageUrl)}" alt="">
+      <span class="pool-name">${esc(r.title)}</span>
     </li>
   `).join('');
 }
@@ -100,7 +102,7 @@ function chipHtml(p, date) {
   return `
     <div class="recipe-chip" draggable="true" data-recipe="${p.recipeId}" data-meal="${p.mealType}" data-date="${date}">
       ${g ? `<span class="chip-group">${g}</span>` : ''}
-      <span class="chip-title">${p.title}</span>
+      <span class="chip-title">${esc(p.title)}</span>
       <button type="button" class="chip-group-btn" data-group title="${t('cal.meal.pick')}">+</button>
       <button type="button" class="chip-x" data-remove>×</button>
     </div>

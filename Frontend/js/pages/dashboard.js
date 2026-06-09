@@ -5,6 +5,7 @@ import { firstName } from '../common/name.js';
 import { listRecipes, listFeed, getCalendarWeek } from '../common/api.js';
 import { t, getLocaleTag, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
+import { esc } from '../common/escape.js';
 
 if (!requireAuth()) throw new Error('redirecting');
 const user = getUser();
@@ -31,12 +32,12 @@ async function renderHero() {
   const r = list[Math.floor(Math.random() * list.length)];
   slot.outerHTML = `
     <a class="panel hero-panel" href="recipe?id=${r.id}">
-      <img class="hero-image" src="${r.imageUrl}" alt="${r.title}">
+      <img class="hero-image" src="${esc(r.imageUrl)}" alt="${esc(r.title)}">
       <div class="hero-body">
         <div>
           <div class="hero-eyebrow" data-i18n="dash.todayDinner">Heute · Abendessen</div>
-          <h2 class="hero-title">${r.title}</h2>
-          <p>${r.blurb}</p>
+          <h2 class="hero-title">${esc(r.title)}</h2>
+          <p>${esc(r.blurb)}</p>
         </div>
         <div>
           <div class="hero-meta">
@@ -76,7 +77,7 @@ async function renderWeekStrip() {
     const first = planned[0];
     const more  = planned.length > 1 ? `<span class="more-meals">+${planned.length - 1}</span>` : '';
     const content = first
-      ? `<div class="content">${first.title}${more}</div>`
+      ? `<div class="content">${esc(first.title)}${more}</div>`
       : `<div class="content content-empty"></div>`;
     html.push(`
       <a class="week-day ${isToday ? 'is-today' : ''} ${isLast ? 'is-last' : ''}" href="calendar">
@@ -107,9 +108,9 @@ async function renderRecent() {
   }
   grid.innerHTML = list.map(r => `
     <a class="recipe-card" href="recipe?id=${r.id}">
-      <img class="image" src="${r.imageUrl}" alt="${r.title}">
+      <img class="image" src="${esc(r.imageUrl)}" alt="${esc(r.title)}">
       <div class="card-body">
-        <div class="title">${r.title}</div>
+        <div class="title">${esc(r.title)}</div>
       </div>
     </a>
   `).join('');

@@ -1,13 +1,53 @@
 import base64
 import io
+import ipaddress
 import json
 import os
 import re
+import socket
 import uuid
 import requests
 from html.parser import HTMLParser
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 from PIL import Image, ImageOps
+
+
+# --- SSRF-schutz: prueft ob ein host nur auf oeffentliche IPs zeigt (kein localhost/privates netz/cloud-metadata)
+def _isPublicHost(host):
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except Exception:
+        return False
+    for info in infos:
+        try:
+            addr = ipaddress.ip_address(info[4][0])
+        except ValueError:
+            return False
+        if (addr.is_private or addr.is_loopback or addr.is_link_local
+                or addr.is_reserved or addr.is_multicast or addr.is_unspecified):
+            return False
+    return True
+
+
+# --- requests.get mit SSRF-schutz: nur http/https, nur oeffentliche ziele, redirects manuell nachpruefen
+#     (rest-risiko DNS-rebinding bleibt, fuer den schul-scope ok)
+def _safeGet(url, **kwargs):
+    kwargs['allow_redirects'] = False
+    for _ in range(4):
+        parsed = urlparse(url)
+        if parsed.scheme not in ('http', 'https') or not parsed.hostname:
+            return None
+        if not _isPublicHost(parsed.hostname):
+            return None
+        r = requests.get(url, **kwargs)
+        if r.status_code in (301, 302, 303, 307, 308):
+            loc = r.headers.get('Location')
+            if not loc:
+                return r
+            url = urljoin(url, loc)
+            continue
+        return r
+    return None
 
 SYSTEM_PROMPT = (
     "Du bist ein Rezept-Parser. Extrahiere aus dem gegebenen Inhalt ein Kochrezept. "
@@ -267,9 +307,9 @@ def _downloadAndSaveImage(imageUrl):
     if not isinstance(imageUrl, str) or not imageUrl.startswith(('http://', 'https://')):
         return None
     try:
-        r = requests.get(imageUrl, timeout=20, stream=True,
-                         headers={'User-Agent': 'Mozilla/5.0 FoodFood/1.0'})
-        if r.status_code != 200:
+        r = _safeGet(imageUrl, timeout=20, stream=True,
+                     headers={'User-Agent': 'Mozilla/5.0 FoodFood/1.0'})
+        if r is None or r.status_code != 200:
             return None
         cl = r.headers.get('Content-Length')
         if cl and int(cl) > MAX_IMG_BYTES:
@@ -302,9 +342,11 @@ def importFromUrl(provider, apiKey, url, model=None):
     if not apiKey or not url:
         return 103, None
 
-    # --- URL fetchen
+    # --- URL fetchen (SSRF-geschuetzt: kein localhost/internes netz)
     try:
-        r = requests.get(url, timeout=15, headers={'User-Agent': 'Mozilla/5.0 FoodFood/1.0'})
+        r = _safeGet(url, timeout=15, headers={'User-Agent': 'Mozilla/5.0 FoodFood/1.0'})
+        if r is None:
+            return 102, {'error': 'URL nicht erlaubt oder nicht erreichbar'}
         if r.status_code != 200:
             return 102, {'error': f'URL fetch failed: {r.status_code}'}
         html = r.text
