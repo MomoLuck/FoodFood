@@ -11,11 +11,11 @@ from helpers import register as register_helper
 
 app = Flask(__name__)
 
-# --- hinter nginx: echte client-IP aus X-Forwarded-For lesen (sonst sieht flask nur 127.0.0.1 -> ein rate-limit-topf fuer alle)
+# --- echte client-IP aus X-Forwarded-For
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
-# --- rate-limiting (brute-force-schutz). storage = mongo, damit das limit ueber alle gunicorn-worker geteilt wird.
-#     swallow_errors -> bei storage-problemen lieber durchlassen als 500. nur die heiklen endpoints kriegen unten ein limit.
+# --- rate-limiting; storage -> mongo, wegen gunicorn-worker
+#     swallow_errors -> bei storage-problemen kein ausfall
 limiter = Limiter(
     key_func=get_remote_address,
     app=app,
@@ -25,16 +25,16 @@ limiter = Limiter(
 )
 
 
-# --- health-check (kein auth) -> frontend pingt ob api lebt
+# --- health-check (kein auth) -> frontend pingt ob api geht
 @app.route('/health', methods=['GET'])
 def health():
     return jsonify({'status': 'ok'}), 200
 
 
 # --- auth
-# --- session-cookie: httpOnly (JS kann nicht ran -> XSS klaut den token nicht), Secure (nur https), SameSite=Strict (CSRF-schutz)
+# --- session-cookie: httpOnly, Secure (nur https), SameSite=Strict (CSRF-schutz)
 COOKIE_NAME = 'ff_token'
-COOKIE_MAX_AGE = 7 * 24 * 3600  # --- muss zu sessions.SESSION_TTL (7 tage) passen
+COOKIE_MAX_AGE = 7 * 24 * 3600  # --- == sessions.SESSION_TTL (7 tage)
 
 def _authResponse(payload, status, token):
     resp = make_response(jsonify(payload), status)
@@ -42,7 +42,7 @@ def _authResponse(payload, status, token):
                     httponly=True, secure=True, samesite='Strict', path='/')
     return resp
 
-# --- token aus cookie (primaer) oder Authorization-header (fallback fuer uebergang/alte clients)
+# --- token aus cookie (primaer) oder Authorization-header (fallback fuer alte clients)
 def _tokenFromRequest():
     token = request.cookies.get(COOKIE_NAME)
     if token:
@@ -62,7 +62,7 @@ def login():
     data = request.get_json(silent=True) or {}
     username = data.get('username')
     password = data.get('password')
-    # --- str-typ erzwingen -> sonst koennte man mongo-operatoren ({"$gt":""}) in die query injizieren
+    # --- str-typ check -> NoSQL-injection-prevention
     if not isinstance(username, str) or not isinstance(password, str):
         return jsonify({'message': 'username and password required'}), 400
     task, authUser = signin.signin(username, password)
@@ -89,7 +89,7 @@ def register():
     password = data.get('password')
     language = data.get('language', 'de')
 
-    # --- str-typ erzwingen -> mongo-operator-injection raus; language sonst defaulten
+    # --- str-typ c heck -> mongo-operator-injection
     if not isinstance(name, str) or not isinstance(username, str) or not isinstance(password, str):
         return jsonify({'message': 'name, username and password required'}), 400
     if not name or not username or not password:
@@ -292,7 +292,7 @@ def editRecipe():
         return jsonify({'message': 'Recipe could not be updated'}), 500
 
 
-# --- feed -> public, kein auth-check (nur public recipes)
+# --- feed -> public, kein auth-check
 @app.route('/feed/getfeed', methods=['POST'])
 def getFeed():
     data = request.get_json(silent=True) or {}
@@ -408,7 +408,7 @@ def getMe():
     user = bearerUser()
     if user is None:
         return jsonify({'message': 'Unauthorized'}), 401
-    # --- ganzer user inkl. preferences, password_hash raus
+    # --- ganzer user
     from helpers.db import db
     from bson import ObjectId
     u = db['users'].find_one({'_id': ObjectId(user['_id'])}, {'password_hash': 0})
@@ -418,7 +418,7 @@ def getMe():
     for k in ('created_at','updated_at'):
         if k in u and hasattr(u[k], 'isoformat'):
             u[k] = u[k].isoformat()
-    # --- aiApiKey nie an den client zurueck (write-only) -> nur ob einer hinterlegt ist
+    # --- aiApiKey nie an den client geben
     u['aiKeySet'] = bool(u.get('aiApiKey'))
     u.pop('aiApiKey', None)
     return jsonify({'message': 'Me retrieved', 'user': u}), 200
