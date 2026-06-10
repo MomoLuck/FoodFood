@@ -1,10 +1,37 @@
+<div align="center">
+
 # 🍳 FoodFood
 
 **Dein Kochbuch, Einkaufszettel und Wochenplan — an einem Ort.**
 
+`Vanilla JS` · `kein Build-Step` · `Flask + MongoDB` · `bcrypt + httpOnly-Sessions` · `KI-Import` · `5 Sprachen`
+
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-Gunicorn-000000?logo=flask&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-PyMongo-47A248?logo=mongodb&logoColor=white)
+![Nginx](https://img.shields.io/badge/Nginx-Reverse%20Proxy-009639?logo=nginx&logoColor=white)
+![Build](https://img.shields.io/badge/build-none-success)
+![Frontend](https://img.shields.io/badge/frontend-vanilla%20JS-f7df1e?logo=javascript&logoColor=black)
+
+[🌐 **Live: foodfood.at**](https://foodfood.at) · [Features](#-features) · [Stack](#-tech-stack) · [Architektur](#-architektur) · [Sicherheit](#-sicherheit) · [Schnellstart](#-schnellstart-lokal)
+
+</div>
+
+---
+
 FoodFood ist eine Web-App zum Sammeln, Teilen und Planen von Rezepten: eigene Rezepte verwalten, in der Community stöbern, die Woche durchplanen und automatisch die passende Einkaufsliste generieren lassen. Inklusive KI-Import, der dir aus einer URL oder einem Foto ein fertiges Rezept zaubert.
 
-🌐 **Live:** [foodfood.at](https://foodfood.at)
+Bewusst ohne Framework und ohne Build-Step gebaut — das Frontend ist reines Vanilla-JS, das Nginx direkt ausliefert.
+
+## Inhalt
+
+- [Features](#-features)
+- [Tech Stack](#-tech-stack)
+- [Architektur](#-architektur)
+- [Sicherheit](#-sicherheit)
+- [Projektstruktur](#-projektstruktur)
+- [Schnellstart (lokal)](#-schnellstart-lokal)
+- [Konfiguration](#-konfiguration-env)
 
 ---
 
@@ -49,12 +76,25 @@ FoodFood ist eine Web-App zum Sammeln, Teilen und Planen von Rezepten: eigene Re
 
 ## 🏗️ Architektur
 
+Eine Origin, ein Einstiegspunkt: Nginx liefert das statische Frontend selbst aus und reicht nur `/api/`-Requests intern ans Flask-Backend weiter. Dadurch laufen Frontend und API same-origin (kein CORS nötig), TLS endet zentral an einer Stelle, und das Backend hängt nie direkt im Netz.
+
 ```
-Browser ──HTTPS──> Nginx ──/api/──> Gunicorn ──> Flask ──> MongoDB (Docker)
-                    └── liefert das Frontend (statische Files)
+                         ┌──────────────────────────────┐
+   Browser ──HTTPS──▶    │            Nginx             │
+                         │  ┌────────────────────────┐  │
+                         │  │ /         statische     │  │
+                         │  │           Files (FE)    │  │
+                         │  ├────────────────────────┤  │
+                         │  │ /api/  ──reverse-proxy──┼──┼──▶ Gunicorn ──▶ Flask ──▶ MongoDB
+                         │  └────────────────────────┘  │        (127.0.0.1:5000)    (Docker)
+                         └──────────────────────────────┘
 ```
 
-Das Frontend ist reines Vanilla-JS und wird direkt von Nginx ausgeliefert — keine Node-Toolchain, kein Bundler. Alle API-Calls laufen über `/api/` als Reverse-Proxy ans Flask-Backend.
+**Request-Flow:**
+1. Der Browser spricht ausschließlich mit Nginx über HTTPS (Let's-Encrypt-Cert).
+2. Statische Pfade (`/`, `/rezepte`, CSS/JS, `/uploads`) beantwortet Nginx direkt von der Platte.
+3. Alles unter `/api/` geht per Reverse-Proxy an Gunicorn auf `127.0.0.1:5000` — von außen nicht erreichbar.
+4. Flask kapselt jede Feature-Gruppe in einem eigenen Helper; persistiert wird in MongoDB (PyMongo).
 
 ---
 
@@ -67,7 +107,7 @@ FoodFood ist gegen die üblichen Web-Angriffe gehärtet:
 - **NoSQL-Injection** — Typ-Guards auf allen Auth-Inputs
 - **IDOR** — Zugriff auf Rezepte/Favoriten/Kalender nur auf eigene oder öffentliche Daten
 - **SSRF-Schutz** beim KI-Import (kein Zugriff aufs interne Netz / Cloud-Metadata)
-- **Rate-Limiting** auf Login, Registrierung und KI-Endpoints
+- **Rate-Limiting** auf Login, Registrierung und KI-Endpoints (pro echter Client-IP via `X-Forwarded-For` + ProxyFix)
 - API-Keys werden write-only behandelt (nie an den Client zurückgegeben)
 
 ---
@@ -127,4 +167,6 @@ Der systemd-Service lädt `.env` automatisch (`EnvironmentFile`). Lokal ohne Ser
 
 ---
 
+<div align="center">
 <sub>Schulprojekt · HTL · Vanilla-Stack ohne Framework, by design.</sub>
+</div>
