@@ -1,11 +1,9 @@
-# --- DOMAIN: ueberall foodfood.at durch die echte domain ersetzen (3x: hier + im 443-block + cert-pfade)
-
 server {
     listen 80;
     listen [::]:80;
     server_name foodfood.at;
 
-    # --- ACME-challenge fuer Let's-Encrypt (certbot legt files in diesen webroot, muss ueber http:80 erreichbar sein)
+    # --- ACME-challenge fuer Let's-Encrypt
     location /.well-known/acme-challenge/ {
         root /var/www/certbot;
     }
@@ -22,19 +20,19 @@ server {
     http2 on;
     server_name foodfood.at;
 
-    # --- Let's-Encrypt-cert (certbot legt es unter /etc/letsencrypt/live/<domain>/ ab + erneuert automatisch)
+    # --- Let's-Encrypt-cert (bei certbot is es unter /etc/letsencrypt/live/foodfood.at)
     ssl_certificate     /etc/letsencrypt/live/foodfood.at/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/foodfood.at/privkey.pem;
     ssl_protocols       TLSv1.2 TLSv1.3;
     ssl_ciphers         HIGH:!aNULL:!MD5;
 
     # --- security-header (gelten fuer die HTML-responses aus location / -> erben hier, weil location / keine eigenen add_header hat)
-    # --- CSP: whitelist woher scripts/styles/fonts/bilder kommen duerfen. script-src OHNE unsafe-inline -> XSS kann kein JS ausfuehren (= token im localStorage bleibt sicher)
+    # --- CSP: whitelist woher scripts/styles/fonts/bilder kommen duerfen. script-src OHNE unsafe-inline -> XSS-attack prevention
     add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://ajax.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
     add_header X-Frame-Options "DENY" always;
-    # --- no-store auch fuer pretty-urls (/rezepte): die laufen ueber location / und matchen den .html-regex-block NICHT (request endet nicht auf .html) -> sonst cacht der browser stale html-seiten
+    # --- no-store auch fuer pretty-urls (/rezepte): die laufen ueber location / und matchen den .html-regex-block nicht (request endet nicht auf .html)
     add_header Cache-Control "no-store, must-revalidate" always;
 
     root  /FoodFood/Frontend;
@@ -59,8 +57,8 @@ server {
     }
 
     # --- Dev mode: kein Caching
-    #     security-header hier WIEDERHOLT: html-seiten landen via try_files auf .html in diesem regex-block,
-    #     und sobald ein block eigene add_header hat, erbt er die vom server-level NICHT mehr -> sonst keine CSP auf den seiten
+    #     security-header hier wieder: html-seiten landen via try_files auf .html in diesem regex-block
+    #     sobald ein block eigene add_header hat, erbt er die vom server-level nicht mehr -> sonst keine CSP auf den seiten
     location ~* \.(css|js|svg|png|jpg|webp|woff2?|html)$ {
         expires off;
         add_header Cache-Control "no-store, must-revalidate";
