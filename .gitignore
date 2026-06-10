@@ -11,6 +11,10 @@ Source-material/
 scripts/
 docs/
 
+# --- legal-seiten mit privatadresse: nur am server, nicht ins public repo
+Frontend/impressum.html
+Frontend/datenschutz.html
+
 .venv/
 venv/
 

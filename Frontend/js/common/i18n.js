@@ -50,7 +50,8 @@ const dict = {
     'profile.ai.title':'KI-Integration','profile.ai.note':'API-Key wird nur lokal gespeichert. Ohne Key sind KI-Features deaktiviert.',
     'profile.ai.provider':'Provider','profile.ai.key':'API-Key',
     'profile.data.title':'Daten','profile.data.export':'Rezepte exportieren (JSON)','profile.data.import':'Daten importieren','profile.data.delete':'Konto löschen',
-    'profile.info.title':'Über','profile.info.version':'Version','profile.info.school':'Schule','profile.info.team':'Projektgruppe'
+    'profile.info.title':'Über','profile.info.version':'Version','profile.info.school':'Schule','profile.info.team':'Projektgruppe',
+    'footer.impressum':'Impressum','footer.privacy':'Datenschutz','footer.privacyLong':'Datenschutzerklärung','legal.back':'← Zur Startseite'
   },
   en: {
     'nav.home':'Home','nav.recipes':'Recipes','nav.favourites':'Favourites','nav.calendar':'Meal Plan','nav.shopping':'Shopping','nav.community':'Community','nav.profile':'Profile',
@@ -96,7 +97,8 @@ const dict = {
     'profile.ai.title':'AI integration','profile.ai.note':'API key is stored locally only. Without a key, AI features are disabled.',
     'profile.ai.provider':'Provider','profile.ai.key':'API key',
     'profile.data.title':'Data','profile.data.export':'Export recipes (JSON)','profile.data.import':'Import data','profile.data.delete':'Delete account',
-    'profile.info.title':'About','profile.info.version':'Version','profile.info.school':'School','profile.info.team':'Project team'
+    'profile.info.title':'About','profile.info.version':'Version','profile.info.school':'School','profile.info.team':'Project team',
+    'footer.impressum':'Imprint','footer.privacy':'Privacy','footer.privacyLong':'Privacy Policy','legal.back':'← Back to start'
   },
   fr: {
     'nav.home':'Accueil','nav.recipes':'Recettes','nav.favourites':'Favoris','nav.calendar':'Planning','nav.shopping':'Courses','nav.community':'Communauté','nav.profile':'Profil',
@@ -142,7 +144,8 @@ const dict = {
     'profile.ai.title':'Intégration IA','profile.ai.note':'La clé API est stockée localement uniquement. Sans clé, les fonctions IA sont désactivées.',
     'profile.ai.provider':'Fournisseur','profile.ai.key':'Clé API',
     'profile.data.title':'Données','profile.data.export':'Exporter les recettes (JSON)','profile.data.import':'Importer les données','profile.data.delete':'Supprimer le compte',
-    'profile.info.title':'À propos','profile.info.version':'Version','profile.info.school':'École','profile.info.team':'Équipe projet'
+    'profile.info.title':'À propos','profile.info.version':'Version','profile.info.school':'École','profile.info.team':'Équipe projet',
+    'footer.impressum':'Mentions légales','footer.privacy':'Confidentialité','footer.privacyLong':'Politique de confidentialité','legal.back':'← Accueil'
   },
   it: {
     'nav.home':'Home','nav.recipes':'Ricette','nav.favourites':'Preferiti','nav.calendar':'Piano','nav.shopping':'Spesa','nav.community':'Community','nav.profile':'Profilo',
@@ -188,7 +191,8 @@ const dict = {
     'profile.ai.title':'Integrazione IA','profile.ai.note':'La chiave API è memorizzata solo localmente. Senza chiave, le funzioni IA sono disattivate.',
     'profile.ai.provider':'Provider','profile.ai.key':'Chiave API',
     'profile.data.title':'Dati','profile.data.export':'Esporta ricette (JSON)','profile.data.import':'Importa dati','profile.data.delete':'Elimina account',
-    'profile.info.title':'Informazioni','profile.info.version':'Versione','profile.info.school':'Scuola','profile.info.team':'Gruppo di progetto'
+    'profile.info.title':'Informazioni','profile.info.version':'Versione','profile.info.school':'Scuola','profile.info.team':'Gruppo di progetto',
+    'footer.impressum':'Note legali','footer.privacy':'Privacy','footer.privacyLong':'Informativa sulla privacy','legal.back':'← Alla home'
   },
   es: {
     'nav.home':'Inicio','nav.recipes':'Recetas','nav.favourites':'Favoritos','nav.calendar':'Plan','nav.shopping':'Compra','nav.community':'Comunidad','nav.profile':'Perfil',
@@ -234,7 +238,8 @@ const dict = {
     'profile.ai.title':'Integración IA','profile.ai.note':'La clave API se guarda solo localmente. Sin clave, las funciones IA están desactivadas.',
     'profile.ai.provider':'Proveedor','profile.ai.key':'Clave API',
     'profile.data.title':'Datos','profile.data.export':'Exportar recetas (JSON)','profile.data.import':'Importar datos','profile.data.delete':'Eliminar cuenta',
-    'profile.info.title':'Acerca de','profile.info.version':'Versión','profile.info.school':'Escuela','profile.info.team':'Equipo de proyecto'
+    'profile.info.title':'Acerca de','profile.info.version':'Versión','profile.info.school':'Escuela','profile.info.team':'Equipo de proyecto',
+    'footer.impressum':'Aviso legal','footer.privacy':'Privacidad','footer.privacyLong':'Política de privacidad','legal.back':'← Inicio'
   }
 };
 
