@@ -1,0 +1,15 @@
+# --- FoodFood robots.txt
+# --- oeffentlich indexierbar: landing/community, einzel-rezepte, autor-profile, rechtliches
+# --- gesperrt: API + login-pflichtige app-seiten (fuer crawler eh nur redirect-shells)
+
+User-agent: *
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /recipe_edit
+Disallow: /recipes
+Disallow: /favourites
+Disallow: /shopping
+Disallow: /calendar
+
+Sitemap: https://foodfood.at/sitemap.xml
