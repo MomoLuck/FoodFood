@@ -4,7 +4,7 @@
 
 **Dein Kochbuch, Einkaufszettel und Wochenplan — an einem Ort.**
 
-`Vanilla JS` · `kein Build-Step` · `Flask + MongoDB` · `bcrypt + httpOnly-Sessions` · `KI-Import` · `5 Sprachen`
+`Vanilla JS` · `Flask + MongoDB` · `Schulprojekt`
 
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-Gunicorn-000000?logo=flask&logoColor=white)
@@ -13,7 +13,7 @@
 ![Build](https://img.shields.io/badge/build-none-success)
 ![Frontend](https://img.shields.io/badge/frontend-vanilla%20JS-f7df1e?logo=javascript&logoColor=black)
 
-[🌐 **Live: foodfood.at**](https://foodfood.at) · [Features](#-features) · [Stack](#-tech-stack) · [Architektur](#-architektur) · [Sicherheit](#-sicherheit) · [Schnellstart](#-schnellstart-lokal)
+[🌐 **Live: foodfood.at**](https://foodfood.at) · [Features](#features) · [Stack](#tech-stack) · [Architektur](#architektur) · [Sicherheit](#sicherheit) · [Schnellstart](#schnellstart-lokal)
 
 </div>
 
@@ -25,17 +25,17 @@ Bewusst ohne Framework und ohne Build-Step gebaut — das Frontend ist reines Va
 
 ## Inhalt
 
-- [Features](#-features)
-- [Tech Stack](#-tech-stack)
-- [Architektur](#-architektur)
-- [Sicherheit](#-sicherheit)
-- [Projektstruktur](#-projektstruktur)
-- [Schnellstart (lokal)](#-schnellstart-lokal)
-- [Konfiguration](#-konfiguration-env)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Architektur](#architektur)
+- [Sicherheit](#sicherheit)
+- [Projektstruktur](#projektstruktur)
+- [Schnellstart (lokal)](#schnellstart-lokal)
+- [Konfiguration](#konfiguration-env)
 
 ---
 
-## ✨ Features
+## Features
 
 **Rezepte**
 - Eigene Rezepte anlegen, bearbeiten, löschen (Zutaten mit Gruppen, Schritte, Nährwerte, Bild)
@@ -62,7 +62,7 @@ Bewusst ohne Framework und ohne Build-Step gebaut — das Frontend ist reines Va
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Schicht | Technologie |
 |---|---|
@@ -74,7 +74,7 @@ Bewusst ohne Framework und ohne Build-Step gebaut — das Frontend ist reines Va
 
 ---
 
-## 🏗️ Architektur
+## Architektur
 
 Eine Origin, ein Einstiegspunkt: Nginx liefert das statische Frontend selbst aus und reicht nur `/api/`-Requests intern ans Flask-Backend weiter. Dadurch laufen Frontend und API same-origin (kein CORS nötig), TLS endet zentral an einer Stelle, und das Backend hängt nie direkt im Netz.
 
@@ -98,7 +98,7 @@ Eine Origin, ein Einstiegspunkt: Nginx liefert das statische Frontend selbst aus
 
 ---
 
-## 🔒 Sicherheit
+## Sicherheit
 
 FoodFood ist gegen die üblichen Web-Angriffe gehärtet:
 
@@ -112,7 +112,7 @@ FoodFood ist gegen die üblichen Web-Angriffe gehärtet:
 
 ---
 
-## 📂 Projektstruktur
+## Projektstruktur
 
 ```
 FoodFood/
@@ -134,7 +134,7 @@ FoodFood/
 
 ---
 
-## 🚀 Schnellstart (lokal)
+## Schnellstart (lokal)
 
 ```bash
 docker compose up -d                          # MongoDB starten
@@ -148,7 +148,7 @@ Frontend dann über einen statischen Server bzw. Nginx ausliefern.
 
 ---
 
-## ⚙️ Konfiguration (`.env`)
+## Konfiguration (`.env`)
 
 Die App liest zwei Umgebungs-Variablen. Vorlage kopieren und anpassen:
 
