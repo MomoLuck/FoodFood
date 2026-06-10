@@ -34,6 +34,8 @@ server {
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
     add_header X-Frame-Options "DENY" always;
+    # --- no-store auch fuer pretty-urls (/rezepte): die laufen ueber location / und matchen den .html-regex-block NICHT (request endet nicht auf .html) -> sonst cacht der browser stale html-seiten
+    add_header Cache-Control "no-store, must-revalidate" always;
 
     root  /FoodFood/Frontend;
     index index.html;
