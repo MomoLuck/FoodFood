@@ -10,7 +10,6 @@
 ![Flask](https://img.shields.io/badge/Flask-Gunicorn-000000?logo=flask&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-PyMongo-47A248?logo=mongodb&logoColor=white)
 ![Nginx](https://img.shields.io/badge/Nginx-Reverse%20Proxy-009639?logo=nginx&logoColor=white)
-![Build](https://img.shields.io/badge/build-none-success)
 ![Frontend](https://img.shields.io/badge/frontend-vanilla%20JS-f7df1e?logo=javascript&logoColor=black)
 
 [🌐 **Live: foodfood.at**](https://foodfood.at) · [Features](#features) · [Stack](#tech-stack) · [Architektur](#architektur) · [Sicherheit](#sicherheit) · [Schnellstart](#schnellstart-lokal)
@@ -20,8 +19,6 @@
 ---
 
 FoodFood ist eine Web-App zum Sammeln, Teilen und Planen von Rezepten: eigene Rezepte verwalten, in der Community stöbern, die Woche durchplanen und automatisch die passende Einkaufsliste generieren lassen. Inklusive KI-Import, der dir aus einer URL oder einem Foto ein fertiges Rezept zaubert.
-
-Bewusst ohne Framework und ohne Build-Step gebaut — das Frontend ist reines Vanilla-JS, das Nginx direkt ausliefert.
 
 ## Inhalt
 
@@ -57,7 +54,7 @@ Bewusst ohne Framework und ohne Build-Step gebaut — das Frontend ist reines Va
 
 **Drumherum**
 - Mehrsprachig: 🇩🇪 🇬🇧 🇫🇷 🇮🇹 🇪🇸
-- Voll responsive inkl. mobilem Burger-Menü
+- Voll responsive inkl. version fürs Handy
 - Metrisches & imperiales Einheitensystem
 
 ---
@@ -66,7 +63,7 @@ Bewusst ohne Framework und ohne Build-Step gebaut — das Frontend ist reines Va
 
 | Schicht | Technologie |
 |---|---|
-| **Frontend** | Vanilla HTML / CSS / JS (ES-Module, **kein Framework, kein Build-Step**) |
+| **Frontend** | Vanilla HTML / CSS / JS |
 | **Backend** | Python · Flask · Gunicorn |
 | **Datenbank** | MongoDB (PyMongo) |
 | **Auth** | bcrypt + Session-Token im httpOnly-Cookie |
@@ -76,7 +73,7 @@ Bewusst ohne Framework und ohne Build-Step gebaut — das Frontend ist reines Va
 
 ## Architektur
 
-Eine Origin, ein Einstiegspunkt: Nginx liefert das statische Frontend selbst aus und reicht nur `/api/`-Requests intern ans Flask-Backend weiter. Dadurch laufen Frontend und API same-origin (kein CORS nötig), TLS endet zentral an einer Stelle, und das Backend hängt nie direkt im Netz.
+Eine Origin, ein Einstiegspunkt: Nginx liefert das statische Frontend selbst aus und reicht nur `/api/`-Requests intern ans Flask-Backend weiter. Dadurch laufen Frontend und API same-origin, TLS endet zentral an einer Stelle, und das Backend hängt nie direkt im Netz.
 
 ```
                          ┌──────────────────────────────┐
@@ -106,7 +103,7 @@ FoodFood ist gegen die üblichen Web-Angriffe gehärtet:
 - **Session-Token im httpOnly-Cookie** (`Secure`, `SameSite=Strict`) → für JS unsichtbar, schützt vor Token-Diebstahl & CSRF
 - **NoSQL-Injection** — Typ-Guards auf allen Auth-Inputs
 - **IDOR** — Zugriff auf Rezepte/Favoriten/Kalender nur auf eigene oder öffentliche Daten
-- **SSRF-Schutz** beim KI-Import (kein Zugriff aufs interne Netz / Cloud-Metadata)
+- **SSRF-Schutz** beim KI-Import
 - **Rate-Limiting** auf Login, Registrierung und KI-Endpoints (pro echter Client-IP via `X-Forwarded-For` + ProxyFix)
 - API-Keys werden write-only behandelt (nie an den Client zurückgegeben)
 
