@@ -89,7 +89,7 @@ def register():
     password = data.get('password')
     language = data.get('language', 'de')
 
-    # --- str-typ c heck -> mongo-operator-injection
+    # --- str-typ check -> mongo-operator-injection
     if not isinstance(name, str) or not isinstance(username, str) or not isinstance(password, str):
         return jsonify({'message': 'name, username and password required'}), 400
     if not name or not username or not password:

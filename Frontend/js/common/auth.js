@@ -24,7 +24,7 @@ function clearAuth() {
   }
 }
 
-// --- POST /login -> wenn successful -> token + user lokal speichern
+// --- POST /login -> user lokal, token als httpOnly-cookie vom server
 export async function login(username, password) {
   let res;
   try {

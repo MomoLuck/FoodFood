@@ -56,7 +56,7 @@ server {
         client_max_body_size 10M;
     }
 
-    # --- Dev mode: kein Caching
+    # --- kein caching (no-store): html/assets immer frisch ausliefern
     #     security-header hier wieder: html-seiten landen via try_files auf .html in diesem regex-block
     #     sobald ein block eigene add_header hat, erbt er die vom server-level nicht mehr -> sonst keine CSP auf den seiten
     location ~* \.(css|js|svg|png|jpg|webp|woff2?|html)$ {
