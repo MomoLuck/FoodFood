@@ -1,7 +1,7 @@
 import { renderSidebar } from '../common/sidebar.js';
 import { requireAuth } from '../common/auth.js';
-import { addDays, startOfWeek } from '../common/format.js';
-import { listFavourites, listFeed, getCalendarWeek, removeCalendarMeal, setCalendarDay } from '../common/api.js';
+import { addDays, startOfWeek, isoDate } from '../common/format.js';
+import { listRecipes, listFavourites, listFeed, getCalendarWeek, removeCalendarMeal, setCalendarDay } from '../common/api.js';
 import { t, getLocaleTag, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
 import { showAlert, showConfirm, showToast } from '../common/dialog.js';
@@ -11,6 +11,7 @@ if (!requireAuth()) throw new Error('redirecting');
 renderSidebar('calendar');
 
 let weekOffset = 0;
+let ownRecipes       = [];
 let favRecipes       = [];
 let communityRecipes = [];
 let communityLoaded  = false;
@@ -23,12 +24,6 @@ const cols   = document.getElementById('week-cols');
 const pool   = document.getElementById('pool-list');
 const label  = document.getElementById('week-label');
 
-// --- ISO date YYYY-MM-DD aus Date (LOKAL, nicht UTC -> sonst off-by-one in UTC+x)
-function isoDate(d) {
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${m}-${day}`;
-}
 function currentMonday() {
   return addDays(startOfWeek(new Date()), weekOffset * 7);
 }
@@ -41,18 +36,20 @@ function monthLabel(monday, sunday) {
   return m1 === m2 ? `${m1} ${year}` : `${m1} – ${m2} ${year}`;
 }
 
-// --- pool: favourites als drag-quelle (community-rezepte nur auf wunsch dazu)
+// --- pool: eigene rezepte + favourites als drag-quelle (community-rezepte nur auf wunsch dazu)
 async function loadPool() {
-  const fav = await listFavourites();
-  favRecipes = fav.ok ? fav.data : [];
+  const [own, fav] = await Promise.all([listRecipes(), listFavourites()]);
+  ownRecipes = own.ok ? own.data : [];
+  const ownIds = new Set(ownRecipes.map(r => r.id));
+  favRecipes = (fav.ok ? fav.data : []).filter(r => !ownIds.has(r.id));
   renderPool();
 }
-// --- community-feed lazy nachladen, schon-favorisierte rausfiltern (sonst doppelt)
+// --- community-feed lazy nachladen, schon-eigene/favorisierte rausfiltern (sonst doppelt)
 async function loadCommunity() {
   const feed = await listFeed();
   const feedList = feed.ok ? feed.data : [];
-  const favIds = new Set(favRecipes.map(r => r.id));
-  communityRecipes = feedList.filter(r => !favIds.has(r.id));
+  const poolIds = new Set([...ownRecipes, ...favRecipes].map(r => r.id));
+  communityRecipes = feedList.filter(r => !poolIds.has(r.id));
   communityLoaded = true;
 }
 function poolItemHtml(r) {
@@ -64,7 +61,7 @@ function poolItemHtml(r) {
   `;
 }
 function renderPool() {
-  let html = favRecipes.map(poolItemHtml).join('');
+  let html = ownRecipes.concat(favRecipes).map(poolItemHtml).join('');
   if (showCommunity) {
     html += communityRecipes.map(poolItemHtml).join('');
   } else {

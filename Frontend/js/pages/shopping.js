@@ -5,6 +5,7 @@ import {
   deleteShoppingList, clearAllShopping,
   getShoppingExtras, addShoppingExtra, toggleShoppingExtra, removeShoppingExtra, listFavourites
 } from '../common/api.js';
+import { isoDate } from '../common/format.js';
 import { t, applyI18n } from '../common/i18n.js';
 import { pageReady } from '../common/loader.js';
 import { showAlert, showConfirm, showToast } from '../common/dialog.js';
@@ -239,13 +240,6 @@ extrasForm.addEventListener('submit', async (e) => {
   await loadAll();
 });
 
-// --- lokales ISO (nicht UTC -> sonst off-by-one)
-function isoLocal(d) {
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${m}-${day}`;
-}
-
 // --- aus wochenplan: dropdown fuer N tage ab heute
 const genMenu = document.getElementById('gen-menu');
 document.getElementById('regenerate').addEventListener('click', (e) => {
@@ -256,7 +250,7 @@ genMenu.addEventListener('click', async (e) => {
   const opt = e.target.closest('[data-days]');
   if (!opt) return;
   genMenu.classList.remove('is-open');
-  const r = await generateShoppingForWeek(isoLocal(new Date()), parseInt(opt.dataset.days, 10));
+  const r = await generateShoppingForWeek(isoDate(new Date()), parseInt(opt.dataset.days, 10));
   if (!r.ok) { await showAlert(r.error, 'Fehler'); return; }
   await loadAll();
 });

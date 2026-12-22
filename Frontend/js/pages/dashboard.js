@@ -1,5 +1,5 @@
 import { renderSidebar } from '../common/sidebar.js';
-import { addDays, startOfWeek } from '../common/format.js';
+import { addDays, startOfWeek, isoDate } from '../common/format.js';
 import { getUser, requireAuth } from '../common/auth.js';
 import { firstName } from '../common/name.js';
 import { listRecipes, listFeed, getCalendarWeek } from '../common/api.js';
@@ -60,7 +60,7 @@ async function renderWeekStrip() {
   const today = new Date();
   const todayKey = today.toDateString();
   const monday = startOfWeek(today);
-  const startIso = monday.toISOString().slice(0, 10);
+  const startIso = isoDate(monday);
 
   const res = await getCalendarWeek(startIso);
   const week = res.ok ? res.data : [];
@@ -73,7 +73,7 @@ async function renderWeekStrip() {
     const isToday = d.toDateString() === todayKey;
     const isLast  = i === 6;
     const wd = d.toLocaleDateString(getLocaleTag(), { weekday: 'short' });
-    const planned = byDate[d.toISOString().slice(0, 10)] || [];
+    const planned = byDate[isoDate(d)] || [];
     const first = planned[0];
     const more  = planned.length > 1 ? `<span class="more-meals">+${planned.length - 1}</span>` : '';
     const content = first
