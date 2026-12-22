@@ -1,11 +1,9 @@
 from bson import ObjectId
-import os
 from helpers.db import db
+from helpers.recipe_checks import deleteImage
 
 recipeDB = db['recipes']
 favouritesDB = db['favourites']
-
-UPLOAD_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'Frontend', 'uploads'))
 
 
 def deleteRecipe(userId, recipeId):
@@ -21,18 +19,10 @@ def deleteRecipe(userId, recipeId):
     if recipe.get('owner_id') != userOid:
         return 101
 
-    imageUrl = recipe.get('image_url') or ''
-    if imageUrl.startswith('/uploads/') and not imageUrl.startswith('/uploads/default/'):
-        path = os.path.abspath(os.path.join(UPLOAD_DIR, imageUrl[len('/uploads/'):]))
-        if path.startswith(UPLOAD_DIR) and os.path.isfile(path):
-            try:
-                os.remove(path)
-            except OSError as e:
-                print(e)
-
     favouritesDB.delete_many({'recipeId': recipeOid})
 
     result = recipeDB.delete_one({'_id': recipeOid, 'owner_id': userOid})
     if result.deleted_count == 1:
+        deleteImage(recipe.get('image_url'))
         return 0
     return 105

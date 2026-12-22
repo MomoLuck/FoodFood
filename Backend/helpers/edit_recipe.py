@@ -1,6 +1,7 @@
 from bson import ObjectId
 from datetime import datetime, timezone
 from helpers.db import db
+from helpers.recipe_checks import checkImage, checkLevel, checkTags
 
 recipeDB = db['recipes']
 
@@ -20,6 +21,9 @@ def editRecipe(ownerId, recipeId, changes):
 
     # --- typen ans schema anpassen
     try:
+        if 'tags' in update: update['tags'] = checkTags(update['tags'])
+        if 'level' in update: update['level'] = checkLevel(update['level'])
+        if 'image_url' in update: update['image_url'] = checkImage(update['image_url'], ownerOid)
         if 'servings' in update: update['servings'] = int(update['servings'])
         if 'cookTime' in update: update['cookTime'] = int(update['cookTime'])
         if 'is_public' in update: update['is_public'] = bool(update['is_public'])

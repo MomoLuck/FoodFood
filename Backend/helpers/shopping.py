@@ -65,7 +65,8 @@ def generateForRecipe(userId, recipeId, servings):
         return 103, None
 
     recipe = recipeDB.find_one({'_id': roid})
-    if not recipe:
+    # --- nur oeffentliche oder eigene rezepte (sonst sind fremde private rezepte ueber die liste lesbar)
+    if not recipe or (not recipe.get('is_public') and recipe.get('owner_id') != uoid):
         return 102, None
 
     items = _scaleItems(recipe, srv)

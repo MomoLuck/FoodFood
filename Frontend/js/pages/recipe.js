@@ -25,7 +25,7 @@ async function init() {
   if (anonymous) {
     const res = await getPublicRecipeById(recipeId);
     if (!res.ok || !res.data) {
-      root.innerHTML = `<div class="empty-state">${res.error || t('recipe.notFound')}</div>`;
+      root.innerHTML = `<div class="empty-state">${esc(res.error) || t('recipe.notFound')}</div>`;
       return;
     }
     render(res.data);
@@ -35,7 +35,7 @@ async function init() {
   await listFavourites();
   const res = await getRecipeById(recipeId);
   if (!res.ok || !res.data) {
-    root.innerHTML = `<div class="empty-state">${res.error || t('recipe.notFound')}</div>`;
+    root.innerHTML = `<div class="empty-state">${esc(res.error) || t('recipe.notFound')}</div>`;
     return;
   }
   render(res.data);
@@ -85,7 +85,7 @@ function render(recipe) {
         <dl class="recipe-stats">
           <div><dt>${t('common.time')}</dt><dd>${recipe.cookTime} ${t('common.minutes')}</dd></div>
           <div><dt>${t('common.portions')}</dt><dd id="stat-portions">${recipe.portions}</dd></div>
-          <div><dt>${t('common.level')}</dt><dd>${t('level.' + recipe.level) || recipe.level}</dd></div>
+          <div><dt>${t('common.level')}</dt><dd>${esc(t('level.' + recipe.level))}</dd></div>
           <div><dt>${t('common.author')}</dt><dd>${esc(recipe.author)}</dd></div>
         </dl>
       </div>

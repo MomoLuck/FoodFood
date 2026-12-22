@@ -1,6 +1,6 @@
-import os
 from bson import ObjectId
 from helpers.db import db
+from helpers.recipe_checks import deleteImage
 
 userDB         = db['users']
 recipeDB       = db['recipes']
@@ -9,17 +9,6 @@ calendarDB     = db['calendar']
 shoppingDB     = db['shopping_lists']
 shoppingExtras = db['shopping_extras']
 sessionDB      = db['sessions']
-
-UPLOAD_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'Frontend', 'uploads'))
-
-
-def _deleteRecipeImage(image_url):
-    if not image_url or not isinstance(image_url, str): return
-    if not image_url.startswith('/uploads/') or image_url.startswith('/uploads/default/'): return
-    path = os.path.abspath(os.path.join(UPLOAD_DIR, image_url[len('/uploads/'):]))
-    if path.startswith(UPLOAD_DIR) and os.path.isfile(path):
-        try: os.remove(path)
-        except OSError as e: print(e)
 
 
 # --- User löschen
@@ -30,8 +19,6 @@ def deleteUser(userId):
         return 103
 
     ownRecipes = list(recipeDB.find({'owner_id': uoid}, {'image_url': 1}))
-    for r in ownRecipes:
-        _deleteRecipeImage(r.get('image_url'))
     ownRecipeIds = [r['_id'] for r in ownRecipes]
 
     try:
@@ -39,6 +26,8 @@ def deleteUser(userId):
     except Exception as e:
         print(e)
         return 105
+    for r in ownRecipes:
+        deleteImage(r.get('image_url'))
 
     favouritesDB.delete_many({'userId': uoid})
     if ownRecipeIds:

@@ -1,6 +1,7 @@
 from bson import ObjectId
 from datetime import datetime, timezone
 from helpers.db import db
+from helpers.recipe_checks import checkImage, checkLevel, checkTags
 import os
 import random
 
@@ -26,6 +27,10 @@ def addRecipe(ownerId, title, description, isPublic, servings, cookTime, ingredi
     try:
         if imageUrl is None:
             imageUrl = randomDefaultImage()
+        else:
+            imageUrl = checkImage(imageUrl, ownerOid)
+        tags = checkTags(tags)
+        level = checkLevel(level)
         if nutrients is None:
             nutrients = {}
         normIngredients = [{

@@ -326,7 +326,7 @@ aiImportBtn.addEventListener('click', async () => {
     // --- Anzeige falls Backend details mitgibt (Error / Info)
     const detail = res.data && res.data.detail;
     const detailMsg = detail ? (typeof detail === 'string' ? detail : (detail.error || JSON.stringify(detail).slice(0, 200))) : '';
-    aiStatus.innerHTML = '❌ ' + (res.error || 'Fehler') + (detailMsg ? `<br><span style="opacity:0.7;font-size:13px">${detailMsg}</span>` : '');
+    aiStatus.innerHTML = '❌ ' + esc(res.error || 'Fehler') + (detailMsg ? `<br><span style="opacity:0.7;font-size:13px">${esc(detailMsg)}</span>` : '');
     return;
   }
 
@@ -462,10 +462,10 @@ function renderTagList() {
 
   let html = '';
   if (showNew) {
-    html += `<li data-tag="${filter.replace(/"/g, '&quot;')}" class="tag-dd-new"><span>+ Neu: ${filter}</span></li>`;
+    html += `<li data-tag="${esc(filter)}" class="tag-dd-new"><span>+ Neu: ${esc(filter)}</span></li>`;
   }
   if (visible.length) {
-    html += visible.map(tag => `<li data-tag="${tag.replace(/"/g, '&quot;')}"><span>${tag}</span></li>`).join('');
+    html += visible.map(tag => `<li data-tag="${esc(tag)}"><span>${esc(tag)}</span></li>`).join('');
   } else if (!showNew) {
     html = `<li class="tag-dd-empty">${filter ? 'keine treffer' : 'alle ausgewählt'}</li>`;
   }
