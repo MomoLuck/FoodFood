@@ -1,7 +1,7 @@
 from bson import ObjectId
 from datetime import datetime, timezone
 from helpers.db import db
-from helpers.recipe_checks import checkImage, checkLevel, checkTags
+from helpers.recipe_checks import checkImage, checkLevel, checkTags, isImported
 
 recipeDB = db['recipes']
 
@@ -52,6 +52,13 @@ def editRecipe(ownerId, recipeId, changes):
             update['steps'] = ns
     except (ValueError, TypeError):
         return 103
+
+    # --- importiertes foto + oeffentlich geht nicht zusammen, egal welches von beiden sich aendert
+    if 'is_public' in update or 'image_url' in update:
+        current = recipeDB.find_one({'_id': recipeOid, 'owner_id': ownerOid}, {'is_public': 1, 'image_url': 1}) or {}
+        merged = {**current, **update}
+        if merged.get('is_public') and isImported(merged.get('image_url')):
+            return 107
 
     update['updated_at'] = datetime.now(timezone.utc)
 

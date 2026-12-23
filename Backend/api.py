@@ -6,7 +6,7 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from werkzeug.middleware.proxy_fix import ProxyFix
 from helpers import signin, add_recipe, get_owner_recipes, sessions, get_id_recipe, delete_recipe, edit_recipe, \
-    favourites, get_feed, get_author_of_week, get_user, update_user, change_password, calendar as cal_helper, shopping, ai_import, delete_user
+    favourites, get_feed, get_author_of_week, get_user, update_user, change_password, calendar as cal_helper, shopping, ai_import, delete_user, key_crypto
 from helpers import register as register_helper
 
 app = Flask(__name__)
@@ -36,9 +36,10 @@ def health():
 COOKIE_NAME = 'ff_token'
 COOKIE_MAX_AGE = 7 * 24 * 3600  # --- == sessions.SESSION_TTL (7 tage)
 
-def _authResponse(payload, status, token):
+# --- remember=False -> cookie nur bis der browser zugeht
+def _authResponse(payload, status, token, remember=True):
     resp = make_response(jsonify(payload), status)
-    resp.set_cookie(COOKIE_NAME, token, max_age=COOKIE_MAX_AGE,
+    resp.set_cookie(COOKIE_NAME, token, max_age=COOKIE_MAX_AGE if remember else None,
                     httponly=True, secure=True, samesite='Strict', path='/')
     return resp
 
@@ -68,7 +69,7 @@ def login():
     task, authUser = signin.signin(username, password)
     if task == 0:
         token = sessions.createSession(authUser['_id'])
-        return _authResponse({'message': 'Login successful', 'user': authUser}, 200, token)
+        return _authResponse({'message': 'Login successful', 'user': authUser}, 200, token, data.get('remember') is not False)
     return jsonify({'message': 'Wrong username or password'}), 401
 
 @app.route('/auth/logout', methods=['POST'])
@@ -135,6 +136,8 @@ def changePassword():
 
 
 # --- recipe-crud
+IMPORTED_PHOTO = 'Das Foto stammt von einer fremden Seite und geht nur in privaten Rezepten. Lade ein eigenes Foto hoch, um das Rezept zu veröffentlichen.'
+
 @app.route('/recipes/addrecipe', methods=['POST'])
 def addRecipe():
     user = bearerUser()
@@ -154,6 +157,8 @@ def addRecipe():
         return jsonify({'message': 'Recipe added', 'id': recipeId}), 200
     elif task == 103:
         return jsonify({'message': 'Invalid recipe data'}), 400
+    elif task == 107:
+        return jsonify({'message': IMPORTED_PHOTO}), 409
     else:
         return jsonify({'message': 'Recipe could not be added'}), 500
 
@@ -288,6 +293,8 @@ def editRecipe():
         return jsonify({'message': 'Recipe not found'}), 404
     elif task == 103:
         return jsonify({'message': 'Nothing to update or invalid data'}), 400
+    elif task == 107:
+        return jsonify({'message': IMPORTED_PHOTO}), 409
     else:
         return jsonify({'message': 'Recipe could not be updated'}), 500
 
@@ -806,7 +813,7 @@ def aiImportUrl():
         from bson import ObjectId
         u = db['users'].find_one({'_id': ObjectId(user['_id'])}, {'aiProvider': 1, 'aiApiKey': 1, 'aiModel': 1})
         provider = provider or (u or {}).get('aiProvider')
-        apiKey   = apiKey   or (u or {}).get('aiApiKey')
+        apiKey   = apiKey   or key_crypto.decryptKey((u or {}).get('aiApiKey'))
         model    = model    or (u or {}).get('aiModel')
 
     if not provider or provider not in ('openai','gemini','claude','grok'):
@@ -848,7 +855,7 @@ def aiImportImage():
         from bson import ObjectId
         u = db['users'].find_one({'_id': ObjectId(user['_id'])}, {'aiProvider': 1, 'aiApiKey': 1, 'aiModel': 1})
         provider = provider or (u or {}).get('aiProvider')
-        apiKey   = apiKey   or (u or {}).get('aiApiKey')
+        apiKey   = apiKey   or key_crypto.decryptKey((u or {}).get('aiApiKey'))
         model    = model    or (u or {}).get('aiModel')
 
     if not provider or provider not in ('openai','gemini','claude','grok'):

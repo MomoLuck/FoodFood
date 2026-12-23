@@ -25,13 +25,13 @@ function clearAuth() {
 }
 
 // --- POST /login -> user lokal, token als httpOnly-cookie vom server
-export async function login(username, password) {
+export async function login(username, password, remember = true) {
   let res;
   try {
     res = await fetch(`${API_BASE}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password })
+      body: JSON.stringify({ username, password, remember })
     });
   } catch (e) {
     reportNetworkError();

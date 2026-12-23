@@ -23,6 +23,7 @@ const imageHint    = imageDrop.querySelector('.image-drop-hint');
 let imageUrl = null;
 let uploading = false;
 let currentIsPublic = true;
+let privateByImport = false;
 
 // --- ingredient + step zeilen
 function ingredientRow(i = { qty: '', unit: '', name: '' }) {
@@ -137,6 +138,8 @@ async function handleFile(file) {
   if (!res.ok) { await showAlert(res.error, 'Fehler'); return; }
   imageUrl = res.data.imageUrl;
   setImagePreview(imageUrl);
+  // --- eigenes foto statt importiertem -> wieder oeffentlich wie vorher
+  if (privateByImport) { currentIsPublic = true; privateByImport = false; }
 }
 
 // --- click auf drop-zone -> input öffnen
@@ -273,9 +276,11 @@ function fillFromRecipe(r) {
   if (r.level && ['easy','medium','hard'].includes(r.level)) form.level.value = r.level;
   if (Array.isArray(r.tags))        form.tags.value = r.tags.join(', ');
   // --- AI-import kann image_url mitgeben (von der source-URL)
-  if (r.image_url) {
+  //     fremdes foto -> nur in privaten rezepten, ein schon oeffentliches behaelt sein bild
+  if (r.image_url && !(editingId && currentIsPublic)) {
     imageUrl = r.image_url;
     setImagePreview(r.image_url);
+    if (currentIsPublic) { currentIsPublic = false; privateByImport = true; }
   }
 
   // --- ingredients + steps (mit group-headers ersetzen)
@@ -332,8 +337,12 @@ aiImportBtn.addEventListener('click', async () => {
 
   const recipe = res.data && res.data.recipe;
   if (!recipe) { aiStatus.textContent = '❌ Keine Rezept-Daten erhalten'; return; }
+  const wasPrivateByImport = privateByImport;
   fillFromRecipe(recipe);
   closeAiModal();
+  if (privateByImport && !wasPrivateByImport) {
+    await showAlert('Das Foto stammt von einer fremden Seite. Mit einem eigenen Foto wird das Rezept öffentlich.', 'Rezept bleibt privat');
+  }
 });
 
 // --- form-werte; ingredients erben group vom letzten header

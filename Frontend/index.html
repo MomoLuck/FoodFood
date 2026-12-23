@@ -5,10 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-i18n="login.title">FoodFood — Anmelden</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <script type="module" src="vendor/model-viewer-4.0.0.min.js"></script>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
@@ -66,7 +64,8 @@
 
           <div class="login-extra" id="login-extra">
             <label class="checkbox-row">
-              <span class="checkbox is-checked" data-checkbox></span>
+              <input class="checkbox-input" name="remember" type="checkbox" checked>
+              <span class="checkbox" aria-hidden="true"></span>
               <span data-i18n="login.stayLoggedIn">Angemeldet bleiben</span>
             </label>
           </div>

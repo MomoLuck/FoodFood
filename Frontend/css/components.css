@@ -154,7 +154,12 @@
   position: relative;
   flex-shrink: 0;
 }
+.checkbox-row { position: relative; }
+.checkbox-input { position: absolute; width: 18px; height: 18px; margin: 0; opacity: 0; cursor: pointer; }
+.checkbox-input:focus-visible + .checkbox { outline: 2px solid var(--accent); outline-offset: 3px; }
+.checkbox-input:checked + .checkbox,
 .checkbox.is-checked { background: var(--ink); }
+.checkbox-input:checked + .checkbox::after,
 .checkbox.is-checked::after {
   content: "";
   position: absolute;
@@ -1089,7 +1094,7 @@ a.author-chip:hover { color: var(--accent); }
 .day-col.is-past { background: #D6D3CC; }
 .day-col.is-past .day-head { background: #C2BEB5; }
 .day-col.is-past .day-head .day-wd,
-.day-col.is-past .day-head .day-num { color: var(--ink-4); }
+.day-col.is-past .day-head .day-num { color: var(--ink-2); }
 .day-col.is-past .recipe-chip { opacity: 0.55; }
 .day-col.is-past .recipe-chip .chip-title { text-decoration: line-through; color: var(--ink-3); }
 
@@ -1270,7 +1275,7 @@ a.author-chip:hover { color: var(--accent); }
 .shop-item.is-done .name,
 .shop-item.is-done .qty {
   color: var(--ink-4);
-  opacity: 0.5;
+  opacity: 1;
 }
 .shop-item .qty { font-family: var(--mono); color: var(--ink-2); font-size: 13px; }
 

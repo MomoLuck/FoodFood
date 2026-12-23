@@ -1,7 +1,7 @@
 from bson import ObjectId
 from datetime import datetime, timezone
 from helpers.db import db
-from helpers.recipe_checks import checkImage, checkLevel, checkTags
+from helpers.recipe_checks import checkImage, checkLevel, checkTags, isImported
 import os
 import random
 
@@ -74,6 +74,9 @@ def addRecipe(ownerId, title, description, isPublic, servings, cookTime, ingredi
     except (ValueError, TypeError) as e:
         print(e)
         return 103, None
+
+    if doc['is_public'] and isImported(imageUrl):
+        return 107, None
 
     try:
         result = recipeDB.insert_one(doc)

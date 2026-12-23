@@ -6,10 +6,11 @@ import unittest
 from unittest import mock
 
 import mongomock
+from cryptography.fernet import Fernet
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 with mock.patch('pymongo.MongoClient', mongomock.MongoClient):
-    from helpers import delete_recipe, delete_user, recipe_checks
+    from helpers import delete_recipe, delete_user, key_crypto, recipe_checks
     from helpers.db import db
     import api
 
@@ -82,6 +83,37 @@ class SecurityTest(unittest.TestCase):
         body = {'recipeId': rid, 'servings': 2}
         self.assertEqual(self.post(self.attacker, '/shopping/generaterecipe', body).status_code, 404)
         self.assertEqual(self.post(self.victim, '/shopping/generaterecipe', body).status_code, 200)
+
+    def test_imported_photo_only_private(self):
+        recipe_checks.markImported(IMG)
+        self.assertEqual(self.add(self.victim).status_code, 409)
+        rid = self.add(self.victim, is_public=False).get_json()['id']
+        edit = lambda **c: self.post(self.victim, '/recipes/editrecipe', {'recipeId': rid, **c}).status_code
+        self.assertEqual(edit(is_public=True), 409)
+        self.assertEqual(edit(title='neu'), 200)
+        self.assertEqual(edit(is_public=True, image_url='/uploads/default/x.webp'), 200)
+        self.assertEqual(edit(image_url=IMG), 409)
+
+    def test_api_key_is_encrypted(self):
+        path = os.path.join(self.dir, 'k')
+        with mock.patch.object(key_crypto, 'KEY_FILE', path):
+            save = lambda: self.post(self.victim, '/users/updateprofile', {'aiApiKey': 'sk-test', 'aiProvider': 'claude'}).status_code
+            self.assertEqual(save(), 500)
+            with open(path, 'wb') as f:
+                f.write(Fernet.generate_key())
+            self.assertEqual(save(), 200)
+            stored = db.users.find_one({'username': 'victim'})['aiApiKey']
+            self.assertNotIn('sk-test', stored)
+            for value in (stored, 'sk-test'):
+                db.users.update_one({'username': 'victim'}, {'$set': {'aiApiKey': value}})
+                with mock.patch.object(api.ai_import, 'importFromUrl', return_value=(0, {})) as m:
+                    self.assertEqual(self.post(self.victim, '/ai/importurl', {'url': 'https://x.example'}).status_code, 200)
+                self.assertEqual(m.call_args[0][1], 'sk-test')
+
+    def test_remember_me(self):
+        for remember, persistent in ((True, True), (False, False)):
+            r = self.post(self.victim, '/auth/login', {'username': 'victim', 'password': 'Passwort1!', 'remember': remember})
+            self.assertEqual('Max-Age' in r.headers['Set-Cookie'], persistent)
 
 
 if __name__ == '__main__':

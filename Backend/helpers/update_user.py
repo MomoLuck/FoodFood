@@ -1,6 +1,7 @@
 from bson import ObjectId
 from datetime import datetime, timezone
 from helpers.db import db
+from helpers.key_crypto import encryptKey
 
 userDB = db['users']
 
@@ -23,7 +24,11 @@ def updateUserProfile(userId, changes):
     if 'aiModel' in changes and isinstance(changes['aiModel'], str):
         allowed['aiModel'] = changes['aiModel'][:80]
     if 'aiApiKey' in changes and isinstance(changes['aiApiKey'], str):
-        allowed['aiApiKey'] = changes['aiApiKey'][:512]
+        try:
+            allowed['aiApiKey'] = encryptKey(changes['aiApiKey'][:512])
+        except (OSError, ValueError) as e:
+            print(f'api-key encrypt failed: {type(e).__name__}')
+            return 105
 
     if not allowed:
         return 103

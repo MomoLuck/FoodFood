@@ -33,7 +33,6 @@ const tabs        = document.querySelectorAll('[data-tab]');
 const nameField   = document.getElementById('field-name');
 const loginExtra  = document.getElementById('login-extra');
 const submitLabel = document.getElementById('submit-label');
-const checkbox    = document.querySelector('[data-checkbox]');
 
 let mode = 'login';
 
@@ -60,8 +59,6 @@ function setMode(next) {
 
 tabs.forEach(tab => tab.addEventListener('click', () => setMode(tab.dataset.tab)));
 
-checkbox.addEventListener('click', () => checkbox.classList.toggle('is-checked'));
-
 // --- submit -> validieren -> backend call -> dashboard oder error
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -87,7 +84,7 @@ form.addEventListener('submit', async (e) => {
     else showError('username', result.error);
   } else {
     if (!ok) return;
-    const result = await loginUser(username, password);
+    const result = await loginUser(username, password, form.remember.checked);
     if (result.ok) location.href = 'dashboard';
     else showError('password', result.error);
   }

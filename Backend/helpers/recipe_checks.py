@@ -3,6 +3,7 @@ import re
 from helpers.db import db
 
 recipeDB = db['recipes']
+importedDB = db['imported_images']
 
 UPLOAD_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'Frontend', 'uploads'))
 
@@ -46,6 +47,14 @@ def checkImage(imageUrl, ownerOid):
     return imageUrl
 
 
+# --- importierte fotos (von fremden seiten) merken -> nur in privaten rezepten erlaubt
+def markImported(imageUrl):
+    importedDB.update_one({'_id': imageUrl}, {'$set': {'_id': imageUrl}}, upsert=True)
+
+def isImported(imageUrl):
+    return isinstance(imageUrl, str) and importedDB.find_one({'_id': imageUrl}) is not None
+
+
 # --- bilddatei loeschen, erst NACH dem rezept: nur wenn kein anderes rezept sie noch benutzt
 def deleteImage(imageUrl):
     if not isinstance(imageUrl, str) or not OWN_IMAGE.fullmatch(imageUrl):
@@ -54,6 +63,7 @@ def deleteImage(imageUrl):
         return
     try:
         os.remove(os.path.join(UPLOAD_DIR, os.path.basename(imageUrl)))
+        importedDB.delete_one({'_id': imageUrl})
     except FileNotFoundError:
         pass
     except OSError as e:

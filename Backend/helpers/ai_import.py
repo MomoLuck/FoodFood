@@ -10,6 +10,7 @@ import requests
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlparse
 from PIL import Image, ImageOps
+from helpers.recipe_checks import markImported
 
 
 # --- SSRF-schutz: prueft ob ein host nur auf oeffentliche IPs zeigt (kein localhost/privates netz/cloud-metadata)
@@ -322,6 +323,7 @@ def _downloadAndSaveImage(imageUrl):
             img = img.convert('RGB')
         os.makedirs(UPLOAD_DIR, exist_ok=True)
         filename = f'{uuid.uuid4().hex}.webp'
+        markImported(f'/uploads/{filename}')
         img.save(os.path.join(UPLOAD_DIR, filename), 'WEBP', quality=82, method=6)
         return f'/uploads/{filename}'
     except Exception as e:

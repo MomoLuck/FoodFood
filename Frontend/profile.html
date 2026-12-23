@@ -5,9 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FoodFood — Profil</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
@@ -84,7 +82,7 @@
         <section class="pane" data-pane="ki" hidden>
           <div class="profile-card">
             <h3 data-i18n="profile.ai.title">KI-Integration</h3>
-            <p class="profile-section-hint" data-i18n="profile.ai.note">API-Key wird im Backend gespeichert (unverschlüsselt im dev-mode). Ohne Key sind KI-Features deaktiviert.</p>
+            <p class="profile-section-hint" data-i18n="profile.ai.note">API-Key wird verschlüsselt auf dem Server gespeichert. Ohne Key sind KI-Features deaktiviert.</p>
             <div class="grid cols-2" style="margin-top:8px">
               <label class="field"><span class="label" data-i18n="profile.ai.provider">Provider</span>
                 <select class="input" id="ai-provider">
